@@ -5,7 +5,7 @@ export default function SamplePage2() {
   return (
     <MainContainer>
       <Container>
-       <Typography variant='h1'>
+        <Typography variant='h1'>
           Sample Page 2
         </Typography>
       </Container>
