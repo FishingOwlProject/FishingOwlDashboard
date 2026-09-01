@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   AppBar,
   Box,
-  Divider,
   Drawer,
   IconButton,
   Toolbar,
@@ -25,10 +24,9 @@ export default function Sidebar() {
       sx={{
         bgcolor: "background.paper",
         height: "100%",
+        py: 4
       }}
     >
-      <Toolbar />
-      <Divider />
       <SidebarLinks />
     </Box>
   );

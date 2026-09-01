@@ -1,18 +1,20 @@
 import { Box, Button, Paper, Typography } from "@mui/material";
 
 interface FormProps {
-  children?: React.ReactNode | React.ReactElement
+  children?: React.ReactNode,
+  handleSubmit: () => void
 }
 
 export default function Form({
-  children
+  children,
+  handleSubmit
 }: FormProps) {
   return (
     <Paper
       elevation={1}
       sx={{
         px: 2,
-        py: 3
+        py: 3,
       }}
     >
       <Box
@@ -31,6 +33,7 @@ export default function Form({
           size='large' 
           onClick={(event) => {
             event.preventDefault()
+            handleSubmit()
           }}
         >
           <Typography variant='body1'>
@@ -38,7 +41,6 @@ export default function Form({
           </Typography>
         </Button>
       </Box>
-      
     </Paper>
   )
 }

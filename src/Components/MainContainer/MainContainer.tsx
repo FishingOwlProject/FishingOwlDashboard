@@ -1,4 +1,4 @@
-import { Grid } from "@mui/material";
+import { Container, Grid, Stack } from "@mui/material";
 import Sidebar from "../Sidebar/Sidebar";
 import type React from "react";
 
@@ -11,7 +11,6 @@ export default function MainContainer({
 }: MainContainerProps) {
   return (
     <Grid
-      container
       sx={{
         minHeight: "100vh",
       }}
@@ -38,7 +37,30 @@ export default function MainContainer({
           },
         }}
       >
-        {children}
+        <main
+          style={{
+            width: '100%',
+          }}
+        >
+          <Container
+            sx={{
+              maxWidth: {
+                md: 'lg',
+                sm: 'sm'
+              }
+            }}
+          >
+            <Stack
+              direction='column'
+              spacing={4}
+              sx={{
+                alignItems: 'center'
+              }}    
+            >
+              { children }
+            </Stack>
+          </Container>
+        </main>
       </Grid>
     </Grid>
   );
