@@ -1,0 +1,2 @@
+from .FishPostRequest import FishPostRequest
+from .FishPostResponse import FishPostResponse
