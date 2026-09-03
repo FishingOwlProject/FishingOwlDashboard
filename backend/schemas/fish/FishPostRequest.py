@@ -1,7 +1,11 @@
 from dataclasses import dataclass
 import datetime
 
-from pydantic import BaseModel, Field
+from fastapi.exceptions import RequestValidationError
+from pydantic import BaseModel, Field, field_validator
+
+from enums import Language
+from utils import is_supported_language
 
 
 @dataclass
@@ -25,6 +29,6 @@ class FishPostRequest(BaseModel):
     preferences: str = Field(..., min_length=15)
     handling: str = Field(..., min_length=15)
 
-    languague: str
+    language: Language
     created_at: datetime.datetime = Field(...)
     modified_at: datetime.datetime
