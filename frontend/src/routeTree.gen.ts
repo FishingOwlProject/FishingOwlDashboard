@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as FishRouteImport } from './routes/fish'
 import { Route as SampleRouteImport } from './routes/sample'
 import { Route as Sample2RouteImport } from './routes/sample2'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FishRoute = FishRouteImport.update({
+  id: '/fish',
+  path: '/fish',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SampleRoute = SampleRouteImport.update({
@@ -31,30 +37,34 @@ const Sample2Route = Sample2RouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/fish': typeof FishRoute
   '/sample': typeof SampleRoute
   '/sample2': typeof Sample2Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/fish': typeof FishRoute
   '/sample': typeof SampleRoute
   '/sample2': typeof Sample2Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/fish': typeof FishRoute
   '/sample': typeof SampleRoute
   '/sample2': typeof Sample2Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sample' | '/sample2'
+  fullPaths: '/' | '/fish' | '/sample' | '/sample2'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sample' | '/sample2'
-  id: '__root__' | '/' | '/sample' | '/sample2'
+  to: '/' | '/fish' | '/sample' | '/sample2'
+  id: '__root__' | '/' | '/fish' | '/sample' | '/sample2'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  FishRoute: typeof FishRoute
   SampleRoute: typeof SampleRoute
   Sample2Route: typeof Sample2Route
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fish': {
+      id: '/fish'
+      path: '/fish'
+      fullPath: '/fish'
+      preLoaderRoute: typeof FishRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sample': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  FishRoute: FishRoute,
   SampleRoute: SampleRoute,
   Sample2Route: Sample2Route,
 }
