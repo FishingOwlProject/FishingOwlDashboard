@@ -1,67 +1,39 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, status
 
-from db import SessionLocal
+from db import get_db
+from enums import Language
 from models.fish import Fish, FishENTranslations, FishPLTranslations
 from schemas.fish import FishPostRequest, FishPostResponse
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from services import FishService
+from utils import get_current_time
+
+# Implement inserting data about recipes, diets, equipments, habitats and adding a fish photo
 
 router = APIRouter(
   prefix='/api/v1/fish'
 )
 
-@router.post("/api/v1/fish", response_model=FishPostResponse)
-async def create_fish(fish: FishPostRequest):
-    db = SessionLocal()
+@router.post(
+    '', 
+    response_model=FishPostResponse,
+    status_code=status.HTTP_201_CREATED
+)
+async def create_fish_endpoint(
+    fish: FishPostRequest, 
+    db: AsyncSession = Depends(get_db)
+):
+    fish = await FishService.create_fish(fish, db)
 
-    try:
-        new_fish: Fish = Fish(
-            min_protection_length = fish.min_protection_length,
-            max_protection_length = fish.max_protection_length,
-            is_endangered = fish.is_endangered,
-            created_at = fish.created_at,
-            modified_at = fish.modified_at
-        )
-
-        if fish.language.value == 'en':
-            new_fish.fish_en = FishENTranslations(
-                name=fish.name,
-                description=fish.description,
-                appearance=fish.appearance,
-                feeding_places=fish.feeding_places,
-                preferences=fish.preferences,
-                handling=fish.handling,
-                created_at=fish.created_at,
-                modified_at=fish.modified_at
-            )
-
-        elif fish.language.value == 'pl':
-            new_fish.fish_pl = FishPLTranslations(
-                name=fish.name,
-                description=fish.description,
-                appearance=fish.appearance,
-                feeding_places=fish.feeding_places,
-                preferences=fish.preferences,
-                handling=fish.handling,
-                created_at=fish.created_at,
-                modified_at=fish.modified_at
-            )
-
-
-        db.add(new_fish)
-        db.commit()
-        db.refresh(new_fish)
-
-        return FishPostResponse(
-            name=fish.name,
-            min_protection_length=fish.min_protection_length,
-            max_protection_length=fish.max_protection_length,
-            is_endangered=fish.is_endangered,
-            description=fish.description,
-            appearance=fish.appearance,
-            feeding_places=fish.feeding_places,
-            preferences=fish.preferences,
-            handling=fish.handling
-        )
-
-    finally:
-        db.close()
+    return FishPostResponse(
+        name=fish.name,
+        min_protection_length=fish.min_protection_length,
+        max_protection_length=fish.max_protection_length,
+        is_endangered=fish.is_endangered,
+        description=fish.description,
+        appearance=fish.appearance,
+        feeding_places=fish.feeding_places,
+        preferences=fish.preferences,
+        handling=fish.handling
+    )

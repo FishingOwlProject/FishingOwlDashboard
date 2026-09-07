@@ -1,30 +1,69 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
-from sqlalchemy.orm import relationship
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from db import Base
+from models.fish import Fish
+
 
 class FishENTranslations(Base):
     __tablename__ = 'fish_en_translations'
 
-    id = Column(Integer, primary_key=True)
-    name = Column(String, unique=True, nullable=False)
-    description = Column(String, nullable=False)
-    appearance = Column(String, nullable=False)
-    feeding_places = Column(String, nullable=False)
-    preferences = Column(String, nullable=False)
-    handling = Column(String, nullable=False)
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+    )
 
-    fish_id = Column(
-        Integer, 
-        ForeignKey('fish.id'), 
+    name: Mapped[str] = mapped_column(
+        String(255),
+        unique=True,
         nullable=False,
-        unique=True
     )
 
-    base_fish = relationship(
+    description: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+
+    appearance: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+
+    feeding_places: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+
+    preferences: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+
+    handling: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+
+    fish_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey('fish.id', ondelete='CASCADE'),
+        nullable=False,
+        unique=True,
+    )
+
+    base_fish: Mapped['Fish'] = relationship(
         'Fish',
-        back_populates='fish_en'
+        back_populates='fish_en',
     )
 
-    created_at = Column(DateTime, nullable=False)
-    modified_at = Column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+
+    modified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )

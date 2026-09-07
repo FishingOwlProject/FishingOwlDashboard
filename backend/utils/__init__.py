@@ -1,1 +1,1 @@
-from .is_supported_language import is_supported_language
+from .get_current_time import get_current_time
