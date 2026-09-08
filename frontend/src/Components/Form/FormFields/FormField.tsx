@@ -1,4 +1,4 @@
-import { TextField, type TextFieldProps } from "@mui/material";
+import { TextField, type TextFieldProps } from '@mui/material'
 
 type FormFieldProps = TextFieldProps & {
   id: string
@@ -8,6 +8,7 @@ type FormFieldProps = TextFieldProps & {
 export default function FormField({
   id,
   label,
+  sx,
   ...props
 }: FormFieldProps) {
   return (
@@ -16,9 +17,12 @@ export default function FormField({
       label={label}
       {...props}
       variant='filled'
-      sx={{
-        width: '100%'
-      }}
+      sx={[
+        {
+          width: '100%',
+        },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
     />
   )
 }

@@ -13,6 +13,7 @@ export default function MainContainer({
     <Grid
       sx={{
         minHeight: "100vh",
+        pb: 6
       }}
     >
       <Sidebar />
