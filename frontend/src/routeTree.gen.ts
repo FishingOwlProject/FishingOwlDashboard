@@ -10,63 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as FishRouteImport } from './routes/fish'
-import { Route as SampleRouteImport } from './routes/sample'
-import { Route as Sample2RouteImport } from './routes/sample2'
+import { Route as FishIndexRouteImport } from './routes/fish/index'
+import { Route as FishCreateRouteImport } from './routes/fish/create'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FishRoute = FishRouteImport.update({
-  id: '/fish',
-  path: '/fish',
+const FishIndexRoute = FishIndexRouteImport.update({
+  id: '/fish/',
+  path: '/fish/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SampleRoute = SampleRouteImport.update({
-  id: '/sample',
-  path: '/sample',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Sample2Route = Sample2RouteImport.update({
-  id: '/sample2',
-  path: '/sample2',
+const FishCreateRoute = FishCreateRouteImport.update({
+  id: '/fish/create',
+  path: '/fish/create',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/fish': typeof FishRoute
-  '/sample': typeof SampleRoute
-  '/sample2': typeof Sample2Route
+  '/fish/create': typeof FishCreateRoute
+  '/fish/': typeof FishIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/fish': typeof FishRoute
-  '/sample': typeof SampleRoute
-  '/sample2': typeof Sample2Route
+  '/fish/create': typeof FishCreateRoute
+  '/fish': typeof FishIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/fish': typeof FishRoute
-  '/sample': typeof SampleRoute
-  '/sample2': typeof Sample2Route
+  '/fish/create': typeof FishCreateRoute
+  '/fish/': typeof FishIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/fish' | '/sample' | '/sample2'
+  fullPaths: '/' | '/fish/create' | '/fish/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/fish' | '/sample' | '/sample2'
-  id: '__root__' | '/' | '/fish' | '/sample' | '/sample2'
+  to: '/' | '/fish/create' | '/fish'
+  id: '__root__' | '/' | '/fish/create' | '/fish/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  FishRoute: typeof FishRoute
-  SampleRoute: typeof SampleRoute
-  Sample2Route: typeof Sample2Route
+  FishCreateRoute: typeof FishCreateRoute
+  FishIndexRoute: typeof FishIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,25 +68,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/fish': {
-      id: '/fish'
+    '/fish/': {
+      id: '/fish/'
       path: '/fish'
-      fullPath: '/fish'
-      preLoaderRoute: typeof FishRouteImport
+      fullPath: '/fish/'
+      preLoaderRoute: typeof FishIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sample': {
-      id: '/sample'
-      path: '/sample'
-      fullPath: '/sample'
-      preLoaderRoute: typeof SampleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sample2': {
-      id: '/sample2'
-      path: '/sample2'
-      fullPath: '/sample2'
-      preLoaderRoute: typeof Sample2RouteImport
+    '/fish/create': {
+      id: '/fish/create'
+      path: '/fish/create'
+      fullPath: '/fish/create'
+      preLoaderRoute: typeof FishCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -104,9 +87,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  FishRoute: FishRoute,
-  SampleRoute: SampleRoute,
-  Sample2Route: Sample2Route,
+  FishCreateRoute: FishCreateRoute,
+  FishIndexRoute: FishIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

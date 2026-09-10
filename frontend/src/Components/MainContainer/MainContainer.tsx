@@ -36,6 +36,7 @@ export default function MainContainer({
             xs: 8,
             sm: 0,
           },
+          mt: 3
         }}
       >
         <main

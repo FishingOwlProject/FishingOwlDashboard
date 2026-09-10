@@ -1,4 +1,5 @@
 import z from 'zod';
+import { Language } from '../../hooks/useLanguage';
 
 export const fishCreateSchema = z.object({
   name: z.string().trim().min(2),
@@ -18,4 +19,15 @@ export const fishCreateSchema = z.object({
   handling: z.string().min(15),
 
   isEndangered: z.boolean(),
+
+  language: z.enum(Language)
 })
+.refine(
+  (data) => data.minProtectionLength < data.maxProtectionLength,
+  {
+    message: 'Minimum protection length cannot be greater than maximum protection length',
+    path: ['minProtectionLength', 'maxProtectionLength']
+  }
+)
+
+export type fishCreateQuery = z.infer<typeof fishCreateSchema>
