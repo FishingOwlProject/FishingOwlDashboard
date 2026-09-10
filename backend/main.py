@@ -1,11 +1,23 @@
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 
 from routes.fish import router as fish_router
 
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://192.168.100.4:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.exception_handler(RequestValidationError)
@@ -18,10 +30,10 @@ async def validation_exception_handler(
         content={
             "status": "error",
             "message": "Validation error",
-             "details": [
+            "details": [
                 {
                     "field": ".".join(str(x) for x in error["loc"]),
-                    "message": str(error["ctx"]["error"]),
+                    "message": error["msg"],
                 }
                 for error in exc.errors()
             ],
