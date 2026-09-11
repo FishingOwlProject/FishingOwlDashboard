@@ -20,13 +20,13 @@ export default function MainContainer({
 
       <Grid
         size={12}
-        sx={{
+        sx={{          
           ml: {
             xs: 0,
             sm: "240px",
           },
           width: {
-            xs: "100%",
+            xs: "90%",
             sm: "calc(100% - 240px)",
           },
           display: "flex",
@@ -41,6 +41,7 @@ export default function MainContainer({
       >
         <main
           style={{
+            paddingInline: 32,
             width: '100%',
           }}
         >

@@ -1,7 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
 import { Typography } from "@mui/material";
-import MainContainer from "../Components/MainContainer/MainContainer";
-import { ButtonLink } from '../Components/Links/ButtonLink';
+import MainContainer from '../../Components/MainContainer/MainContainer';
+import { ButtonLink } from '../../Components/Links/ButtonLink';
 
 export default function FishPage() {
   

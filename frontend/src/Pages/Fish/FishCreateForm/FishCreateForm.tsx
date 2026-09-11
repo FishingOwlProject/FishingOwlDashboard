@@ -1,20 +1,22 @@
-import FormRow from '../Form/FormRow'
-import FormBase from '../Form/FormBase'
+import FormRow from '../../../Components/Form/FormRow'
+import FormBase from '../../../Components/Form/FormBase'
 import { useFishCreateForm } from './useFishCreateForm'
-import { useOpenModal } from '../Modal/useOpenModal'
-import { useEffect } from 'react'
-import BaseModal from '../Modal/BaseModal'
-import { fishCreateSchema } from '../../api/fish/fishCreateSchema'
+import { fishCreateSchema } from '../../../api/fish/fishCreateSchema'
+import CustomAlert from '../../../Components/Alerts/CustomAlert'
+import { useEffect, useState } from 'react'
 
 export default function FishCreateForm() {
+  const [alertOpen, setAlertOpen] = useState(false)
   const { form, mutation } = useFishCreateForm()
-  const { open, handleOpen, handleClose } = useOpenModal()
+
 
   useEffect(() => {
-    if (mutation.isError) {
-      handleOpen()
+    if (mutation.isSuccess || mutation.isError) {
+      setAlertOpen(true)
     }
-  }, [mutation.isError, handleOpen])
+    }, 
+    [mutation.isSuccess, mutation.isError]
+  )
 
   return (
     <>   
@@ -171,12 +173,21 @@ export default function FishCreateForm() {
         </FormRow>
       </FormBase>
 
-      <BaseModal
-        open={open}
-        handleClose={handleClose}
-        headerText='Error'
-        bodyText={mutation.error?.message.split(', ')[1] ?? ''}
+      <CustomAlert
+        isVisible={
+          alertOpen &&
+          (mutation.isError || mutation.isSuccess)
+        }
+        onClose={() => setAlertOpen(false)}
+        message={
+          mutation.isError
+            ? mutation.error?.message?.split(', ')[1] ??
+              'Something went wrong'
+            : 'Successfully created fish'
+        }
+        severity={mutation.isError ? 'error' : 'success'}
       />
+
     </>
   )
 }
