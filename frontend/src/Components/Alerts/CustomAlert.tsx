@@ -1,9 +1,9 @@
-import { Alert, AlertTitle, type AlertProps } from '@mui/material'
+import { Alert, AlertTitle, Slide, Snackbar, type AlertProps } from '@mui/material'
 import CheckIcon from '@mui/icons-material/Check';
 import ErrorIcon from '@mui/icons-material/Error';
 import InfoIcon from '@mui/icons-material/Info';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
-import type { AlertColor } from '@mui/material'
+import type { AlertColor, SlideProps, SnackbarProps } from '@mui/material'
 
 type CustomAlertProps = AlertProps & {
   title?: string
@@ -12,8 +12,12 @@ type CustomAlertProps = AlertProps & {
   titleSize?: number
   messageSize?: number
   onClose: () => void
+  snackbarProps?: SnackbarProps
 }
 
+const SlideTransition = (props: SlideProps) => {
+  return <Slide {...props} direction="up" />;
+}
 
 export default function CustomAlert({
   title,
@@ -22,6 +26,7 @@ export default function CustomAlert({
   titleSize = 20,
   messageSize = 16,
   onClose,
+  snackbarProps,
   ...props
 }: CustomAlertProps) {
   
@@ -38,43 +43,33 @@ export default function CustomAlert({
     String(severity).slice(1)
 
   return (
-    <Alert
-      {...props}
-      icon={severity ? icon[severity] : undefined}
-      aria-hidden={!isVisible}
-      severity={severity}
-      onClick={onClose}
-      sx={{
-        position: 'fixed',
-        bottom: 24,
-        left: '80%',
-        zIndex: 10,
-        cursor: 'pointer',
-
-        transform: isVisible
-          ? 'translate(-50%, 0)'
-          : 'translate(-50%, 100px)',
-
-        opacity: isVisible ? 1 : 0,
-
-        transition: `
-          transform 250ms ease-in-out,
-          opacity 250ms ease-in-out
-        `,
-
-        pointerEvents: isVisible ? 'auto' : 'none',
-
-        fontSize: messageSize,
-
-        ...props.sx
-      }}
+    <Snackbar 
+      open={isVisible}
+      {...snackbarProps}
+      onClose={onClose}
+      slots={{ transition: SlideTransition }}
+      anchorOrigin={{ vertical:'bottom', horizontal:'right' }} 
+      autoHideDuration={3000} 
     >
-      <AlertTitle
+      <Alert
+        {...props}
+        variant='filled'
+        icon={severity ? icon[severity] : undefined}
+        severity={severity}
+        onClick={onClose}
         sx={{
-          fontSize: titleSize
+          cursor: 'pointer',
+          fontSize: messageSize,
+          ...props.sx
         }}
-      >{title ?? defaultTitle}</AlertTitle>
-      {message}
-    </Alert>
+      >
+        <AlertTitle
+          sx={{
+            fontSize: titleSize
+          }}
+        >{title ?? defaultTitle}</AlertTitle>
+        {message}
+      </Alert>
+    </Snackbar>
   )
 }

@@ -3,20 +3,9 @@ import FormBase from '../../../Components/Form/FormBase'
 import { useFishCreateForm } from './useFishCreateForm'
 import { fishCreateSchema } from '../../../api/fish/fishCreateSchema'
 import CustomAlert from '../../../Components/Alerts/CustomAlert'
-import { useEffect, useState } from 'react'
 
 export default function FishCreateForm() {
-  const [alertOpen, setAlertOpen] = useState(false)
-  const { form, mutation } = useFishCreateForm()
-
-
-  useEffect(() => {
-    if (mutation.isSuccess || mutation.isError) {
-      setAlertOpen(true)
-    }
-    }, 
-    [mutation.isSuccess, mutation.isError]
-  )
+  const { form, alert } = useFishCreateForm()
 
   return (
     <>   
@@ -24,7 +13,7 @@ export default function FishCreateForm() {
         <FormRow>
           <form.AppField
             validators={{
-              onChange: fishCreateSchema.shape.name
+              onBlur: fishCreateSchema.shape.name
             }}
             name='name'
             children={(field) => (
@@ -39,38 +28,10 @@ export default function FishCreateForm() {
 
         <FormRow>
           <form.AppField
-            validators={{
-              onChange: fishCreateSchema.shape.minProtectionLength
-            }}
-            name='minProtectionLength'
-            children={(field) => (
-              <field.NumberFormField
-                label='Min Protection Length'
-              />
-            )}
-          />
-
-          <form.AppField
-            name='maxProtectionLength'
-            
-            validators={{
-              onChange: fishCreateSchema.shape.maxProtectionLength
-            }}
-
-            children={(field) => (
-              <field.NumberFormField
-                label='Max Protection Length'
-              />
-            )}
-          />
-        </FormRow>
-
-        <FormRow>
-          <form.AppField
             name='description'
             
             validators={{
-              onChange: fishCreateSchema.shape.description
+              onBlur: fishCreateSchema.shape.description
             }}
             
             children={(field) => (
@@ -89,7 +50,7 @@ export default function FishCreateForm() {
             name='appearance'
           
             validators={{
-              onChange: fishCreateSchema.shape.appearance
+              onBlur: fishCreateSchema.shape.appearance
             }}
 
             children={(field) => (
@@ -108,7 +69,7 @@ export default function FishCreateForm() {
             name='feedingPlaces'          
             
             validators={{
-              onChange: fishCreateSchema.shape.feedingPlaces
+              onBlur: fishCreateSchema.shape.feedingPlaces
             }}
 
             children={(field) => (
@@ -124,9 +85,9 @@ export default function FishCreateForm() {
         <FormRow>
           <form.AppField
             name='preferences'
-                        
+
             validators={{
-              onChange: fishCreateSchema.shape.preferences
+              onBlur: fishCreateSchema.shape.preferences
             }}
 
             children={(field) => (
@@ -144,7 +105,7 @@ export default function FishCreateForm() {
             name='handling'
             
             validators={{
-              onChange: fishCreateSchema.shape.handling
+              onBlur: fishCreateSchema.shape.handling
             }}
             
             children={(field) => (
@@ -157,11 +118,40 @@ export default function FishCreateForm() {
           />
         </FormRow>
 
+
+        <FormRow>
+          <form.AppField
+            validators={{
+              onBlur: fishCreateSchema.shape.minProtectionLength
+            }}
+            name='minProtectionLength'
+            children={(field) => (
+              <field.NumberFormField
+                label='Min Protection Length'
+              />
+            )}
+          />
+
+          <form.AppField
+            name='maxProtectionLength'
+            
+            validators={{
+              onBlur: fishCreateSchema.shape.maxProtectionLength
+            }}
+
+            children={(field) => (
+              <field.NumberFormField
+                label='Max Protection Length'
+              />
+            )}
+          />
+        </FormRow>
+
         <FormRow>
           <form.AppField
             name='isEndangered'
             validators={{
-              onChange: fishCreateSchema.shape.isEndangered
+              onBlur: fishCreateSchema.shape.isEndangered
             }}
 
             children={(field) => (
@@ -174,20 +164,8 @@ export default function FishCreateForm() {
       </FormBase>
 
       <CustomAlert
-        isVisible={
-          alertOpen &&
-          (mutation.isError || mutation.isSuccess)
-        }
-        onClose={() => setAlertOpen(false)}
-        message={
-          mutation.isError
-            ? mutation.error?.message?.split(', ')[1] ??
-              'Something went wrong'
-            : 'Successfully created fish'
-        }
-        severity={mutation.isError ? 'error' : 'success'}
+        {...alert}
       />
-
     </>
   )
 }

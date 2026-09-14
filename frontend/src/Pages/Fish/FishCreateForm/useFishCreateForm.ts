@@ -3,8 +3,11 @@ import { useLanguage } from "../../../hooks/useLanguage"
 import { fishCreateSchema, type fishCreateQuery } from "../../../api/fish/fishCreateSchema"
 import { getApiUrl } from "../../../api/getApiUrl"
 import { useAppForm } from "../../../Components/Form/form"
+import { useAlert } from "../../../Components/Alerts/useAlert"
 
 export const useFishCreateForm = () => {
+  const { alert, showSuccess, showError } = useAlert()
+
   const language  = useLanguage()
     
   const mutation = useMutation({
@@ -24,6 +27,16 @@ export const useFishCreateForm = () => {
       }
 
       return json
+    },
+
+    onSuccess: () => {
+      showSuccess('Successfully created fish')
+    },
+
+    onError: (error) => {
+      showError(
+        error.message?.split(', ')[1] ?? 'Something went wrong'
+      )
     },
   })
   
@@ -58,5 +71,6 @@ export const useFishCreateForm = () => {
   return {
     form,
     mutation,
+    alert
   }
 }

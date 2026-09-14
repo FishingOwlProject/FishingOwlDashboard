@@ -5,7 +5,6 @@ import type { ButtonProps } from '@mui/material'
 import type { LinkComponent } from '@tanstack/react-router'
 
 interface MUIButtonLinkProps extends ButtonProps<'a'> {
-  // Add any additional props you want to pass to the Button
 }
 
 const MUIButtonLinkComponent = React.forwardRef<

@@ -35,6 +35,9 @@ export default function TextFormField({
         onChange={(e) => {
           field.handleChange(e.target.value)
         }}
+        onBlur={() => {
+          field.handleBlur()
+        }}
       />
 
       {errors.length > 0 && (
