@@ -49,7 +49,7 @@ export default function CustomAlert({
       onClose={onClose}
       slots={{ transition: SlideTransition }}
       anchorOrigin={{ vertical:'bottom', horizontal:'right' }} 
-      autoHideDuration={3000} 
+      autoHideDuration={7000} 
     >
       <Alert
         {...props}

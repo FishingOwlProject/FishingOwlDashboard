@@ -5,11 +5,11 @@ import { fishCreateSchema } from '../../../api/fish/fishCreateSchema'
 import CustomAlert from '../../../Components/Alerts/CustomAlert'
 
 export default function FishCreateForm() {
-  const { form, alert } = useFishCreateForm()
+  const { form, mutation, alert } = useFishCreateForm()
 
   return (
     <>   
-      <FormBase form={form}>
+      <FormBase form={form} loading={mutation.isPending}>
         <FormRow>
           <form.AppField
             validators={{

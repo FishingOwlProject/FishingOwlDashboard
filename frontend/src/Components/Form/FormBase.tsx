@@ -1,16 +1,19 @@
-import { Button, Paper } from '@mui/material'
+import { Paper } from '@mui/material'
 import type { ReactNode } from 'react'
+import SubmitFormButton from './SubmitFormButton'
 
 interface FormProps {
   children?: ReactNode
   form: {
     handleSubmit: () => void
   }
+  loading?: boolean
 }
 
 export default function FormBase({
   children,
   form,
+  loading = false
 }: FormProps) {
   return (
     <Paper
@@ -39,16 +42,9 @@ export default function FormBase({
       >
         {children}
 
-        <Button
-          variant='contained'
-          type='submit'
-          size='large'
-          sx={{
-            maxWidth: '10rem',
-          }}
-        >
-          Submit
-        </Button>
+        <SubmitFormButton
+          loading={loading}
+        />
       </form>
     </Paper>
   )
