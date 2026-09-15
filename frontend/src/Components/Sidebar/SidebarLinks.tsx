@@ -1,6 +1,5 @@
 import List from '@mui/material/List';
-import InboxIcon from '@mui/icons-material/Inbox';
-import DraftsIcon from '@mui/icons-material/Drafts';
+import PhishingIcon from '@mui/icons-material/Phishing';
 import SidebarLink from './SidebarLink';
 
 export default function SidebarLinks() {
@@ -8,16 +7,10 @@ export default function SidebarLinks() {
     <nav aria-label="sample sample2">
       <List>
         <SidebarLink 
-          to='/sample'
-          text='Sample Page 1'
-          icon={DraftsIcon}
+          to='/fish'
+          text='Fish'
+          icon={PhishingIcon}
         />
-
-        <SidebarLink 
-          to='/sample2'
-          text='Sample Page 2'
-          icon={InboxIcon}
-        />     
       </List>
     </nav>
   )

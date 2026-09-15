@@ -12,6 +12,20 @@ export default function FormRow({
       sx={{
         display: 'flex',
         gap: 2,
+        
+        rowGap: {
+          sm: 5,
+          md: undefined
+        },
+
+        '& > *': {
+          width: '100%'
+        },
+        
+        flexDirection: {
+          sm: 'column',
+          md: 'row'
+        }
       }}
     >
       { children }
