@@ -9,6 +9,68 @@ from sqlalchemy import func, select
 from utils import get_current_time
 
 
+async def get_all_fish(
+    language: str,
+    db: AsyncSession
+):
+    translation_table = (
+            FishENTranslations
+            if language == Language.EN
+            else FishPLTranslations
+        )
+    
+    if not translation_table:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported language"
+        )
+
+    async with db.begin():
+        fish = await db.scalars(
+            select(translation_table, Fish)
+            .join(Fish)
+          )
+
+    return fish 
+
+
+async def get_fish_by_query(
+    queryName: str, 
+    language: str,
+    db: AsyncSession
+):
+
+    translation_table = (
+            FishENTranslations
+            if language == Language.EN
+            else FishPLTranslations
+        )
+    
+    if not translation_table:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported language"
+        )
+
+    async with db.begin():    
+        fish = await db.scalars(
+            select(translation_table, Fish)
+            .join(Fish)
+            .filter(
+                func.lower(translation_table.name)
+                .ilike(f'{queryName}%')
+            )
+        )
+        
+        if not fish:
+            raise HTTPException(
+                status_code=404,
+                detail="Fish not found"
+            )
+
+    return fish
+
+
 async def create_fish(
     fish: FishPostRequest,
     db: AsyncSession,

@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
 
-class FishPostResponse(BaseModel):
+class FishResponse(BaseModel):
     name: str
     min_protection_length: float
     max_protection_length: float
