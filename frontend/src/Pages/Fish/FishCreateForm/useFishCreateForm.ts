@@ -1,9 +1,9 @@
 import { useMutation } from "@tanstack/react-query"
 import { useLanguage } from "../../../hooks/useLanguage"
-import { fishCreateSchema, type fishCreateQuery } from "../../../api/fish/fishCreateSchema"
 import { getApiUrl } from "../../../api/getApiUrl"
 import { useAppForm } from "../../../Components/Form/form"
 import { useAlert } from "../../../Components/Alerts/useAlert"
+import { fishSchema, type FishSchemaType } from "../../../api/fish/fishSchema"
 
 export const useFishCreateForm = () => {
   const { alert, showSuccess, showError } = useAlert()
@@ -11,7 +11,7 @@ export const useFishCreateForm = () => {
   const language  = useLanguage()
     
   const mutation = useMutation({
-    mutationFn: async (fish: fishCreateQuery) => {
+    mutationFn: async (fish: FishSchemaType) => {
       const response = await fetch(`${getApiUrl()}/api/v1/fish`, {
         method: 'POST',
         headers: {
@@ -55,11 +55,11 @@ export const useFishCreateForm = () => {
     },
   
     validators: {
-      onSubmit: fishCreateSchema,
+      onSubmit: fishSchema,
     },
   
     onSubmit: async ({ value }) => {
-      const fish: fishCreateQuery = {
+      const fish: FishSchemaType = {
         ...value,
         language: language
       }

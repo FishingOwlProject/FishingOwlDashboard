@@ -1,7 +1,7 @@
 import z from 'zod';
 import { Language } from '../../hooks/useLanguage';
 
-export const fishCreateSchema = z.object({
+export const fishSchema = z.object({
   name: z.string().trim().min(2),
 
   minProtectionLength: z.number().gte(0),
@@ -31,4 +31,4 @@ export const fishCreateSchema = z.object({
 )
 
 
-export type fishCreateQuery = z.infer<typeof fishCreateSchema>
+export type FishSchemaType = z.infer<typeof fishSchema>
