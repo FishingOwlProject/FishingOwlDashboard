@@ -3,7 +3,7 @@ import { useLanguage } from "../../../hooks/useLanguage"
 import { getApiUrl } from "../../../api/getApiUrl"
 import { useAppForm } from "../../../Components/Form/form"
 import { useAlert } from "../../../Components/Alerts/useAlert"
-import { fishSchema, type FishSchemaType } from "../../../api/fish/fishSchema"
+import { fishSchema, type Fish } from "../../../api/fish/fishSchema"
 
 export const useFishCreateForm = () => {
   const { alert, showSuccess, showError } = useAlert()
@@ -11,7 +11,7 @@ export const useFishCreateForm = () => {
   const language  = useLanguage()
     
   const mutation = useMutation({
-    mutationFn: async (fish: FishSchemaType) => {
+    mutationFn: async (fish: Fish) => {
       const response = await fetch(`${getApiUrl()}/api/v1/fish`, {
         method: 'POST',
         headers: {
@@ -59,7 +59,7 @@ export const useFishCreateForm = () => {
     },
   
     onSubmit: async ({ value }) => {
-      const fish: FishSchemaType = {
+      const fish: Fish = {
         ...value,
         language: language
       }

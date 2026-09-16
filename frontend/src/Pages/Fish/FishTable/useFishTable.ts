@@ -2,14 +2,14 @@ import { useQuery } from "@tanstack/react-query"
 import { useLanguage } from "../../../hooks/useLanguage"
 import { fetchFish } from "../../../api/fish/fetchFish"
 import { useState } from "react"
-import type { FishSchemaType } from "../../../api/fish/fishSchema"
+import type { Fish } from "../../../api/fish/fishSchema"
 
 export const useFishTable = () => {
   const [ page, setPage ] = useState(0);
   const [ rowsPerPage, setRowsPerPage ] = useState(10);
   const language  = useLanguage()
   
-  const { data, isError, error } = useQuery<FishSchemaType[]>({
+  const { data, isError, error } = useQuery<Fish[]>({
     queryKey: ['fish'],
     queryFn: async () => await fetchFish(language),
   })

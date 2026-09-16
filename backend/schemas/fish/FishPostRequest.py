@@ -46,12 +46,3 @@ class FishPostRequest(BaseModel):
     )
 
     language: Language
-
-    @model_validator(mode='after')
-    def validate_protection_length(self):
-        if self.min_protection_length > self.max_protection_length:
-            raise ValueError(
-                'Min protection length cannot be greater than max protection length'
-            )
-
-        return self

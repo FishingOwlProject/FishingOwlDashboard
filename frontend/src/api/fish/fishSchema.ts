@@ -22,13 +22,6 @@ export const fishSchema = z.object({
 
   language: z.enum(Language)
 })
-.refine(
-  (data) => data.minProtectionLength <= data.maxProtectionLength,
-  {
-    message: 'Minimum protection length cannot be greater than maximum protection length',
-    path: ['minProtectionLength'],
-  }
-)
 
 
-export type FishSchemaType = z.infer<typeof fishSchema>
+export type Fish = z.infer<typeof fishSchema>
