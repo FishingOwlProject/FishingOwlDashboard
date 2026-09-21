@@ -4,7 +4,7 @@ import { useFishCreateForm } from './useFishCreateForm'
 import { fishSchema } from '../../../api/fish/fishSchema'
 import CustomAlert from '../../../Components/Alerts/CustomAlert'
 
-export default function FishCreateForm() {
+export default function FishForm() {
   const { form, mutation, alert } = useFishCreateForm()
 
   return (
@@ -20,7 +20,6 @@ export default function FishCreateForm() {
               <field.TextFormField
                 label='Name'
                 required
-                
               />
             )}
           />

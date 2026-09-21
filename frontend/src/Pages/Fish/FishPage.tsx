@@ -2,7 +2,8 @@ import AddIcon from '@mui/icons-material/Add';
 import { Typography } from "@mui/material";
 import MainContainer from '../../Components/MainContainer/MainContainer';
 import { ButtonLink } from '../../Components/Links/ButtonLink';
-import FishTable from './FishTable/FishTable';
+// import FishTable from './FishTable/FishTable';
+import FishDataTable from './FishTable/FishDataTable';
 
 export default function FishPage() {
   
@@ -19,7 +20,8 @@ export default function FishPage() {
       >
         Create Fish
       </ButtonLink>
-      <FishTable />
+      {/* <FishTable /> */}
+      <FishDataTable />
     </MainContainer>
   )
 }

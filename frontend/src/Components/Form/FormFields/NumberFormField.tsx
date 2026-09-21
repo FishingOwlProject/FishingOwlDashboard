@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { Typography } from '@mui/material'
 import { useFieldContext } from '../form-context'
 import FormField from './FormField'
@@ -12,50 +13,55 @@ export default function NumberFormField({
   id,
 }: NumberFormFieldProps) {
   const field = useFieldContext<number>()
-
   const errors = field.state.meta.errors
 
-  const handleChange = (value: string) => {
-    const number = Number(value)
+  const [ inputValue, setInputValue ] = useState<string>(() => {
+    const val = field.state.value
+    return val !== undefined && val !== null ? val.toString() : ''
+  })
 
-    const isMinus =
-      value.endsWith('-') ||
-      value.substring(1) === '-'
-
-    const isANumber = !isNaN(number)
-
-    if (!isANumber && !isMinus) {
-      return
+  useEffect(() => {
+    console.log('effectedd')
+    if (typeof field.state.value === 'number') {
+      setInputValue(field.state.value.toString())
     }
+  }, [field.state.value])
 
-    field.handleChange((prev) => {
-      if (isANumber && !isMinus) {
-        return number
+  const handleChange = (value: string) => {
+    setInputValue(value)
+
+    const trimmedValue = value.trim()
+
+    const isMinusAtStart = trimmedValue.startsWith('-')
+    const minusCount = (trimmedValue.match(/-/g) || []).length
+    const dotCount = (trimmedValue.match(/\./g) || []).length
+
+    const isValidFormat =
+      (minusCount <= 1 && (isMinusAtStart || minusCount === 0)) &&
+      (dotCount <= 1)
+
+    const number = parseFloat(trimmedValue)
+    const isNumber = !isNaN(number)
+
+    if (
+      isValidFormat &&
+      (isNumber || trimmedValue === '.' || trimmedValue === '-' || trimmedValue === '-.' || trimmedValue === '')
+    ) {
+      if (isNumber) {
+        field.handleChange(number)
       }
-
-      if (isMinus && prev <= 0) {
-        return -1
-      }
-
-      if (!isMinus && prev <= 0) {
-        return prev * -1
-      }
-
-      return prev
-    })
+    }
   }
 
   return (
     <div>
       <FormField
-        value={field.state.value}
+        value={inputValue}
         id={id ?? field.name}
         label={label}
-        type='text'
+        type='number'
         error={errors.length > 0}
-        onChange={(e) => {
-          handleChange(e.target.value)
-        }}
+        onChange={(e) => handleChange(e.target.value)}
       />
 
       {errors.length > 0 && (
