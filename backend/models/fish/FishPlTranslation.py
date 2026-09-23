@@ -1,19 +1,11 @@
-from datetime import datetime
-
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from db import Base
-from models.fish import Fish
 
 
-class FishENTranslations(Base):
-    __tablename__ = 'fish_en_translations'
-
-    id: Mapped[int] = mapped_column(
-        Integer,
-        primary_key=True,
-    )
+class FishPlTranslation(Base):
+    __tablename__ = 'fish_pl_translations'
 
     name: Mapped[str] = mapped_column(
         String(255),
@@ -55,15 +47,5 @@ class FishENTranslations(Base):
 
     base_fish: Mapped['Fish'] = relationship(
         'Fish',
-        back_populates='fish_en',
-    )
-
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        nullable=False,
-    )
-
-    modified_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
-        nullable=True,
+        back_populates='fish_pl',
     )

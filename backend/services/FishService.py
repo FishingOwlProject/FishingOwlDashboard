@@ -1,8 +1,8 @@
 from fastapi import HTTPException, status
 
+from models.fish import Fish, FishEnTranslation, FishPlTranslation
 from schemas.fish import FishPostRequest
 from enums import Language
-from models.fish import Fish, FishENTranslations, FishPLTranslations
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, select 
 
@@ -14,9 +14,9 @@ async def get_all_fish(
     db: AsyncSession
 ):
     translation_table = (
-            FishENTranslations
+            FishEnTranslation
             if language == Language.EN
-            else FishPLTranslations
+            else FishPlTranslation
         )
     
     if not translation_table:
@@ -41,9 +41,9 @@ async def get_fish_by_query(
 ):
 
     translation_table = (
-            FishENTranslations
+            FishEnTranslation
             if language == Language.EN
-            else FishPLTranslations
+            else FishPlTranslation
         )
     
     if not translation_table:
@@ -78,9 +78,9 @@ async def create_fish(
 
     async with db.begin():
         translation_table = (
-            FishENTranslations
+            FishEnTranslation
             if fish.language == Language.EN
-            else FishPLTranslations
+            else FishPlTranslation
         )
         
         fish_exists = await db.scalar(
@@ -115,7 +115,7 @@ async def create_fish(
 
   
     if fish.language == Language.EN:
-        new_fish.fish_en = FishENTranslations(
+        new_fish.fish_en = FishEnTranslation(
             name=fish.name,
             description=fish.description,
             appearance=fish.appearance,
@@ -127,7 +127,7 @@ async def create_fish(
         )
 
     elif fish.language == Language.PL:
-        new_fish.fish_pl = FishPLTranslations(
+        new_fish.fish_pl = FishPlTranslation(
             name=fish.name,
             description=fish.description,
             appearance=fish.appearance,

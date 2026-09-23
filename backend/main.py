@@ -4,6 +4,9 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from routes.fish import router as fish_router
+from routes.eco_tips import router as eco_tips_router
+from routes.recipes import router as recipes_router
+from routes.users import router as users_router
 
 
 app = FastAPI()
@@ -61,3 +64,6 @@ async def http_exception_handler(
 
 
 app.include_router(fish_router)
+app.include_router(eco_tips_router)
+app.include_router(recipes_router)
+app.include_router(users_router)

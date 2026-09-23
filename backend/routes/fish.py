@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, status
 
 from db import get_db
+
 from schemas.fish import FishPostRequest, FishResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,7 +10,8 @@ from services import FishService
 # Implement inserting data about recipes, diets, equipments, habitats and adding a fish photo
 
 router = APIRouter(
-  prefix='/api/v1/fish'
+  prefix='/api/v1/fish',
+  tags=["Fish"]
 )
 
 @router.get(

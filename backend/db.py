@@ -1,5 +1,8 @@
+from datetime import datetime
+
+from sqlalchemy import DateTime, Integer
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
-from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import DeclarativeBase, Mapped, declarative_base, mapped_column
 from dotenv import load_dotenv
 import os
 
@@ -14,7 +17,21 @@ SessionLocal = async_sessionmaker(
   expire_on_commit=False
 )
 
-Base = declarative_base()
+class Base(DeclarativeBase):
+  id: Mapped[int] = mapped_column(
+    Integer,
+    primary_key=True
+  )
+
+  created_at: Mapped[datetime] = mapped_column(
+    DateTime(timezone=True),
+    nullable=False
+  )
+
+  modified_at: Mapped[datetime | None] = mapped_column(
+      DateTime(timezone=True),
+      nullable=True
+  )
 
 async def get_db():
     async with SessionLocal() as db:
