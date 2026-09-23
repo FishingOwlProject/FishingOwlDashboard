@@ -1,10 +1,10 @@
 import FormRow from '../../../Components/Form/FormRow'
 import FormBase from '../../../Components/Form/FormBase'
 import { useFishCreateForm } from './useFishCreateForm'
-import { fishCreateSchema } from '../../../api/fish/fishCreateSchema'
+import { fishSchema } from '../../../api/fish/fishSchema'
 import CustomAlert from '../../../Components/Alerts/CustomAlert'
 
-export default function FishCreateForm() {
+export default function FishForm() {
   const { form, mutation, alert } = useFishCreateForm()
 
   return (
@@ -13,14 +13,13 @@ export default function FishCreateForm() {
         <FormRow>
           <form.AppField
             validators={{
-              onBlur: fishCreateSchema.shape.name
+              onBlur: fishSchema.shape.name
             }}
             name='name'
             children={(field) => (
               <field.TextFormField
                 label='Name'
                 required
-                
               />
             )}
           />
@@ -31,7 +30,7 @@ export default function FishCreateForm() {
             name='description'
             
             validators={{
-              onBlur: fishCreateSchema.shape.description
+              onBlur: fishSchema.shape.description
             }}
             
             children={(field) => (
@@ -50,7 +49,7 @@ export default function FishCreateForm() {
             name='appearance'
           
             validators={{
-              onBlur: fishCreateSchema.shape.appearance
+              onBlur: fishSchema.shape.appearance
             }}
 
             children={(field) => (
@@ -69,7 +68,7 @@ export default function FishCreateForm() {
             name='feedingPlaces'          
             
             validators={{
-              onBlur: fishCreateSchema.shape.feedingPlaces
+              onBlur: fishSchema.shape.feedingPlaces
             }}
 
             children={(field) => (
@@ -87,7 +86,7 @@ export default function FishCreateForm() {
             name='preferences'
 
             validators={{
-              onBlur: fishCreateSchema.shape.preferences
+              onBlur: fishSchema.shape.preferences
             }}
 
             children={(field) => (
@@ -105,7 +104,7 @@ export default function FishCreateForm() {
             name='handling'
             
             validators={{
-              onBlur: fishCreateSchema.shape.handling
+              onBlur: fishSchema.shape.handling
             }}
             
             children={(field) => (
@@ -122,7 +121,7 @@ export default function FishCreateForm() {
         <FormRow>
           <form.AppField
             validators={{
-              onBlur: fishCreateSchema.shape.minProtectionLength
+              onBlur: fishSchema.shape.minProtectionLength
             }}
             name='minProtectionLength'
             children={(field) => (
@@ -136,7 +135,7 @@ export default function FishCreateForm() {
             name='maxProtectionLength'
             
             validators={{
-              onBlur: fishCreateSchema.shape.maxProtectionLength
+              onBlur: fishSchema.shape.maxProtectionLength
             }}
 
             children={(field) => (
@@ -151,7 +150,7 @@ export default function FishCreateForm() {
           <form.AppField
             name='isEndangered'
             validators={{
-              onBlur: fishCreateSchema.shape.isEndangered
+              onBlur: fishSchema.shape.isEndangered
             }}
 
             children={(field) => (
