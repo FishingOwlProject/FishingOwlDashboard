@@ -8,22 +8,22 @@ from models.recipe import RecipePlTranslation, RecipeEnTranslation
 async def get_all_recipes(
   language: Language,
   db: AsyncSession
-):
-  translation_table = (
+) -> list[RecipeEnTranslation | RecipePlTranslation]:
+  recipe_translation = (
     RecipePlTranslation
     if language == Language.PL
     else RecipeEnTranslation
   )
   
-  if not translation_table:
+  if not recipe_translation:
     raise HTTPException(
-        status_code=400,
-        detail="Unsupported language"
+      status_code=400,
+      detail="Unsupported language"
     )
 
   recipes = await db.scalars(
     select(
-      translation_table
+      recipe_translation
     )
   )
 

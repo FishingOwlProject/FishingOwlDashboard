@@ -7,6 +7,7 @@ from models.recipe import Recipe
 
 class RecipeEnTranslation(Base):
   __tablename__ = 'recipes_en_translations'
+  
   name: Mapped[str] = mapped_column(
     String,
   )

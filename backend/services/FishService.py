@@ -12,7 +12,7 @@ from utils import get_current_time
 async def get_all_fish(
     language: str,
     db: AsyncSession
-):
+) -> list[Fish]:
     translation_table = (
             FishEnTranslation
             if language == Language.EN
@@ -29,7 +29,7 @@ async def get_all_fish(
         fish = await db.scalars(
             select(translation_table, Fish)
             .join(Fish)
-          )
+        )
 
     return fish 
 
@@ -38,13 +38,13 @@ async def get_fish_by_query(
     queryName: str, 
     language: str,
     db: AsyncSession
-):
+) -> list[Fish]:
 
     translation_table = (
             FishEnTranslation
             if language == Language.EN
             else FishPlTranslation
-        )
+    )
     
     if not translation_table:
         raise HTTPException(
@@ -75,9 +75,8 @@ async def create_fish(
     fish: FishPostRequest,
     db: AsyncSession,
 ) -> Fish:
-
     async with db.begin():
-        translation_table = (
+        fish_translation = (
             FishEnTranslation
             if fish.language == Language.EN
             else FishPlTranslation
@@ -87,9 +86,9 @@ async def create_fish(
             select(
                 select(1)
                 .select_from(Fish)
-                .join(translation_table)
+                .join(fish_translation)
                 .where(
-                    func.lower(translation_table.name) == func.lower(fish.name)
+                    func.lower(fish_translation.name) == func.lower(fish.name)
                 )
                 .exists()
             )
@@ -101,44 +100,40 @@ async def create_fish(
                 detail=f"Exists error, Fish with name {fish.name} already exists"
             )
 
-    
+        time = get_current_time()
 
-    time = get_current_time()
-
-    new_fish = Fish(
-        min_protection_length=fish.min_protection_length,
-        max_protection_length=fish.max_protection_length,
-        is_endangered=fish.is_endangered,
-        created_at=time,
-        modified_at=time,
-    )
-
-  
-    if fish.language == Language.EN:
-        new_fish.fish_en = FishEnTranslation(
-            name=fish.name,
-            description=fish.description,
-            appearance=fish.appearance,
-            feeding_places=fish.feeding_places,
-            preferences=fish.preferences,
-            handling=fish.handling,
+        new_fish = Fish(
+            min_protection_length=fish.min_protection_length,
+            max_protection_length=fish.max_protection_length,
+            is_endangered=fish.is_endangered,
             created_at=time,
             modified_at=time,
         )
 
-    elif fish.language == Language.PL:
-        new_fish.fish_pl = FishPlTranslation(
-            name=fish.name,
-            description=fish.description,
-            appearance=fish.appearance,
-            feeding_places=fish.feeding_places,
-            preferences=fish.preferences,
-            handling=fish.handling,
-            created_at=time,
-            modified_at=time,
-        )
+        if fish.language == Language.EN:
+            new_fish.fish_en = FishEnTranslation(
+                name=fish.name,
+                description=fish.description,
+                appearance=fish.appearance,
+                feeding_places=fish.feeding_places,
+                preferences=fish.preferences,
+                handling=fish.handling,
+                created_at=time,
+                modified_at=time,
+            )
 
-    async with db.begin():
+        elif fish.language == Language.PL:
+            new_fish.fish_pl = FishPlTranslation(
+                name=fish.name,
+                description=fish.description,
+                appearance=fish.appearance,
+                feeding_places=fish.feeding_places,
+                preferences=fish.preferences,
+                handling=fish.handling,
+                created_at=time,
+                modified_at=time,
+            )
+
         db.add(new_fish)
 
     return fish

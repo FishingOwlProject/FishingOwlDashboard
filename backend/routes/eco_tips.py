@@ -6,8 +6,8 @@ from services import EcoTipsService
 from db import get_db
 
 router = APIRouter(
-  prefix="/api/v1/ecoTips",
-  tags=["Eco Tips"]
+  prefix='/api/v1/ecoTips',
+  tags=['Eco Tips']
 )
 
 @router.get(

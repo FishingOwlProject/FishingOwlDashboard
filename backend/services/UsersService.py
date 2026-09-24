@@ -2,8 +2,9 @@ from fastapi import HTTPException
 
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
-from auth import hash_password
+from auth import create_token, hash_password, verify_password
 
 from models.role import Role
 from models.user import User
@@ -13,7 +14,7 @@ from schemas.user import UserRegisterRequest, UserLoginRequest
 async def create_user(
     user_request: UserRegisterRequest,
     db: AsyncSession
-):
+) -> User:
   async with db.begin():
     email_exists = await db.scalar(
       select(   
@@ -40,10 +41,10 @@ async def create_user(
     )
 
     if not default_role:
-        raise HTTPException(
-            status_code=500,
-            detail="Default role not found in database"
-        )
+      raise HTTPException(
+        status_code=500,
+        detail="Default role not found in database"
+      )
 
     new_user = User(
       login=user_request.login,
@@ -70,28 +71,37 @@ async def create_user(
   return new_user
 
 
-# async def login_user(
-#   user_login_request: UserLoginRequest,
-#   db: AsyncSession
-# ):
-#   user_exists = 
+async def login_user(
+  user_login_request: UserLoginRequest,
+  db: AsyncSession
+) -> str:
+  user = await db.scalar(
+    select(User)
+    .options(selectinload(User.roles))
+    .where(
+      (func.lower(User.email) == func.lower(user_login_request.login_or_email)) 
+      | (func.lower(User.login) == func.lower(user_login_request.login_or_email))
+    )
+  )
 
-    # if not existing:
-    #     raise HTTPException(
-    #         status_code=401,
-    #         detail='Invalid credentials'
-    #     )
+  if not user:
+    raise HTTPException(
+      status_code=401,
+      detail='Invalid credentials'
+    )
 
-    # if not verify_password(
-    #     user.password,
-    #     existing.password
-    # ):
-    #     raise HTTPException(
-    #         status_code=401,
-    #         detail='Invalid credentials'
-    #     )
+  if not verify_password(
+    user_login_request.password,
+    user.password
+  ):
+    raise HTTPException(
+      status_code=401,
+      detail='Invalid credentials'
+    )
 
-    # token = create_token({
-    #     'user_id': existing.id,
-    #     'role': existing.role.name
-    # })
+  token = create_token({
+    'user_id': user.id,
+    'roles': [role.name for role in user.roles]
+  })
+
+  return token

@@ -9,23 +9,23 @@ from models.ecoTip import EcoTipsEnTranslation, EcoTipsPlTranslation
 async def get_all_eco_tips(
   language: Language, 
   db: AsyncSession
-):
-  translation_table = (
+) -> list[EcoTipsEnTranslation | EcoTipsPlTranslation]:
+  eco_tips_translation = (
     EcoTipsPlTranslation
     if language == Language.PL
     else EcoTipsEnTranslation
   )
   
-  if not translation_table:
+  if not eco_tips_translation:
     raise HTTPException(
-        status_code=400,
-        detail="Unsupported language"
+      status_code=400,
+      detail="Unsupported language"
     )
 
   
   eco_tips = await db.scalars(
     select(
-      translation_table
+      eco_tips_translation
     )
   )
 

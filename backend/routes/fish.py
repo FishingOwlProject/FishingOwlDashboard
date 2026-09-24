@@ -11,7 +11,7 @@ from services import FishService
 
 router = APIRouter(
   prefix='/api/v1/fish',
-  tags=["Fish"]
+  tags=['Fish']
 )
 
 @router.get(
@@ -42,7 +42,7 @@ async def get_all_fish(
 
 
 @router.get(
-    "/search/{queryName}",
+    '/search/{queryName}',
     response_model=list[FishResponse],
     status_code=status.HTTP_200_OK
 )

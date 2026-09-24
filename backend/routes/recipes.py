@@ -7,12 +7,12 @@ from db import get_db
 
 
 router = APIRouter(
-    prefix="/api/v1/recipes",
-    tags=["Recipes"]
+    prefix='/api/v1/recipes',
+    tags=['Recipes']
 )
 
 @router.get(
-    "",
+    '',
     response_model=list[RecipeResponse],
     status_code=status.HTTP_200_OK
 )

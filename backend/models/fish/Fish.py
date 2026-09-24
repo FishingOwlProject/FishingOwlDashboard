@@ -27,16 +27,16 @@ class Fish(Base):
     )
 
     fish_pl: Mapped['FishPlTranslation'] = relationship(
-        "FishPlTranslation",
-        back_populates="base_fish",
+        'FishPlTranslation',
+        back_populates='base_fish',
         uselist=False,
-        cascade="all, delete-orphan",
+        cascade='all, delete-orphan',
     )
 
     fish_en: Mapped['FishEnTranslation'] = relationship(
-        "FishEnTranslation",
-        back_populates="base_fish",
+        'FishEnTranslation',
+        back_populates='base_fish',
         uselist=False,
-        cascade="all, delete-orphan",
+        cascade='all, delete-orphan',
     )
 

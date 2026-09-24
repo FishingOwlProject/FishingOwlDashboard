@@ -1,12 +1,10 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
+from sqlalchemy import String
 from schemas.user import UserLoginRequest
 from schemas.user.UserResponse import UserResponse
 from services import UsersService
 from schemas.user import UserRegisterRequest
-from auth import (
-    verify_password,
-    create_token
-)
+
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from db import get_db
@@ -18,6 +16,7 @@ router = APIRouter(
 
 @router.post(
     '/register',
+    status_code=status.HTTP_201_CREATED,
     response_model=UserResponse
 )
 async def register(
@@ -33,39 +32,14 @@ async def register(
     )
 
 
-# @router.post('/login')
-# def login(
-#     user: UserLoginRequest,
-#     db: AsyncSession = Depends(get_db)
-# ):
-#     resu;t = await UsersService.login_user()
-#     existing = (
-#         db.query(User)
-#         .filter(User.login == user.login)
-#         .first()
-#     )
-
-#     if not existing:
-#         raise HTTPException(
-#             status_code=401,
-#             detail='Invalid credentials'
-#         )
-
-#     if not verify_password(
-#         user.password,
-#         existing.password
-#     ):
-#         raise HTTPException(
-#             status_code=401,
-#             detail='Invalid credentials'
-#         )
-
-#     token = create_token({
-#         'user_id': existing.id,
-#         'role': existing.role.name
-#     })
-
-#     return {
-#         'access_token': token,
-#         'token_type': 'bearer'
-#     }
+@router.post(
+    '/login',
+    status_code=status.HTTP_200_OK,
+)
+async def login(
+    user: UserLoginRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    token = await UsersService.login_user(user, db)
+    
+    return token
