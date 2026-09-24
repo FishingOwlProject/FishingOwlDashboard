@@ -1,0 +1,2 @@
+from .EcoTipsEnTranslation import EcoTipsEnTranslation
+from .EcoTipsPlTranslation import EcoTipsPlTranslation

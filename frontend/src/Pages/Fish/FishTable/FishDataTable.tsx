@@ -24,13 +24,13 @@ const columns: readonly GridColDef[] = [
     field: 'minProtectionLength', 
     headerName: 'Min protection length', 
     minWidth: 170, 
-    valueGetter: (value: number) => `${value === 0 ? 'None' : value.toFixed(2) + ' kg'}` 
+    valueGetter: (value: number | null) => `${value === 0 || value === null ? 'None' : value?.toFixed(2) + ' kg'}` 
   },
   { 
     field: 'maxProtectionLength', 
     headerName: 'Max protection length', 
     minWidth: 170,
-    valueGetter: (value: number) => `${value === 0 ? 'None' : value.toFixed(2) + ' kg'}` 
+    valueGetter: (value: number | null) => `${value === 0 || value === null ? 'None' : value?.toFixed(2) + ' kg'}` 
   },
   { 
     field: 'appearance', 
