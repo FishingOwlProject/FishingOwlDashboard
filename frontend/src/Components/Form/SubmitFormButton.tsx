@@ -2,10 +2,12 @@ import { Button } from "@mui/material"
 
 type SubmitFormButtonProps = {
   loading: boolean
+  text?: string
 }
 
 export default function SubmitFormButton ({
-  loading = false
+  loading = false,
+  text
 }: SubmitFormButtonProps) {
   return (
     <Button
@@ -18,7 +20,11 @@ export default function SubmitFormButton ({
         maxWidth: '10rem',
       }}
     >
-      Submit
+      {
+        text
+        ? text
+        : 'Submit'
+      }
     </Button>
   )     
 }

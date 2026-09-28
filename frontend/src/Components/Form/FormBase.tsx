@@ -8,11 +8,13 @@ interface FormProps {
     handleSubmit: () => void
   }
   loading?: boolean
+  buttonText?: string
 }
 
 export default function FormBase({
   children,
   form,
+  buttonText,
   loading = false
 }: FormProps) {
   return (
@@ -43,6 +45,7 @@ export default function FormBase({
         {children}
 
         <SubmitFormButton
+          text={buttonText}
           loading={loading}
         />
       </form>
