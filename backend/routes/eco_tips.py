@@ -24,6 +24,7 @@ async def get_eco_tips(
 
   return [
     EcoTipResponse(
+      id=tip.id,
       title=tip.title,
       description=tip.description
     ) for tip in eco_tips

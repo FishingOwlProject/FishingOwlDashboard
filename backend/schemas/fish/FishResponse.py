@@ -8,7 +8,7 @@ class FishResponse(BaseModel):
         populate_by_name=True,
         from_attributes=True,
     )
-    
+    id: int
     name: str
     min_protection_length: float | None
     max_protection_length: float | None

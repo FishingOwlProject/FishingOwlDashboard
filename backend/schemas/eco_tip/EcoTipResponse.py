@@ -8,6 +8,8 @@ class EcoTipResponse(BaseModel):
     from_attributes=True,
   )
 
+  id: int
+  
   title: str
   
   description: str
