@@ -27,6 +27,7 @@ async def get_all_fish(
 
     return [
         FishResponse(
+            id=f.base_fish.id,
             min_protection_length= f.base_fish.min_protection_length,
             max_protection_length =f.base_fish.max_protection_length,
             is_endangered=f.base_fish.is_endangered,

@@ -24,6 +24,7 @@ async def get_recipes(
 
     return [
         RecipeResponse(
+            id=recipe.id,
             name=recipe.name,
             content=recipe.content
         )
