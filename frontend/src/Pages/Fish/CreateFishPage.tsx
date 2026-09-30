@@ -5,7 +5,12 @@ import FishForm from "./FishForm/FishForm";
 export default function FishCreatePage() {
   return (
     <MainContainer>
-      <Typography variant='h1'>
+      <Typography 
+        variant='h1' 
+        sx={{
+          fontWeight: 400
+        }}
+      >
         Create Fish
       </Typography>
       <FishForm />

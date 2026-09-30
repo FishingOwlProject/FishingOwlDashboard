@@ -9,7 +9,11 @@ export default function FishForm() {
 
   return (
     <>   
-      <FormBase form={form} loading={mutation.isPending}>
+      <FormBase 
+        form={form} 
+        loading={mutation.isPending}
+        buttonText='Create Fish'
+      >
         <FormRow>
           <form.AppField
             validators={{
@@ -38,7 +42,7 @@ export default function FishForm() {
                 label='Description'
                 required
                 multiline
-                maxRows={4}
+                minRows={4}
               />
             )}
           />
@@ -57,25 +61,7 @@ export default function FishForm() {
                 label='Appearance'
                 required
                 multiline
-                maxRows={4}
-              />
-            )}
-          />
-        </FormRow>
-
-        <FormRow>
-          <form.AppField
-            name='feedingPlaces'          
-            
-            validators={{
-              onBlur: fishSchema.shape.feedingPlaces
-            }}
-
-            children={(field) => (
-              <field.TextFormField
-                label='Feeding places'
-                required
-                multiline
+                minRows={4}
               />
             )}
           />
@@ -94,6 +80,26 @@ export default function FishForm() {
                 label='Preferences'
                 required
                 multiline
+                minRows={4}
+              />
+            )}
+          />
+        </FormRow>
+
+        <FormRow>
+          <form.AppField
+            name='feedingPlaces'          
+            
+            validators={{
+              onBlur: fishSchema.shape.feedingPlaces
+            }}
+
+            children={(field) => (
+              <field.TextFormField
+                label='Feeding places'
+                required
+                multiline
+                minRows={4}
               />
             )}
           />
@@ -112,11 +118,11 @@ export default function FishForm() {
                 label='Handling'
                 required
                 multiline
+                minRows={4}
               />
             )}
           />
         </FormRow>
-
 
         <FormRow>
           <form.AppField

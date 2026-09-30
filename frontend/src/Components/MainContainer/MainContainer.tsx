@@ -1,6 +1,8 @@
-import { Container, Grid, Stack } from "@mui/material";
+import { colors, Container, Grid, Stack } from "@mui/material";
 import Sidebar from "../Sidebar/Sidebar";
 import type React from "react";
+import { useSidebar } from "../Sidebar/useSidebar";
+import TopBar from "../TopBar/TopBar";
 
 interface MainContainerProps {
   children?: React.ReactNode;
@@ -9,25 +11,28 @@ interface MainContainerProps {
 export default function MainContainer({
   children,
 }: MainContainerProps) {
+  const { drawerWidth } = useSidebar()
+
   return (
     <Grid
       sx={{
         minHeight: "100vh",
-        pb: 6
+        pb: 6,
+        backgroundColor: colors.grey['100'],
       }}
     >
+      <TopBar />
       <Sidebar />
-
       <Grid
         size={12}
-        sx={{          
+        sx={{
           ml: {
             xs: 0,
             sm: "240px",
           },
           width: {
             xs: "90%",
-            sm: "calc(100% - 240px)",
+            sm: `calc(100% - ${drawerWidth}px)`,
           },
           display: "flex",
           flexDirection: "column",

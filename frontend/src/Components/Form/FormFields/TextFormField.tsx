@@ -2,11 +2,12 @@ import { Typography } from '@mui/material'
 import { useFieldContext } from '../form-context'
 import FormField from './FormField'
 
-interface TextFormFieldProps {
+type TextFormFieldProps = {
   label: string
   id?: string
   required?: boolean
   multiline?: boolean
+  minRows?: number
   maxRows?: number
 }
 
@@ -15,6 +16,7 @@ export default function TextFormField({
   id,
   required,
   multiline,
+  minRows,
   maxRows,
 }: TextFormFieldProps) {
   const field = useFieldContext<string>()
@@ -31,6 +33,7 @@ export default function TextFormField({
         type='text'
         multiline={multiline}
         maxRows={maxRows}
+        minRows={minRows}
         error={errors.length > 0}
         onChange={(e) => {
           field.handleChange(e.target.value)
