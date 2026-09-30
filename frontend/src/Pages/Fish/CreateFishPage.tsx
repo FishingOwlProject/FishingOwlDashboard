@@ -1,6 +1,6 @@
 import { Typography } from "@mui/material";
 import MainContainer from "../../Components/MainContainer/MainContainer";
-import FishForm from "./FishForm/FishForm";
+import CreateFishForm from "./FishForms/Create/CreateFishForm";
 
 export default function FishCreatePage() {
   return (
@@ -13,7 +13,7 @@ export default function FishCreatePage() {
       >
         Create Fish
       </Typography>
-      <FishForm />
+      <CreateFishForm />
     </MainContainer>
   )
 }

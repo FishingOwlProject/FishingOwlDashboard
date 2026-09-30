@@ -1,18 +1,27 @@
-import FormRow from '../../../Components/Form/FormRow'
-import FormBase from '../../../Components/Form/FormBase'
-import { useFishCreateForm } from './useFishCreateForm'
-import { fishSchema } from '../../../api/fish/fishSchema'
-import CustomAlert from '../../../Components/Alerts/CustomAlert'
+import FormRow from '../Form/FormRow'
+import FormBase from '../Form/FormBase'
+import { fishSchema } from '../../api/fish/fishSchema'
+import { withForm } from '../Form/form'
+import { defaultFishValues } from './fishFormTypes'
 
-export default function FishForm() {
-  const { form, mutation, alert } = useFishCreateForm()
+export const FishForm = withForm({
+  defaultValues: defaultFishValues,
+  
+  props: {
+    loading: false,
+    buttonText: '',
+  },
 
-  return (
+  render: ({ 
+    form, 
+    loading, 
+    buttonText, 
+  }) => (
     <>   
       <FormBase 
         form={form} 
-        loading={mutation.isPending}
-        buttonText='Create Fish'
+        loading={loading}
+        buttonText={buttonText}
       >
         <FormRow>
           <form.AppField
@@ -167,10 +176,6 @@ export default function FishForm() {
           />
         </FormRow>
       </FormBase>
-
-      <CustomAlert
-        {...alert}
-      />
     </>
   )
-}
+})

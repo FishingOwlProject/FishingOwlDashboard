@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from enums import Language
 from schemas.eco_tip.EcoTipResponse import EcoTipResponse
 from services import EcoTipsService
 from db import get_db
@@ -16,7 +17,7 @@ router = APIRouter(
   status_code=status.HTTP_200_OK
 )
 async def get_eco_tips(
-  language: str, 
+  language: Language, 
   db: AsyncSession = Depends(get_db)
 ):
   

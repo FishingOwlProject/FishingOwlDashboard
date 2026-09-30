@@ -1,6 +1,20 @@
 import { useState } from 'react'
 import type { AlertColor } from '@mui/material'
 
+type AlertData = {
+  isVisible: boolean,
+  severity: AlertColor
+  message: string,
+  hideAlert: () => void
+}
+
+export type Alert = {
+  alert: AlertData
+  showSuccess: (message: string) => void
+  showError: (message: string) => void
+}
+
+
 export const useAlert = () => {
   const [alertOpen, setAlertOpen] = useState(false)
   const [alertType, setAlertType] = useState<AlertColor>('success')

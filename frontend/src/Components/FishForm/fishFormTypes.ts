@@ -1,0 +1,15 @@
+import type { Fish } from "../../api/fish/fishSchema";
+import { Language } from "../../hooks/useLanguage";
+
+export const defaultFishValues: Fish = {
+  name: '',
+  minProtectionLength: 0,
+  maxProtectionLength: 0,
+  description: '',
+  appearance: '',
+  feedingPlaces: '',
+  preferences: '',
+  handling: '',
+  isEndangered: false,
+  language: Language.PL,
+}

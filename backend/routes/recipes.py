@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from enums import Language
 from schemas.recipe.RecipeResponse import RecipeResponse
 from services import RecipesService
 from db import get_db
@@ -17,7 +18,7 @@ router = APIRouter(
     status_code=status.HTTP_200_OK
 )
 async def get_recipes(
-    language: str,
+    language: Language,
     db: AsyncSession = Depends(get_db)
 ):
     recipes = await RecipesService.get_all_recipes(language, db)
