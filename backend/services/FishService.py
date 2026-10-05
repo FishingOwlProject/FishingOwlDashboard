@@ -4,8 +4,9 @@ from models.fish import Fish, FishEnTranslation, FishPlTranslation
 from schemas.fish import FishPostRequest, FishResponse, FishUpdateRequest
 from enums import Language
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import func, select 
-from sqlalchemy.orm import selectinload 
+from sqlalchemy import func, select, update, delete, and_
+from sqlalchemy.orm import selectinload
+from utils import get_current_time
 
 from utils import get_current_time
 
@@ -22,7 +23,9 @@ def get_translation_table(language: Language):
     )
 
 
-def transform_fish_to_response(fish):
+def transform_fish_to_response(
+    fish: FishEnTranslation | FishPlTranslation,
+):
     return FishResponse(
         id=fish.base_fish.id,
         min_protection_length= fish.base_fish.min_protection_length,
@@ -37,8 +40,35 @@ def transform_fish_to_response(fish):
     )
 
 
+async def raise_error_if_fish_exists(
+    name: str,
+    translation_table: FishEnTranslation | FishPlTranslation,
+    db: AsyncSession,
+    exclude_fish_id: int | None = None,
+) -> None:
+    query = (
+        select(translation_table)
+        .where(
+            func.lower(translation_table.name) == func.lower(name)
+        )
+    )
+
+    if exclude_fish_id is not None:
+        query = query.where(
+            translation_table.fish_id != exclude_fish_id
+        )
+
+    fish_exists = await db.scalar(query)
+
+    if fish_exists:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Name error, Fish with name {name} already exists"
+        )
+
+
 async def get_all_fish(
-    language: str,
+    language: Language,
     db: AsyncSession
 ) -> list[FishResponse]:
     translation_table = get_translation_table(language)
@@ -59,7 +89,7 @@ async def get_all_fish(
 
 async def get_fish_by_id(
     id: int,
-    language: str,
+    language: Language,
     db: AsyncSession
 ) -> FishResponse:
     translation_table = get_translation_table(language)
@@ -105,6 +135,7 @@ async def get_fish_by_query(
                 status_code=404,
                 detail="Fish not found"
             )
+    
     return [
         transform_fish_to_response(f)
         for f in fish
@@ -118,23 +149,11 @@ async def create_fish(
     translation_table = get_translation_table(fish.language)
     
     async with db.begin():
-        fish_exists = await db.scalar(
-            select(
-                select(1)
-                .select_from(translation_table)
-                .options(selectinload(translation_table.base_fish))
-                .where(
-                    func.lower(translation_table.name) == func.lower(fish.name)
-                )
-                .exists()
-            )
+        await raise_error_if_fish_exists(
+            name=fish.name, 
+            translation_table=translation_table, 
+            db=db
         )
-
-        if fish_exists:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=f"Exists error, Fish with name {fish.name} already exists"
-            )
 
         time = get_current_time()
 
@@ -194,14 +213,78 @@ async def create_fish(
 
 
 async def update_fish(
+    id: int,
     fish_update: FishUpdateRequest,
+    db: AsyncSession,
+):
+    translation_table = get_translation_table(fish_update.language)
+    now = get_current_time()
+    
+    async with db.begin():
+        fish = await db.scalar(
+            select(translation_table)
+            .where(translation_table.fish_id == id)
+        )
+
+        if not fish:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Fish not found"
+            )
+
+        await raise_error_if_fish_exists(
+            name=fish_update.name,
+            translation_table=translation_table,
+            db=db,
+            exclude_fish_id=id,
+        )
+
+        await db.execute(
+            update(Fish)
+            .where(Fish.id == id)
+            .values(
+                min_protection_length=fish_update.min_protection_length,
+                max_protection_length=fish_update.max_protection_length,
+                is_endangered=fish_update.is_endangered,
+                modified_at=now,
+            )
+        )
+
+        await db.execute(
+            update(translation_table)
+            .where(translation_table.fish_id == id)
+            .values(
+                name=fish_update.name,
+                description=fish_update.description,
+                appearance=fish_update.appearance,
+                feeding_places=fish_update.feeding_places,
+                preferences=fish_update.preferences,
+                handling=fish_update.handling,
+                modified_at=now,
+            )
+        )
+
+    fish = await get_fish_by_id(id, fish_update.language, db)
+    
+    return fish
+
+
+async def delete_fish(
+    id: int,
     db: AsyncSession
 ):
     async with db.begin():
-        fish_translation = (
-            FishEnTranslation
-            if fish_update.language == Language.EN
-            else FishPlTranslation
+        await db.execute(
+            delete(FishEnTranslation)
+            .where(FishEnTranslation.fish_id == id)
+        )
+        
+        await db.execute(
+            delete(FishPlTranslation)
+            .where(FishPlTranslation.fish_id == id)
         )
 
-    fish = await get_fish_by_id(language=fish_update.language, )
+        await db.execute(
+            delete(Fish)
+            .where(Fish.id == id)
+        )

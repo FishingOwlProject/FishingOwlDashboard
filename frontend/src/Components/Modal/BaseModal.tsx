@@ -1,6 +1,8 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Modal from '@mui/material/Modal'
+import { colors } from '@mui/material'
+import type { PropsWithChildren } from 'react'
 
 const style = {
   position: 'absolute',
@@ -9,17 +11,24 @@ const style = {
   transform: 'translate(-50%, -50%)',
   width: 400,
   bgcolor: 'background.paper',
-  border: '2px solid',
-  borderColor: 'error.main',
   boxShadow: 24,
+  outline: 'none',
   p: 4,
 }
 
-type ModalProps = {
+const modalColor = {
+  'regular': colors.grey['800'],
+  'error': colors.red['800']
+}
+
+type ModalVariant = 'regular' | 'error'
+
+type ModalProps = PropsWithChildren & {
   open: boolean
-  handleClose: () => void
+  handleClose?: () => void
   headerText: string
   bodyText: string
+  variant?: ModalVariant
 }
 
 export default function BaseModal({
@@ -27,7 +36,12 @@ export default function BaseModal({
   handleClose,
   headerText,
   bodyText,
+  variant: modalVariant,
+  children
 }: ModalProps) {
+  
+  const color = modalColor[modalVariant ?? 'regular']
+
   return (
     <Modal
       open={open}
@@ -41,16 +55,18 @@ export default function BaseModal({
           variant="h4"
           component="h2"
           sx={{
-            color: 'error.main',
+            color: color,
             fontWeight: 700
           }}
         >
-          {headerText}
+          { headerText }
         </Typography>
 
         <Typography id="modal-modal-description" sx={{ mt: 2 }}>
-          {bodyText}
+          { bodyText }
         </Typography>
+
+        { children }
       </Box>
     </Modal>
   )

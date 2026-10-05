@@ -1,13 +1,27 @@
-import type { Fish } from "../../api/fish/fishSchema";
+import { Typography } from "@mui/material";
+import MainContainer from "../../Components/MainContainer/MainContainer";
+import UpdateFishForm from "./FishForms/Update/UpdateFishForm";
 
 type UpdateFishPageProps = {
-  fishData: Fish
+  fishId: number
 }
 
 export default function UpdateFishPage({
-  fishData
+  fishId
 }: UpdateFishPageProps) {
   return (
-    
+    <MainContainer>
+      <Typography 
+        variant='h1' 
+        sx={{
+          fontWeight: 400
+        }}
+      >
+        Update Fish
+      </Typography>
+      <UpdateFishForm 
+        fishId={fishId}
+      />
+    </MainContainer>
   )
 }

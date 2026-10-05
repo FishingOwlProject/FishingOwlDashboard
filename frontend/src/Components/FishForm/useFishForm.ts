@@ -13,9 +13,12 @@ export const useFishForm = ({
   onSubmit,
 }: UseFishFormOptions) => {
   const language = useLanguage()
-
+  
   const form = useAppForm({
-    defaultValues: initialValues ?? defaultFishValues,
+    defaultValues: {
+      ...(initialValues ?? defaultFishValues),
+      language
+    },
 
     validators: {
       onSubmit: fishSchema,

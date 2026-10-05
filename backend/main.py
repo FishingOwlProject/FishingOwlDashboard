@@ -15,7 +15,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
-        "http://192.168.100.4:5173",
+        "http://192.168.100.2:5173",
+        "https://localhost:5173",
+        "https://192.168.100.2:5173",
     ],
     allow_credentials=True,
     allow_methods=["*"],

@@ -18,8 +18,8 @@ export default function FishPage() {
       >
         Create Fish
       </ButtonLink>
-      {/* <FishTable /> */}
-      <FishDataTable />
+      
+      <FishDataTable />      
     </MainContainer>
   )
 }

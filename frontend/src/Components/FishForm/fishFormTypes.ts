@@ -2,6 +2,7 @@ import type { Fish } from "../../api/fish/fishSchema";
 import { Language } from "../../hooks/useLanguage";
 
 export const defaultFishValues: Fish = {
+  id: 0,
   name: '',
   minProtectionLength: 0,
   maxProtectionLength: 0,

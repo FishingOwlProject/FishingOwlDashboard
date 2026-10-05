@@ -21,11 +21,15 @@ export default function NumberFormField({
   })
 
   useEffect(() => {
-    console.log('effectedd')
-    if (typeof field.state.value === 'number') {
-      setInputValue(field.state.value.toString())
-    }
+    const value = field.state.value
+
+    setInputValue(
+      value !== undefined && value !== null
+        ? String(value)
+        : ''
+    )
   }, [field.state.value])
+
 
   const handleChange = (value: string) => {
     setInputValue(value)

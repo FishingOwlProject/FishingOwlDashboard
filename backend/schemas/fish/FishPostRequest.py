@@ -26,23 +26,23 @@ class FishPostRequest(BaseModel):
     is_endangered: bool
 
     description: str = Field(
-        min_length=15,
+        min_length=10,
     )
 
     appearance: str = Field(
-        min_length=15,
+        min_length=10,
     )
 
     feeding_places: str = Field(
-        min_length=15,
+        min_length=10,
     )
 
     preferences: str = Field(
-        min_length=15,
+        min_length=10,
     )
 
     handling: str = Field(
-        min_length=15,
+        min_length=10,
     )
 
     language: Language

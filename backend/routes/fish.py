@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, status
 from db import get_db
 
 from enums import Language
-from schemas.fish import FishPostRequest, FishResponse
+from schemas.fish import FishPostRequest, FishResponse, FishUpdateRequest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from services import FishService
@@ -58,6 +58,7 @@ async def get_fish_by_id(
 
     return fish
 
+
 @router.post(
     '', 
     response_model=FishResponse,
@@ -70,3 +71,29 @@ async def create_fish(
     new_fish = await FishService.create_fish(fish, db)
 
     return new_fish
+
+
+@router.put(
+    '/{id}',
+    response_model=FishResponse,
+    status_code=status.HTTP_200_OK
+)
+async def update_fish(
+    id: int,
+    fish: FishUpdateRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    fish = await FishService.update_fish(id, fish, db)
+
+    return fish
+
+
+@router.delete(
+    '/{id}',
+    status_code=status.HTTP_204_NO_CONTENT
+)
+async def delete_fish(
+    id: int,
+    db: AsyncSession = Depends(get_db)
+):
+    await FishService.delete_fish(id, db)

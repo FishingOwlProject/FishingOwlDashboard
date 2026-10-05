@@ -26,11 +26,11 @@ export default function TextFormField({
   return (
     <div>
       <FormField
-        value={field.state.value}
+        value={field.state.value ?? ''}
         required={required}
         id={id ?? field.name}
         label={label}
-        type='text'
+        type="text"
         multiline={multiline}
         maxRows={maxRows}
         minRows={minRows}
@@ -45,8 +45,8 @@ export default function TextFormField({
 
       {errors.length > 0 && (
         <Typography
-          variant='body1'
-          color='error'
+          variant="body1"
+          color="error"
         >
           {errors[0]?.message}
         </Typography>

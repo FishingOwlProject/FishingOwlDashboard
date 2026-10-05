@@ -9,6 +9,7 @@ import {
 import TextFormField from './FormFields/TextFormField'
 import NumberFormField from './FormFields/NumberFormField'
 import CheckboxFormField from './FormFields/CheckboxFormField'
+import SelectFormField from './FormFields/SelectFormField'
 
 export const {
   useAppForm,
@@ -21,6 +22,7 @@ export const {
     TextFormField,
     NumberFormField,
     CheckboxFormField,
+    SelectFormField
   },
 
   formComponents: {},

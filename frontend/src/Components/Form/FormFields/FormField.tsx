@@ -13,10 +13,10 @@ export default function FormField({
 }: FormFieldProps) {
   return (
     <TextField
+      {...props}
       id={id}
       label={label}
-      {...props}
-      variant='filled'
+      variant="filled"
       sx={[
         {
           width: '100%',

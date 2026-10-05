@@ -3,6 +3,28 @@ import FormBase from '../Form/FormBase'
 import { fishSchema } from '../../api/fish/fishSchema'
 import { withForm } from '../Form/form'
 import { defaultFishValues } from './fishFormTypes'
+import { Language } from '../../hooks/useLanguage'
+
+export const languageLabels = [
+  {
+    value: Language.PL,
+    label: "Polski",
+  },
+  {
+    value: Language.EN,
+    label: "English",
+  },
+]
+
+export const selectLanguageLabels = (languages: Language[]) => {
+  if (!languages || languages.length === 0) {
+    return languageLabels
+  }
+
+  return languageLabels.filter((language) =>
+    languages.includes(language.value)
+  )
+}
 
 export const FishForm = withForm({
   defaultValues: defaultFishValues,
@@ -10,12 +32,14 @@ export const FishForm = withForm({
   props: {
     loading: false,
     buttonText: '',
+    languages: languageLabels
   },
 
   render: ({ 
     form, 
     loading, 
-    buttonText, 
+    buttonText,
+    languages
   }) => (
     <>   
       <FormBase 
@@ -23,6 +47,27 @@ export const FishForm = withForm({
         loading={loading}
         buttonText={buttonText}
       >
+        {
+          languages.length > 0 
+          ? <FormRow>
+              <form.AppField
+                validators={{
+                  onBlur: fishSchema.shape.language
+                }}
+                name='language'
+                children={(field) => (
+                  <field.SelectFormField 
+                    data={languages}
+                    label='Select Langauge'
+                    fullWidth
+                    required
+                  />
+                )}
+              />
+          </FormRow>
+          : null
+        }
+        
         <FormRow>
           <form.AppField
             validators={{

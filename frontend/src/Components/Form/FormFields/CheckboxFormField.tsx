@@ -20,7 +20,7 @@ export default function CheckboxFormField({
       <FormControlLabel
         control={
           <Checkbox
-            checked={field.state.value}
+            checked={field.state.value ?? false}
             onChange={() => {
               field.handleChange((prev) => !prev)
             }}
