@@ -4,7 +4,7 @@ from models.fish import Fish, FishEnTranslation, FishPlTranslation
 from schemas.fish import FishPostRequest, FishResponse, FishUpdateRequest
 from enums import Language
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import func, select, update, delete, and_
+from sqlalchemy import func, select, update, delete
 from sqlalchemy.orm import selectinload
 from utils import get_current_time
 

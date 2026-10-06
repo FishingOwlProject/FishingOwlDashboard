@@ -6,6 +6,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, declarative_base, mapped_col
 from dotenv import load_dotenv
 import os
 
+
 load_dotenv()
 DATABASE_URL = os.getenv("DB_URL")
 
@@ -25,12 +26,12 @@ class Base(DeclarativeBase):
 
   created_at: Mapped[datetime] = mapped_column(
     DateTime(timezone=True),
-    nullable=False
+    nullable=False,
   )
 
   modified_at: Mapped[datetime | None] = mapped_column(
       DateTime(timezone=True),
-      nullable=True
+    nullable=True,
   )
 
 async def get_db():

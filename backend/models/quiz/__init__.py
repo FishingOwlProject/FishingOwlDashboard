@@ -1,0 +1,5 @@
+from .EducationQuiz import EducationQuiz
+from .EducationQuizOption import EducationQuizOption
+from .EducationQuizOptionTranslation import EducationQuizOptionTranslation
+from .EducationQuizQuestion import EducationQuizQuestion
+from .EducationQuizQuestionTranslation import EducationQuizQuestionTranslation

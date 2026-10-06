@@ -7,6 +7,7 @@ from routes.fish import router as fish_router
 from routes.eco_tips import router as eco_tips_router
 from routes.recipes import router as recipes_router
 from routes.users import router as users_router
+from routes.education_materials import router as education_materials_router
 
 
 app = FastAPI()
@@ -69,3 +70,4 @@ app.include_router(fish_router)
 app.include_router(eco_tips_router)
 app.include_router(recipes_router)
 app.include_router(users_router)
+app.include_router(education_materials_router)
