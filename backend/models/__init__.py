@@ -6,3 +6,4 @@ from .role import Role
 from .user import User
 from .educationMaterial import FavoriteEducationMaterial, EducationMaterialTranslation, EducationMaterialLevel, EducationMaterial
 from .quiz import EducationQuizQuestionTranslation, EducationQuizQuestion, EducationQuizOptionTranslation, EducationQuizOption, EducationQuiz
+from .catchRecord import CatchRecord

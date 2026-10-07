@@ -40,3 +40,8 @@ class Fish(Base):
         cascade='all, delete-orphan',
     )
 
+    records: Mapped[list['CatchRecord']] = relationship(
+        'CatchRecord',
+        back_populates='fish'
+    )
+

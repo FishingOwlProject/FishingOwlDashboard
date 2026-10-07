@@ -34,3 +34,8 @@ class User(Base):
         secondary=users_roles,
         back_populates='users',
     )
+
+    records: Mapped[list['CatchRecord']] = relationship(
+        "CatchRecord",
+        back_populates="user",
+    )
