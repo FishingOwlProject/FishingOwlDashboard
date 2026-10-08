@@ -6,7 +6,6 @@ from pathlib import Path
 
 from enums.education import EducationLevel, EducationMaterialType
 from enums import Language
-from schemas.quiz import QuizSubmissionRequest
 from utils import get_current_time
 from db import get_db
 
