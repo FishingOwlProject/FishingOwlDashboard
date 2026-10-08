@@ -12,7 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FishIndexRouteImport } from './routes/fish/index'
 import { Route as FishCreateRouteImport } from './routes/fish/create'
+import { Route as RecipeIndexRouteImport } from './routes/recipe/index'
+import { Route as RecipeCreateRouteImport } from './routes/recipe/create'
 import { Route as FishIdUpdateRouteImport } from './routes/fish/$id/update'
+import { Route as RecipeIdUpdateRouteImport } from './routes/recipe/$id/update'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,44 +32,93 @@ const FishCreateRoute = FishCreateRouteImport.update({
   path: '/fish/create',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecipeIndexRoute = RecipeIndexRouteImport.update({
+  id: '/recipe/',
+  path: '/recipe/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecipeCreateRoute = RecipeCreateRouteImport.update({
+  id: '/recipe/create',
+  path: '/recipe/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FishIdUpdateRoute = FishIdUpdateRouteImport.update({
   id: '/fish/$id/update',
   path: '/fish/$id/update',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecipeIdUpdateRoute = RecipeIdUpdateRouteImport.update({
+  id: '/recipe/$id/update',
+  path: '/recipe/$id/update',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/fish/create': typeof FishCreateRoute
+  '/recipe/create': typeof RecipeCreateRoute
   '/fish/': typeof FishIndexRoute
+  '/recipe/': typeof RecipeIndexRoute
   '/fish/$id/update': typeof FishIdUpdateRoute
+  '/recipe/$id/update': typeof RecipeIdUpdateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/fish/create': typeof FishCreateRoute
+  '/recipe/create': typeof RecipeCreateRoute
   '/fish': typeof FishIndexRoute
+  '/recipe': typeof RecipeIndexRoute
   '/fish/$id/update': typeof FishIdUpdateRoute
+  '/recipe/$id/update': typeof RecipeIdUpdateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/fish/create': typeof FishCreateRoute
+  '/recipe/create': typeof RecipeCreateRoute
   '/fish/': typeof FishIndexRoute
+  '/recipe/': typeof RecipeIndexRoute
   '/fish/$id/update': typeof FishIdUpdateRoute
+  '/recipe/$id/update': typeof RecipeIdUpdateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/fish/create' | '/fish/' | '/fish/$id/update'
+  fullPaths:
+    | '/'
+    | '/fish/create'
+    | '/recipe/create'
+    | '/fish/'
+    | '/recipe/'
+    | '/fish/$id/update'
+    | '/recipe/$id/update'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/fish/create' | '/fish' | '/fish/$id/update'
-  id: '__root__' | '/' | '/fish/create' | '/fish/' | '/fish/$id/update'
+  to:
+    | '/'
+    | '/fish/create'
+    | '/recipe/create'
+    | '/fish'
+    | '/recipe'
+    | '/fish/$id/update'
+    | '/recipe/$id/update'
+  id:
+    | '__root__'
+    | '/'
+    | '/fish/create'
+    | '/recipe/create'
+    | '/fish/'
+    | '/recipe/'
+    | '/fish/$id/update'
+    | '/recipe/$id/update'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   FishCreateRoute: typeof FishCreateRoute
+  RecipeCreateRoute: typeof RecipeCreateRoute
   FishIndexRoute: typeof FishIndexRoute
+  RecipeIndexRoute: typeof RecipeIndexRoute
   FishIdUpdateRoute: typeof FishIdUpdateRoute
+  RecipeIdUpdateRoute: typeof RecipeIdUpdateRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -92,11 +144,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FishCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recipe/': {
+      id: '/recipe/'
+      path: '/recipe'
+      fullPath: '/recipe/'
+      preLoaderRoute: typeof RecipeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recipe/create': {
+      id: '/recipe/create'
+      path: '/recipe/create'
+      fullPath: '/recipe/create'
+      preLoaderRoute: typeof RecipeCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fish/$id/update': {
       id: '/fish/$id/update'
       path: '/fish/$id/update'
       fullPath: '/fish/$id/update'
       preLoaderRoute: typeof FishIdUpdateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recipe/$id/update': {
+      id: '/recipe/$id/update'
+      path: '/recipe/$id/update'
+      fullPath: '/recipe/$id/update'
+      preLoaderRoute: typeof RecipeIdUpdateRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -105,8 +178,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FishCreateRoute: FishCreateRoute,
+  RecipeCreateRoute: RecipeCreateRoute,
   FishIndexRoute: FishIndexRoute,
+  RecipeIndexRoute: RecipeIndexRoute,
   FishIdUpdateRoute: FishIdUpdateRoute,
+  RecipeIdUpdateRoute: RecipeIdUpdateRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
