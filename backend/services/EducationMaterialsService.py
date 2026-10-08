@@ -61,24 +61,26 @@ def get_file_name(path: str | None) -> str | None:
     return file_name
 
 
-def serialize_quiz(
-    quiz: EducationQuiz | None, 
-    language: Language
-):
-    if not quiz:
+def serialize_quiz(quiz: EducationQuiz | None, language: str):
+    if not quiz or not quiz.questions:
         return None
 
     questions = []
     for question in sorted(quiz.questions, key=lambda item: item.position):
         translation = find_translation(question.translations, language)
         if not translation:
-            continue
+            return None
 
         options = []
         for option in sorted(question.options, key=lambda item: item.position):
             option_translation = find_translation(option.translations, language)
-            if option_translation:
-                options.append({"id": option.id, "content": option_translation.content})
+            if not option_translation:
+                return None
+            options.append({
+                "id": option.id,
+                "content": option_translation.content,
+                "is_correct": option.is_correct,
+            })
 
         questions.append({
             "id": question.id,
@@ -321,48 +323,6 @@ async def remove_favorite_education_material(
         await db.delete(favorite)
   
   return {"material_id": material_id, "is_favorite": False}
-    
-
-async def submit_quiz_answers(
-  material_id: int, 
-  submission: QuizSubmissionRequest,
-  db: AsyncSession
-):
-  async with db.begin():
-    material = await get_material_or_404(db, material_id)
-    if material.material_type != EducationMaterialType.QUIZ.value or not material.quiz:
-        raise HTTPException(status_code=400, detail="Material is not a quiz")
-
-    questions = {
-        question.id: question for question in material.quiz.questions
-    }
-    
-    submitted_answers = {answer.question_id: answer.option_id for answer in submission.answers}
-    
-    correct_answers = 0
-
-    for question_id, option_id in submitted_answers.items():
-        question = questions.get(question_id)
-        if not question:
-            raise HTTPException(status_code=400, detail="Question does not belong to this quiz")
-
-        option = next((item for item in question.options if item.id == option_id), None)
-        if not option:
-            raise HTTPException(status_code=400, detail="Option does not belong to this question")
-        
-        if option.is_correct:
-            correct_answers += 1
-
-    total_questions = len(questions)
-    
-    score = round((correct_answers / total_questions) * 100) if total_questions else 0
-    
-  return {
-      "correct_answers": correct_answers,
-      "total_questions": total_questions,
-      "score": score,
-      "passed": score >= material.quiz.passing_score,
-  }
 
 
 async def get_material(
