@@ -22,9 +22,10 @@ router = APIRouter(
 )
 async def get_all_fish(
     language: Language,
+    is_endangered: bool | None = None,
     db = Depends(get_db)
 ):
-    fish = await FishService.get_all_fish(language, db)
+    fish = await FishService.get_all_fish(language = language, is_endangered = is_endangered, db = db)
 
     return fish
 

@@ -1,6 +1,9 @@
 # Venv
 venv/
 venv/*
+.venv/
+.venv/*
+.venv/*/*
 
 # Env
 .env

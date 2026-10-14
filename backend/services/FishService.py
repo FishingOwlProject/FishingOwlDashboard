@@ -69,14 +69,19 @@ async def raise_error_if_fish_exists(
 
 async def get_all_fish(
     language: Language,
-    db: AsyncSession
+    is_endangered: bool | None,
+    db: AsyncSession,
+   
 ) -> list[FishResponse]:
     translation_table = get_translation_table(language)
 
     async with db.begin():
+        stmt = select(translation_table).options(selectinload(translation_table.base_fish))
+
+        if is_endangered is not None:
+            stmt = stmt.where(translation_table.base_fish.has(is_endangered=is_endangered))
         result = await db.scalars(
-            select(translation_table)
-            .options(selectinload(translation_table.base_fish))
+            stmt
         )
     
     fish = result.all()

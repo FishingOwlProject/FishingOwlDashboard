@@ -7,8 +7,9 @@ from dotenv import load_dotenv
 import os
 
 
-load_dotenv()
+load_dotenv(override=True)
 DATABASE_URL = os.getenv("DB_URL")
+print(f"Database URL: {DATABASE_URL}")
 
 engine = create_async_engine(DATABASE_URL, echo=True)
 
