@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from db import Base
 import models
+import models.favorite
 
 target_metadata = Base.metadata
 

@@ -9,7 +9,7 @@ from routes.recipes import router as recipes_router
 from routes.users import router as users_router
 from routes.education_materials import router as education_materials_router
 from routes.catch_records import router as catch_records_router
-
+from routes.favorites import router as favorites_router
 
 app = FastAPI()
 
@@ -73,3 +73,4 @@ app.include_router(recipes_router)
 app.include_router(users_router)
 app.include_router(education_materials_router)
 app.include_router(catch_records_router)
+app.include_router(favorites_router)
