@@ -9,8 +9,6 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from db import Base
-import models
-import models.favorite
 
 target_metadata = Base.metadata
 
@@ -23,6 +21,8 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 url = os.getenv("DB_URL")
+
+print(f"Alembic Database URL: {url}")
 
 if not url:
     raise RuntimeError("DB_URL is not set")

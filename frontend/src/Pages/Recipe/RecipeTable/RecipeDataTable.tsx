@@ -7,10 +7,10 @@ import {
 } from '@mui/x-data-grid'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { deleteRecipe } from '../../../Api/recipe/deleteRecipe'
 import DataTable from '../../../Components/DataTable/DataTable'
 import { useFetchRecipe } from './useFetchRecipe'
 import { useRecipeTableConfig } from './useRecipeTableConfig'
+import { deleteRecipe } from '../../../api/recipe/deleteRecipe'
 
 export default function RecipeDataTable() {
   const { data } = useFetchRecipe()
