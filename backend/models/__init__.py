@@ -8,3 +8,4 @@ from .educationMaterial import FavoriteEducationMaterial, EducationMaterialTrans
 from .quiz import EducationQuizQuestionTranslation, EducationQuizQuestion, EducationQuizOptionTranslation, EducationQuizOption, EducationQuiz
 from .catchRecord import CatchRecord
 from .favorite import FavoriteOwner, SavedItem
+from .fishingJournal import FishingJournal, JournalCatch

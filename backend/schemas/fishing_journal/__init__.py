@@ -1,0 +1,2 @@
+from .FishingJournalRequest import FishingJournalRequest, JournalCatchRequest
+

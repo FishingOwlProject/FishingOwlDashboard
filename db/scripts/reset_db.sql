@@ -47,6 +47,9 @@ DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS eco_tips_pl_translations CASCADE;
 DROP TABLE IF EXISTS eco_tips_en_translations CASCADE;
 
+DROP TABLE IF EXISTS journal_catches CASCADE;
+DROP TABLE IF EXISTS fishing_journals CASCADE;
+
 DROP TABLE IF EXISTS alembic_version CASCADE;
 
 

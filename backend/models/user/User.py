@@ -39,3 +39,8 @@ class User(Base):
         "CatchRecord",
         back_populates="user",
     )
+
+    journals: Mapped[list['FishingJournal']] = relationship(
+        "FishingJournal",
+        back_populates="user",
+    )
