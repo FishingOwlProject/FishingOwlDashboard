@@ -17,7 +17,7 @@ export default function UpdateFishPage({
           fontWeight: 400
         }}
       >
-        Update Fish
+        Edytuj rybę
       </Typography>
       <UpdateFishForm 
         fishId={fishId}

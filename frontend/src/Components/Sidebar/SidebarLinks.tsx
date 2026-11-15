@@ -5,17 +5,17 @@ import SidebarLink from './SidebarLink';
 
 export default function SidebarLinks() {
   return (
-    <nav aria-label="sample sample2">
+    <nav aria-label="Menu główne">
       <List>
         <SidebarLink 
           to='/fish'
-          text='Fish'
+          text='Ryby'
           icon={PhishingIcon}
         />
 
         <SidebarLink
           to='/recipe'
-          text='Recipes'
+          text='Przepisy'
           icon={RestaurantIcon}
         />
       </List>

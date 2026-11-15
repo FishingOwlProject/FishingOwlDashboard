@@ -1,28 +1,58 @@
-import { AppBar, Avatar, Box, Button, colors, Toolbar, Typography } from "@mui/material";
+import {
+  AppBar,
+  Avatar,
+  Box,
+  Button,
+  colors,
+  Toolbar,
+  Typography,
+} from '@mui/material'
 
 export default function TopBar() {
   const isLoggedIn = true
-  
+
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <AppBar 
-        position="static"
+    <AppBar
+      position="static"
+      elevation={0}
+      sx={{
+        bgcolor: 'background.paper',
+        color: 'text.primary',
+        borderBottom: 1,
+        borderColor: 'divider',
+        pl: {
+          sm: '240px',
+        },
+      }}
+    >
+      <Toolbar
         sx={{
-          backgroundColor: colors.common['white']
+          pl: {
+            xs: 8,
+            sm: 3,
+          },
         }}
-        elevation={0}
       >
-        <Toolbar>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            News
+        <Box sx={{ flexGrow: 1 }}>
+          <Typography variant="h6">
+            FishEdu
           </Typography>
-          {
-            isLoggedIn 
-            ? <Avatar sx={{ bgcolor: colors.lightBlue['700'] }}>AV</Avatar>
-            : <Button color="inherit" sx={{color: colors.common['black']}}>Login</Button>
-          }
-        </Toolbar>
-      </AppBar>
-    </Box>
+
+          <Typography variant="body2" color="text.secondary">
+            Panel administratora
+          </Typography>
+        </Box>
+
+        {isLoggedIn ? (
+          <Avatar sx={{ bgcolor: colors.lightBlue[700] }}>
+            AV
+          </Avatar>
+        ) : (
+          <Button color="inherit">
+            Zaloguj się
+          </Button>
+        )}
+      </Toolbar>
+    </AppBar>
   )
 }

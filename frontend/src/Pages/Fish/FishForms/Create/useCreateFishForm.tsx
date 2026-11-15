@@ -11,12 +11,12 @@ export const useCreateFishForm = () => {
     mutationFn: (fish: Fish) => createFish(fish),
 
     onSuccess: () => {
-      showSuccess('Fish successfully created')
+      showSuccess('Ryba została dodana.')
     },
 
     onError: (error) => {
       showError(
-        error.message?.split(', ')[1] ?? 'Something went wrong'
+        error.message?.split(', ')[1] ?? 'Coś poszło nie tak.'
       )
     },
   })

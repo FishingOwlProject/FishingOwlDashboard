@@ -58,7 +58,7 @@ export const FishForm = withForm({
                 children={(field) => (
                   <field.SelectFormField 
                     data={languages}
-                    label='Select Langauge'
+                    label='Wybierz język'
                     fullWidth
                     required
                   />
@@ -76,7 +76,7 @@ export const FishForm = withForm({
             name='name'
             children={(field) => (
               <field.TextFormField
-                label='Name'
+                label='Nazwa'
                 required
               />
             )}
@@ -93,7 +93,7 @@ export const FishForm = withForm({
             
             children={(field) => (
               <field.TextFormField
-                label='Description'
+                label='Opis'
                 required
                 multiline
                 minRows={4}
@@ -112,7 +112,7 @@ export const FishForm = withForm({
 
             children={(field) => (
               <field.TextFormField
-                label='Appearance'
+                label='Wygląd'
                 required
                 multiline
                 minRows={4}
@@ -131,7 +131,7 @@ export const FishForm = withForm({
 
             children={(field) => (
               <field.TextFormField
-                label='Preferences'
+                label='Preferenje'
                 required
                 multiline
                 minRows={4}
@@ -150,7 +150,7 @@ export const FishForm = withForm({
 
             children={(field) => (
               <field.TextFormField
-                label='Feeding places'
+                label='Miejsca żerowania'
                 required
                 multiline
                 minRows={4}
@@ -169,7 +169,7 @@ export const FishForm = withForm({
             
             children={(field) => (
               <field.TextFormField
-                label='Handling'
+                label='Postępowanie z rybą'
                 required
                 multiline
                 minRows={4}
@@ -186,7 +186,7 @@ export const FishForm = withForm({
             name='minProtectionLength'
             children={(field) => (
               <field.NumberFormField
-                label='Min Protection Length'
+                label='Min. wymiar ochronny'
               />
             )}
           />
@@ -200,26 +200,12 @@ export const FishForm = withForm({
 
             children={(field) => (
               <field.NumberFormField
-                label='Max Protection Length'
+                label='Maks. wymiar ochronny'
               />
             )}
           />
         </FormRow>
 
-        <FormRow>
-          <form.AppField
-            name='isEndangered'
-            validators={{
-              onBlur: fishSchema.shape.isEndangered
-            }}
-
-            children={(field) => (
-              <field.CheckboxFormField
-                label='Is endangered?'
-              />
-            )}
-          />
-        </FormRow>
       </FormBase>
     </>
   )

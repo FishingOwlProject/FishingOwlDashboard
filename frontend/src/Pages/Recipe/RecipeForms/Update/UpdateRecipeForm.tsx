@@ -17,7 +17,7 @@ export default function UpdateRecipeForm({
   } = useUpdateRecipeForm(recipeId)
 
   if (isLoading) {
-    return <div>Loading...</div>
+    return <div>Ładowanie...</div>
   }
 
   return (
@@ -25,7 +25,7 @@ export default function UpdateRecipeForm({
       <RecipeForm
         form={form}
         loading={mutation.isPending}
-        buttonText="Update Recipe"
+        buttonText="Zapisz zmiany"
       />
 
       <CustomAlert

@@ -1,4 +1,4 @@
-import { colors, Container, Grid, Stack } from "@mui/material";
+import { Container, Grid, Stack } from "@mui/material";
 import Sidebar from "../Sidebar/Sidebar";
 import type React from "react";
 import { useSidebar } from "../Sidebar/useSidebar";
@@ -18,7 +18,7 @@ export default function MainContainer({
       sx={{
         minHeight: "100vh",
         pb: 6,
-        backgroundColor: colors.grey['100'],
+        backgroundColor: 'background.default',
       }}
     >
       <TopBar />

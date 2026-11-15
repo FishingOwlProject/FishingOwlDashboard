@@ -11,7 +11,7 @@ export default function FishCreatePage() {
           fontWeight: 400
         }}
       >
-        Create Fish
+        Dodaj rybę
       </Typography>
       <CreateFishForm />
     </MainContainer>

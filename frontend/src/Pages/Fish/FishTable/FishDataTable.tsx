@@ -1,38 +1,61 @@
 import DataTable from '../../../Components/DataTable/DataTable'
+import CustomAlert from '../../../Components/Alerts/CustomAlert'
 import { useFishTableConfig } from './useFishTableConfig'
 import { useFetchFish } from '../../../hooks/useFetchFish'
 import { useUpdateFish } from './useUpdateFish'
+import { useDeleteFish } from './useDeleteFish'
 import FishDeleteModal from '../FishDeleteModal/FishDeleteModal'
 import { useOpenFishDeleteModal } from '../FishDeleteModal/useOpenFishDeleteModal'
-import { useDeleteFish } from './useDeleteFish'
-import CustomAlert from '../../../Components/Alerts/CustomAlert'
 
 export default function FishDataTable() {
-  const { handleClose, handleOpen, open } = useOpenFishDeleteModal()
   const { data, refetch } = useFetchFish()
   const { handleUpdate } = useUpdateFish()
   const { mutation, alert } = useDeleteFish(refetch)
-  
-  const { getRowId, paginationModel, columns, deleteFishId } = useFishTableConfig(handleOpen, handleUpdate)
-  
-  const handleDeleteFish = () => {
-    mutation.mutate(deleteFishId)
 
-    if(!mutation.isPending) {
+  const {
+    open,
+    selectedFish,
+    handleOpen,
+    handleClose,
+  } = useOpenFishDeleteModal()
+
+  const {
+    columns,
+    paginationModel,
+    getRowId,
+  } = useFishTableConfig(
+    handleOpen,
+    handleUpdate,
+    mutation.isPending,
+  )
+
+  const handleCancel = () => {
+    if (!mutation.isPending) {
       handleClose()
     }
+  }
 
-    if(!mutation.isSuccess) {
+  const handleDeleteFish = () => {
+    if (!selectedFish || mutation.isPending) {
+      return
     }
+
+    mutation.mutate(selectedFish.id, {
+      onSuccess: () => {
+        handleClose()
+      },
+    })
   }
 
   return (
     <>
       <DataTable
-        rows={data}
+        rows={data ?? []}
         columns={columns}
         initialState={{
-          pagination: { paginationModel },
+          pagination: {
+            paginationModel,
+          },
         }}
         pageSizeOptions={[5, 10]}
         checkboxSelection
@@ -40,15 +63,15 @@ export default function FishDataTable() {
         getRowId={getRowId}
       />
 
-      <FishDeleteModal 
+      <FishDeleteModal
         open={open}
-        onCancel={handleClose}
+        fishName={selectedFish?.name ?? ''}
+        loading={mutation.isPending}
+        onCancel={handleCancel}
         onDelete={handleDeleteFish}
       />
 
-      <CustomAlert 
-        {...alert}
-      />
+      <CustomAlert {...alert} />
     </>
   )
 }

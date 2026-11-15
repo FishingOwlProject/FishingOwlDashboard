@@ -1,15 +1,26 @@
-import { useState } from "react"
+import { useState } from 'react'
+
+type SelectedFish = {
+  id: number
+  name: string
+}
 
 export const useOpenFishDeleteModal = () => {
-  const [ open, setOpen ] = useState<boolean>(false)
+  const [selectedFish, setSelectedFish] =
+    useState<SelectedFish | null>(null)
 
-  const handleClose = () => setOpen(false)
+  const handleOpen = (fish: SelectedFish) => {
+    setSelectedFish(fish)
+  }
 
-  const handleOpen = () => setOpen(true)
+  const handleClose = () => {
+    setSelectedFish(null)
+  }
 
   return {
-    open,
+    open: selectedFish !== null,
+    selectedFish,
+    handleOpen,
     handleClose,
-    handleOpen
   }
 }

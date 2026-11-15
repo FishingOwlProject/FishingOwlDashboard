@@ -17,13 +17,13 @@ export default function SubmitFormButton ({
       loading={loading}
       loadingPosition='start'
       sx={{
-        maxWidth: '10rem',
+        alignSelf: 'flex-start',
       }}
     >
       {
         text
         ? text
-        : 'Submit'
+        : 'Zapisz'
       }
     </Button>
   )     

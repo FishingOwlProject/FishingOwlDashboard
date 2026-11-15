@@ -22,14 +22,14 @@ export const RecipeForm = withForm({
         loading={loading}
         buttonText={buttonText}
       >
-        <h3>Polish</h3>
+        <h3>Wersja polska</h3>
 
         <FormRow>
           <form.AppField
             name='pl.name'
             children={(field) => (
               <field.TextFormField
-                label='Polish name'
+                label='Nazwa po polsku'
                 required
               />
             )}
@@ -41,7 +41,7 @@ export const RecipeForm = withForm({
             name='pl.content'
             children={(field) => (
               <field.TextFormField
-                label='Polish content'
+                label='Opis po polsku'
                 required
                 multiline
                 minRows={6}
@@ -50,14 +50,14 @@ export const RecipeForm = withForm({
           />
         </FormRow>
 
-        <h3>English</h3>
+        <h3>Wersja angielska</h3>
 
         <FormRow>
           <form.AppField
             name='en.name'
             children={(field) => (
               <field.TextFormField
-                label='English name'
+                label='Nazwa po angielsku'
                 required
               />
             )}
@@ -69,7 +69,7 @@ export const RecipeForm = withForm({
             name='en.content'
             children={(field) => (
               <field.TextFormField
-                label='English content'
+                label='Opis po Angielsku'
                 required
                 multiline
                 minRows={6}

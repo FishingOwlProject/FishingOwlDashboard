@@ -3,7 +3,6 @@ import { GridActionsCellItem, type GridColDef } from "@mui/x-data-grid"
 
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
-import { useState } from "react";
 
 const paginationModel = { page: 0, pageSize: 5 }
 
@@ -12,60 +11,64 @@ const getRowId = (row: Fish) => {
 }
 
 export const useFishTableConfig = (
-  onDelete: (id: number | string) => void,
-  onEdit: (id: number | string) => void
+  onDelete: (fish: { id: number; name: string }) => void,
+  onEdit: (id: number | string) => void,
+  isDeleting: boolean,
 ) => {
-  const [ deleteFishId, setDeleteFishId ] = useState<number>(0)
 
   const columns: readonly GridColDef[] = [
     {
       field: 'name',
-      headerName: 'Name',
+      headerName: 'Nazwa',
       minWidth: 170,
     },
-    {
-      field: 'isEndangered',
-      headerName: 'Is endangered',
-      minWidth: 120,
-      valueGetter: (value: boolean) => value ? 'Yes' : 'No',
-    },
+    //{
+    //  field: 'isEndangered',
+    //  headerName: 'Gatunek zagrożony',
+    //  minWidth: 120,
+    //  valueGetter: (value: boolean) => value ? 'Tak' : 'Nie',
+    //},
     {
       field: 'minProtectionLength',
-      headerName: 'Min protection length',
+      headerName: 'Min. wymiar ochronny',
       minWidth: 170,
       valueGetter: (value: number | null) =>
-        `${value === 0 || value === null ? 'None' : value.toFixed(2) + ' kg'}`,
+        `${value === 0 || value === null ? 'Brak' : value.toFixed(2) + ' kg'}`,
     },
     {
       field: 'maxProtectionLength',
-      headerName: 'Max protection length',
+      headerName: 'Maks. wymiar ochronny',
       minWidth: 170,
       valueGetter: (value: number | null) =>
-        `${value === 0 || value === null ? 'None' : value.toFixed(2) + ' kg'}`,
+        `${value === 0 || value === null ? 'Brak' : value.toFixed(2) + ' kg'}`,
     },
     {
       field: 'appearance',
-      headerName: 'Appearance',
+      headerName: 'Wygląd',
       minWidth: 300,
     },
     {
       field: 'actions',
-      headerName: 'Actions',
+      headerName: 'Akcje',
       type: 'actions',
       getActions: (params) => [
         <GridActionsCellItem
-          icon={<EditIcon />}
-          label="Edit"
+          icon={<EditIcon sx={{ color: 'primary.main' }}/>}
+          label="Edytuj"
           onClick={() => onEdit(params.id)}
         />,
 
         <GridActionsCellItem
-          icon={<DeleteIcon />}
-          label="Delete"
-          onClick={() => {
-            onDelete(params.id)
-            setDeleteFishId(Number(params.id))
-          }}
+          key="delete"
+          icon={<DeleteIcon sx={{ color: 'error.main' }}/>}
+          label="Usuń"
+          disabled={isDeleting}
+          onClick={() =>
+            onDelete({
+              id: Number(params.id),
+              name: params.row.name,
+            })
+          }
         />,
       ],
     },
@@ -74,7 +77,6 @@ export const useFishTableConfig = (
   return {
     paginationModel,
     columns,
-    getRowId,
-    deleteFishId
+    getRowId
   }
 }

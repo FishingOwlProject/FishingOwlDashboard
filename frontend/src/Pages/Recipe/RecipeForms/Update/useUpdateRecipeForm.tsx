@@ -33,7 +33,7 @@ export const useUpdateRecipeForm = (recipeId: number) => {
       updateRecipe(recipeId, payload),
 
     onSuccess: async () => {
-      setMessage('Recipe updated successfully')
+      setMessage('Zmiany zostały zapisane.')
       setSeverity('success')
       setIsVisible(true)
 
@@ -47,7 +47,7 @@ export const useUpdateRecipeForm = (recipeId: number) => {
     },
 
     onError: () => {
-      setMessage('Failed to update recipe')
+      setMessage('Nie udało się zapisać zmian.')
       setSeverity('error')
       setIsVisible(true)
     },
@@ -108,7 +108,7 @@ export const useUpdateRecipeForm = (recipeId: number) => {
       }
 
       if (Object.keys(payload).length === 0) {
-        setMessage('No changes to save')
+        setMessage('Brak zmian do zapisania.')
         setSeverity('error')
         setIsVisible(true)
         return

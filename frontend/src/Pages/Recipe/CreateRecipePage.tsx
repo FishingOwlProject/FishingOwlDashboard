@@ -11,7 +11,7 @@ export default function RecipeCreatePage() {
           fontWeight: 400
         }}
       >
-        Create Recipe
+        Dodaj przepis
       </Typography>
 
       <CreateRecipeForm />

@@ -10,7 +10,7 @@ export default function CreateRecipeForm() {
       <RecipeForm
         form={form}
         loading={mutation.isPending}
-        buttonText="Create Recipe"
+        buttonText="Dodaj przepis"
       />
 
       <CustomAlert

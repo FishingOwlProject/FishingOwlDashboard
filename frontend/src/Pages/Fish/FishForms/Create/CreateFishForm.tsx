@@ -12,7 +12,7 @@ export default function CreateFishForm() {
       <FishForm
         form={form}
         loading={mutation.isPending}
-        buttonText="Create Fish"
+        buttonText="Dodaj rybę"
         languages={languages}
       />
       

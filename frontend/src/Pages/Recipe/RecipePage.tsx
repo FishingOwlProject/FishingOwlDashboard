@@ -8,7 +8,7 @@ export default function RecipePage() {
   return (
     <MainContainer>
       <Typography variant='h1'>
-        Recipe Management
+        Zarządzanie przepisami
       </Typography>
 
       <ButtonLink
@@ -17,7 +17,7 @@ export default function RecipePage() {
         startIcon={<AddIcon />}
         to='/recipe/create'
       >
-        Create Recipe
+        Dodaj przepis
       </ButtonLink>
 
       <RecipeDataTable />

@@ -14,12 +14,12 @@ export const useDeleteFish = (refetch: RefetchFish) => {
 
     onSuccess: async () => {
       await refetch()
-      showSuccess('Fish successfully deleted')
+      showSuccess('Ryba została usunięta.')
     },
     
    onError: (error) => {
       showError(
-        error.message?.split(', ')[1] ?? 'Something went wrong'
+        error.message?.split(', ')[1] ?? 'Coś poszło nie tak.'
       )
     },
   })

@@ -8,7 +8,7 @@ export default function FishPage() {
   return (
     <MainContainer>
       <Typography variant='h1'>
-        Fish Management
+        Zarządzanie rybami
       </Typography>
       <ButtonLink
         variant='contained'
@@ -16,7 +16,7 @@ export default function FishPage() {
         startIcon={<AddIcon/>}
         to='/fish/create'
       >
-        Create Fish
+        Dodaj rybę
       </ButtonLink>
       
       <FishDataTable />      

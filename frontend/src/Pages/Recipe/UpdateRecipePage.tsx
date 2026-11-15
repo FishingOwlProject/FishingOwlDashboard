@@ -17,7 +17,7 @@ export default function UpdateRecipePage() {
           fontWeight: 400,
         }}
       >
-        Update Recipe
+        Edytuj przepis
       </Typography>
 
       <UpdateRecipeForm recipeId={Number(id)} />

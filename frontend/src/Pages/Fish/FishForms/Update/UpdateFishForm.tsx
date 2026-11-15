@@ -18,7 +18,7 @@ export default function UpdateFishForm({
       <FishForm 
         form={form}
         loading={mutation.isPending}
-        buttonText='Update'
+        buttonText='Zapisz zmiany'
         languages={languages}
       />
 

@@ -1,7 +1,6 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Modal from '@mui/material/Modal'
-import { colors } from '@mui/material'
 import type { PropsWithChildren } from 'react'
 
 const style = {
@@ -9,7 +8,9 @@ const style = {
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: 400,
+  width: 'calc(100% - 32px)',
+  maxWidth: 440,
+  borderRadius: 2,
   bgcolor: 'background.paper',
   boxShadow: 24,
   outline: 'none',
@@ -17,8 +18,8 @@ const style = {
 }
 
 const modalColor = {
-  'regular': colors.grey['800'],
-  'error': colors.red['800']
+  regular: 'text.primary',
+  error: 'error.main',
 }
 
 type ModalVariant = 'regular' | 'error'

@@ -1,39 +1,39 @@
-import { Button, colors, Stack } from "@mui/material";
+import { Button, Stack } from '@mui/material'
 
 type FishDeleteModalButtonsProps = {
   onCancel: () => void
   onDelete: () => void
+  loading: boolean
 }
 
 export default function FishDeleteModalButtons({
   onCancel,
-  onDelete
+  onDelete,
+  loading,
 }: FishDeleteModalButtonsProps) {
   return (
     <Stack
-      component='div'
       spacing={2}
       direction="row"
-      sx={{
-        pt: 3,
-      }}
+      sx={{ pt: 3 }}
     >
       <Button
         variant="contained"
-        sx={{
-          bgcolor: colors.red[800]
-        }}
+        color="error"
         size="medium"
+        loading={loading}
         onClick={onDelete}
       >
-        Delete fish
+        Usuń rybę
       </Button>
 
       <Button
-       size="medium"
-       onClick={onCancel}
+        size="medium"
+        onClick={onCancel}
+        disabled={loading}
+        autoFocus
       >
-        Cancel
+        Anuluj
       </Button>
     </Stack>
   )

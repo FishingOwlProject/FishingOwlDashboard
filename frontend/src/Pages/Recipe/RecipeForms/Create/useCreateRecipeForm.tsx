@@ -17,7 +17,7 @@ export const useCreateRecipeForm = () => {
       createRecipe(recipe),
 
     onSuccess: async () => {
-      setMessage('Recipe created successfully')
+      setMessage('Przepis został dodany.')
       setSeverity('success')
       setIsVisible(true)
 
@@ -29,7 +29,7 @@ export const useCreateRecipeForm = () => {
     },
 
     onError: () => {
-      setMessage('Failed to create recipe')
+      setMessage('Nie udało się dodać przepisu.')
       setSeverity('error')
       setIsVisible(true)
     },
