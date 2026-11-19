@@ -124,7 +124,6 @@ async def get_material(
   filename: str,
   db: AsyncSession = Depends(get_db)
 ):
-  print(filename)
   file_path = await EducationMaterialsService.get_material(
     filename=filename,
     db=db

@@ -22,8 +22,6 @@ target_metadata = Base.metadata
 
 url = os.getenv("DB_URL")
 
-print(f"Alembic Database URL: {url}")
-
 if not url:
     raise RuntimeError("DB_URL is not set")
 
