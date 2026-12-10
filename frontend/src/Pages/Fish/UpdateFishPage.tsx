@@ -1,13 +1,15 @@
 import { Typography } from "@mui/material";
 import MainContainer from "../../Components/MainContainer/MainContainer";
-import UpdateFishForm from "./FishForms/Update/UpdateFishForm";
+import UpdateFishForm from "./components/FishForms/Update/UpdateFishForm";
 
 type UpdateFishPageProps = {
   fishId: number
+  language: string
 }
 
 export default function UpdateFishPage({
-  fishId
+  fishId,
+  language
 }: UpdateFishPageProps) {
   return (
     <MainContainer>
@@ -20,6 +22,7 @@ export default function UpdateFishPage({
         Edytuj rybę
       </Typography>
       <UpdateFishForm 
+        language={language}
         fishId={fishId}
       />
     </MainContainer>

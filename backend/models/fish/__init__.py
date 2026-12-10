@@ -1,3 +1,2 @@
 from .Fish import Fish
-from .FishPlTranslation import FishPlTranslation
-from .FishEnTranslation import FishEnTranslation
+from .FishTranslation import FishTranslation

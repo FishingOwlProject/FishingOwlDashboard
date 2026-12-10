@@ -14,8 +14,8 @@ import { Route as FishIndexRouteImport } from './routes/fish/index'
 import { Route as FishCreateRouteImport } from './routes/fish/create'
 import { Route as RecipeIndexRouteImport } from './routes/recipe/index'
 import { Route as RecipeCreateRouteImport } from './routes/recipe/create'
-import { Route as FishIdUpdateRouteImport } from './routes/fish/$id/update'
 import { Route as RecipeIdUpdateRouteImport } from './routes/recipe/$id/update'
+import { Route as FishIdLanguageUpdateRouteImport } from './routes/fish/$id/$language/update'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,14 +42,14 @@ const RecipeCreateRoute = RecipeCreateRouteImport.update({
   path: '/recipe/create',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FishIdUpdateRoute = FishIdUpdateRouteImport.update({
-  id: '/fish/$id/update',
-  path: '/fish/$id/update',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RecipeIdUpdateRoute = RecipeIdUpdateRouteImport.update({
   id: '/recipe/$id/update',
   path: '/recipe/$id/update',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FishIdLanguageUpdateRoute = FishIdLanguageUpdateRouteImport.update({
+  id: '/fish/$id/$language/update',
+  path: '/fish/$id/$language/update',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -59,8 +59,8 @@ export interface FileRoutesByFullPath {
   '/recipe/create': typeof RecipeCreateRoute
   '/fish/': typeof FishIndexRoute
   '/recipe/': typeof RecipeIndexRoute
-  '/fish/$id/update': typeof FishIdUpdateRoute
   '/recipe/$id/update': typeof RecipeIdUpdateRoute
+  '/fish/$id/$language/update': typeof FishIdLanguageUpdateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -68,8 +68,8 @@ export interface FileRoutesByTo {
   '/recipe/create': typeof RecipeCreateRoute
   '/fish': typeof FishIndexRoute
   '/recipe': typeof RecipeIndexRoute
-  '/fish/$id/update': typeof FishIdUpdateRoute
   '/recipe/$id/update': typeof RecipeIdUpdateRoute
+  '/fish/$id/$language/update': typeof FishIdLanguageUpdateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -78,8 +78,8 @@ export interface FileRoutesById {
   '/recipe/create': typeof RecipeCreateRoute
   '/fish/': typeof FishIndexRoute
   '/recipe/': typeof RecipeIndexRoute
-  '/fish/$id/update': typeof FishIdUpdateRoute
   '/recipe/$id/update': typeof RecipeIdUpdateRoute
+  '/fish/$id/$language/update': typeof FishIdLanguageUpdateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -89,8 +89,8 @@ export interface FileRouteTypes {
     | '/recipe/create'
     | '/fish/'
     | '/recipe/'
-    | '/fish/$id/update'
     | '/recipe/$id/update'
+    | '/fish/$id/$language/update'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -98,8 +98,8 @@ export interface FileRouteTypes {
     | '/recipe/create'
     | '/fish'
     | '/recipe'
-    | '/fish/$id/update'
     | '/recipe/$id/update'
+    | '/fish/$id/$language/update'
   id:
     | '__root__'
     | '/'
@@ -107,8 +107,8 @@ export interface FileRouteTypes {
     | '/recipe/create'
     | '/fish/'
     | '/recipe/'
-    | '/fish/$id/update'
     | '/recipe/$id/update'
+    | '/fish/$id/$language/update'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,8 +117,8 @@ export interface RootRouteChildren {
   RecipeCreateRoute: typeof RecipeCreateRoute
   FishIndexRoute: typeof FishIndexRoute
   RecipeIndexRoute: typeof RecipeIndexRoute
-  FishIdUpdateRoute: typeof FishIdUpdateRoute
   RecipeIdUpdateRoute: typeof RecipeIdUpdateRoute
+  FishIdLanguageUpdateRoute: typeof FishIdLanguageUpdateRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -158,18 +158,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecipeCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/fish/$id/update': {
-      id: '/fish/$id/update'
-      path: '/fish/$id/update'
-      fullPath: '/fish/$id/update'
-      preLoaderRoute: typeof FishIdUpdateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/recipe/$id/update': {
       id: '/recipe/$id/update'
       path: '/recipe/$id/update'
       fullPath: '/recipe/$id/update'
       preLoaderRoute: typeof RecipeIdUpdateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fish/$id/$language/update': {
+      id: '/fish/$id/$language/update'
+      path: '/fish/$id/$language/update'
+      fullPath: '/fish/$id/$language/update'
+      preLoaderRoute: typeof FishIdLanguageUpdateRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -181,8 +181,8 @@ const rootRouteChildren: RootRouteChildren = {
   RecipeCreateRoute: RecipeCreateRoute,
   FishIndexRoute: FishIndexRoute,
   RecipeIndexRoute: RecipeIndexRoute,
-  FishIdUpdateRoute: FishIdUpdateRoute,
   RecipeIdUpdateRoute: RecipeIdUpdateRoute,
+  FishIdLanguageUpdateRoute: FishIdLanguageUpdateRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

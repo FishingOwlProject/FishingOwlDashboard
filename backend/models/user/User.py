@@ -34,13 +34,3 @@ class User(Base):
         secondary=users_roles,
         back_populates='users',
     )
-
-    records: Mapped[list['CatchRecord']] = relationship(
-        "CatchRecord",
-        back_populates="user",
-    )
-
-    journals: Mapped[list['FishingJournal']] = relationship(
-        "FishingJournal",
-        back_populates="user",
-    )

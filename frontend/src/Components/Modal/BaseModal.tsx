@@ -24,12 +24,14 @@ const modalColor = {
 
 type ModalVariant = 'regular' | 'error'
 
+
 type ModalProps = PropsWithChildren & {
   open: boolean
   handleClose?: () => void
   headerText: string
   bodyText: string
   variant?: ModalVariant
+  maxWidth?: number
 }
 
 export default function BaseModal({
@@ -37,6 +39,7 @@ export default function BaseModal({
   handleClose,
   headerText,
   bodyText,
+  maxWidth,
   variant: modalVariant,
   children
 }: ModalProps) {
@@ -50,7 +53,15 @@ export default function BaseModal({
       aria-labelledby="modal-modal-title"
       aria-describedby="modal-modal-description"
     >
-      <Box sx={style}>
+      <Box
+        sx={{
+          ...style,
+          maxWidth: maxWidth ?? 440,
+          maxHeight: '90vh',
+          overflowY: 'auto',
+          p: { xs: 2, sm: 4 },
+        }}
+      >
         <Typography
           id="modal-modal-title"
           variant="h4"

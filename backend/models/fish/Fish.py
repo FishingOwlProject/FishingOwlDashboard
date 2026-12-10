@@ -1,7 +1,10 @@
-from sqlalchemy import Boolean, Integer, Numeric
+from sqlalchemy import Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from models.fish import FishTranslation
+
 from db import Base
+
 
 class Fish(Base):
     __tablename__ = 'fish'
@@ -13,35 +16,21 @@ class Fish(Base):
 
     min_protection_length: Mapped[float] = mapped_column(
         Numeric(5, 2),
-        nullable=False
+        nullable=True
     )
 
-    max_protection_length: Mapped[float] = mapped_column(
+    max_protection_length: Mapped[float | None] = mapped_column(
         Numeric(5, 2),
+        nullable=True
+    )
+
+    image: Mapped[str] = mapped_column(
+        String,
         nullable=False
     )
 
-    is_endangered: Mapped[bool] = mapped_column(
-        Boolean,
-        nullable=False
-    )
-
-    fish_pl: Mapped['FishPlTranslation'] = relationship(
-        'FishPlTranslation',
+    fish_translations: Mapped[list['FishTranslation']] = relationship(
+        'FishTranslation',
         back_populates='base_fish',
-        uselist=False,
-        cascade='all, delete-orphan',
+        cascade='all, delete-orphan'
     )
-
-    fish_en: Mapped['FishEnTranslation'] = relationship(
-        'FishEnTranslation',
-        back_populates='base_fish',
-        uselist=False,
-        cascade='all, delete-orphan',
-    )
-
-    records: Mapped[list['CatchRecord']] = relationship(
-        'CatchRecord',
-        back_populates='fish'
-    )
-

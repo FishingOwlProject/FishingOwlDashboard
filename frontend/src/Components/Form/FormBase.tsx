@@ -9,13 +9,16 @@ interface FormProps {
   }
   loading?: boolean
   buttonText?: string
+  useMultipartFormData: boolean
+  error?: boolean
 }
 
 export default function FormBase({
   children,
   form,
   buttonText,
-  loading = false
+  loading = false,
+  useMultipartFormData = false
 }: FormProps) {
   return (
     <Paper
@@ -34,21 +37,42 @@ export default function FormBase({
         }
       }}
     >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          e.stopPropagation()
+      {
+        useMultipartFormData 
+        ?
+          <form
+            encType="multipart/form-data"
+            onSubmit={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
 
-          form.handleSubmit()
-        }}
-      >
-        {children}
+              form.handleSubmit()
+            }}
+          >
+            {children}
 
-        <SubmitFormButton
-          text={buttonText}
-          loading={loading}
-        />
-      </form>
+            <SubmitFormButton
+              text={buttonText}
+              loading={loading}
+            />
+          </form>
+        :
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+
+              form.handleSubmit()
+            }}
+          >
+            {children}
+
+            <SubmitFormButton
+              text={buttonText}
+              loading={loading}
+            />
+          </form>
+      }
     </Paper>
   )
 }

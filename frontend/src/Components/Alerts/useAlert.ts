@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { AlertColor } from '@mui/material'
 
-type AlertData = {
+export type AlertData = {
   isVisible: boolean,
   severity: AlertColor
   message: string,
@@ -12,6 +12,13 @@ export type Alert = {
   alert: AlertData
   showSuccess: (message: string) => void
   showError: (message: string) => void
+}
+
+export type ReturnedAlert = {
+  isVisible: boolean
+  severity: AlertColor
+  message: string
+  onClose: () => void
 }
 
 

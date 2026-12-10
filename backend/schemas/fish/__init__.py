@@ -1,3 +1,4 @@
-from .FishPostRequest import FishPostRequest
+from .FishCreateRequest import FishCreateRequest
 from .FishResponse import FishResponse
 from .FishUpdateRequest import FishUpdateRequest
+from .FishTranslationCreateRequest import FishTranslationCreateRequest

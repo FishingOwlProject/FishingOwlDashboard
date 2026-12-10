@@ -2,7 +2,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { Typography } from "@mui/material";
 import MainContainer from '../../Components/MainContainer/MainContainer';
 import { ButtonLink } from '../../Components/Links/ButtonLink';
-import FishDataTable from './FishTable/FishDataTable';
+import FishDataTable from './components/FishTable/FishDataTable';
 
 export default function FishPage() {
   return (

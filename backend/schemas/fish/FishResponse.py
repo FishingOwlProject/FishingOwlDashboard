@@ -12,9 +12,11 @@ class FishResponse(BaseModel):
     name: str
     min_protection_length: float | None
     max_protection_length: float | None
-    is_endangered: bool
     description: str
     appearance: str
     feeding_places: str
     preferences: str
     handling: str
+    is_published: bool | None = None
+    language: str | None = None
+    image: str

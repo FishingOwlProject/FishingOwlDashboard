@@ -1,4 +1,3 @@
-import { useLanguage } from "../../hooks/useLanguage"
 import { useAppForm } from "../Form/form"
 import { fishSchema, type Fish } from "../../api/fish/fishSchema"
 import { defaultFishValues } from "./fishFormTypes"
@@ -11,24 +10,25 @@ type UseFishFormOptions = {
 export const useFishForm = ({
   initialValues,
   onSubmit,
-}: UseFishFormOptions) => {
-  const language = useLanguage()
-  
+}: UseFishFormOptions) => {  
   const form = useAppForm({
     defaultValues: {
       ...(initialValues ?? defaultFishValues),
-      language
     },
 
     validators: {
       onSubmit: fishSchema,
     },
 
+    onSubmitInvalid: ({ formApi }) => {
+      console.log('Form submission blocked!')
+      console.log('Errors:', formApi.state.errors)
+      console.log('Field errors:', formApi.state.fieldMeta)
+  },
+
     onSubmit: async ({ value }) => {
-      onSubmit({
-        ...value,
-        language,
-      })
+      console.log('Submitting:', value)
+      onSubmit(value)
     },
   })
 

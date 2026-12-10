@@ -1,28 +1,54 @@
 import z from 'zod'
 import { Language } from '../../hooks/useLanguage'
 
+const minTextLength = 8
+const maxFileSizeMB = 8
+
 export const fishSchema = z.object({
-  id: z.number().optional(),
+  name: z.string()
+    .trim()
+    .min(2, {
+      error: 'Ryba musi mieć nazwę pomiędzy 2 a 255 znakami'
+    })
+    .max(255, {
+    error: 'Ryba musi mieć nazwę pomiędzy 2 a 255 znakami'
+  }),
 
-  name: z.string().trim().min(2).max(255),
+  minProtectionLength: z.number().gte(0, {
+    error: 'Minimalny wymiar ochronny nie może być mniejszy niż 0'
+  }).nullable(),
 
-  minProtectionLength: z.number().gte(0),
+  maxProtectionLength: z.number().gte(0, {
+    error: 'Maksymalny wymiar ochronny nie może być mniejszy niż 0'
+  }).nullable(),
 
-  maxProtectionLength: z.number().gte(0),
+  description: z.string({
+  }).trim().min(8, {
+    error: `Opis musi mieć przynajmniej ${minTextLength} znaków`
+  }),
 
-  description: z.string().min(10).trim(),
+  appearance: z.string().trim().min(8, {
+    error: `Wygląd musi mieć przynajmniej ${minTextLength} znaków`
+  }),
 
-  appearance: z.string().trim().min(10),
+  feedingPlaces: z.string().trim().min(8, {
+    error: `Miejsca żerowania muszą mieć przynajmniej ${minTextLength} znaków`
+  }),
 
-  feedingPlaces: z.string().trim().min(10),
+  preferences: z.string().trim().min(8,{
+    error: `Wygląd musi mieć przynajmniej ${minTextLength} znaków`
+  }),
 
-  preferences: z.string().trim().min(10),
+  handling: z.string().trim().min(8, { 
+    error: `Obchodzenie się musi mieć przynajmniej ${minTextLength} znaków`
+  }),
 
-  handling: z.string().trim().min(10),
+  language: z.enum(Language, { error: 'Dozwolone języki to polski i angielski' }),
 
-  isEndangered: z.boolean(),
-
-  language: z.enum(Language),
+  image_file: z.file().max(maxFileSizeMB * 1024 * 1024, {error: `Zdjęcie nie może mieć więcej niż ${maxFileSizeMB} MB`}).nullish()
 })
 
-export type Fish = z.infer<typeof fishSchema>
+export type Fish = z.infer<typeof fishSchema> & {
+  id?: number
+  image?: string
+}

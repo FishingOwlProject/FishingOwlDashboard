@@ -11,6 +11,7 @@ export const defaultFishValues: Fish = {
   feedingPlaces: '',
   preferences: '',
   handling: '',
-  isEndangered: false,
   language: Language.PL,
+  image_file: null,
+  image: ''
 }

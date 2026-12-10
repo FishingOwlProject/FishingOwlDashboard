@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-from enums import Language
+from enums import ExclusiveLanguage
 
 
 class FishUpdateRequest(BaseModel):
@@ -23,8 +23,6 @@ class FishUpdateRequest(BaseModel):
         ge=0,
     )
 
-    is_endangered: bool
-
     description: str = Field(
         min_length=10,
     )
@@ -45,4 +43,6 @@ class FishUpdateRequest(BaseModel):
         min_length=10,
     )
 
-    language: Language
+    is_published: bool = Field()
+
+    language: ExclusiveLanguage
