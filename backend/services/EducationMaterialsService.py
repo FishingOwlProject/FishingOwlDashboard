@@ -4,6 +4,9 @@ from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from pathlib import Path
 
+import logging
+from sqlalchemy import delete
+from starlette.concurrency import run_in_threadpool
 from enums.education import EducationLevel, EducationMaterialType
 from enums import Language
 from utils import get_current_time
@@ -112,6 +115,7 @@ def serialize_material(
         "description": translation.description,
         "image_url": material.image_url,
         "file_name": get_file_name(material.file_url),
+        "file_url": material.file_url,
         "duration_minutes": material.duration_minutes,
         "levels": [item.level for item in material.levels],
         "is_favorite": is_favorite,
@@ -344,4 +348,58 @@ async def get_material(
 
     return file_path.resolve()
 
-   
+
+async def delete_material_file(material_id: int, db: AsyncSession) -> dict:
+    async with db.begin():
+        result = await db.execute(
+            delete(EducationMaterial)
+            .where(
+                EducationMaterial.id == material_id,
+                EducationMaterial.file_url.is_not(None),
+            )
+            .returning(EducationMaterial.file_url, EducationMaterial.image_url)
+        )
+        deleted = result.one_or_none()
+
+        if deleted is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Nie znaleziono materiału z plikiem.",
+            )
+
+        urls = {deleted.file_url, deleted.image_url} - {None}
+        paths_to_remove = []
+
+        for url in urls:
+            if not url.startswith("/materials/"):
+                continue
+
+            path = (MATERIALS_ROOT.parent / url.lstrip("/")).resolve()
+            if not path.is_relative_to(MATERIALS_ROOT.resolve()):
+                continue
+
+            reference_id = await db.scalar(
+                select(EducationMaterial.id)
+                .where(
+                    or_(
+                        EducationMaterial.file_url == url,
+                        EducationMaterial.image_url == url,
+                    )
+                )
+                .limit(1)
+            )
+            if reference_id is None:
+                paths_to_remove.append(path)
+
+    file_cleanup_failed = False
+
+    for path in paths_to_remove:
+        try:
+            await run_in_threadpool(path.unlink, missing_ok=True)
+        except OSError:
+            logging.getLogger(__name__).exception(
+                "Nie udało się usunąć pliku materiału %s", material_id
+            )
+            file_cleanup_failed = True
+
+    return {"id": material_id, "file_cleanup_failed": file_cleanup_failed}

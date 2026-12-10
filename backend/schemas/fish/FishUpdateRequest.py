@@ -24,23 +24,23 @@ class FishUpdateRequest(BaseModel):
     )
 
     description: str = Field(
-        min_length=10,
+        min_length=8,
     )
 
     appearance: str = Field(
-        min_length=10,
+        min_length=8,
     )
 
     feeding_places: str = Field(
-        min_length=10,
+        min_length=5,
     )
 
     preferences: str = Field(
-        min_length=10,
+        min_length=8,
     )
 
     handling: str = Field(
-        min_length=10,
+        min_length=8,
     )
 
     is_published: bool = Field()

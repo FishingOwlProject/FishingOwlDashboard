@@ -47,6 +47,7 @@ def validate_image_format(file_path: Path) -> str:
 
 async def remove_old_image(image: str):
     image_name = image.split('/fish/')[1]
+    print(image_name)
     image_path = Path(UPLOAD_DIR / image_name)
 
     if image_path.exists():

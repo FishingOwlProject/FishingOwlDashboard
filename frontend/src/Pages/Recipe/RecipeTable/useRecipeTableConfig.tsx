@@ -5,8 +5,8 @@ import {
 } from '@mui/x-data-grid'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
+import type { Recipe } from '../../../api/recipe/recipeSchema'
 
-import type { Recipe } from '../../../Api/recipe/recipeSchema'
 
 type SelectedRecipe = {
   id: number
@@ -29,17 +29,19 @@ export const useRecipeTableConfig = (
     {
       field: 'name',
       headerName: 'Nazwa',
-      minWidth: 170,
+      minWidth: 300,
     },
     {
       field: 'content',
       headerName: 'Treść',
       minWidth: 300,
+      flex: 1,
     },
     {
       field: 'actions',
       headerName: 'Akcje',
       type: 'actions',
+      width: 110,
       getActions: (params) => [
         <GridActionsCellItem
           key="edit"

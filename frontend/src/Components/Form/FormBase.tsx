@@ -1,21 +1,29 @@
 import { Paper } from '@mui/material'
-import type { ReactNode } from 'react'
+import type { FormEvent, ReactNode } from 'react'
+
 import SubmitFormButton from './SubmitFormButton'
 
-interface FormProps {
+type FormProps = {
   children?: ReactNode
-  form: {
-    handleSubmit: () => void
-  }
   loading?: boolean
   buttonText?: string
   useMultipartFormData: boolean
   error?: boolean
-}
+} & (
+  | {
+      form: { handleSubmit: () => void }
+      onSubmit?: never
+    }
+  | {
+      form?: never
+      onSubmit: (event: FormEvent<HTMLFormElement>) => void
+    }
+)
 
 export default function FormBase({
   children,
   form,
+  onSubmit,
   buttonText,
   loading = false,
   useMultipartFormData = false
@@ -33,8 +41,8 @@ export default function FormBase({
         '& form': {
           display: 'flex',
           flexDirection: 'column',
-          rowGap: 5
-        }
+          rowGap: 5,
+        },
       }}
     >
       {
@@ -62,10 +70,14 @@ export default function FormBase({
               e.preventDefault()
               e.stopPropagation()
 
-              form.handleSubmit()
-            }}
-          >
-            {children}
+          if (form) {
+            form.handleSubmit()
+          } else {
+            onSubmit(event)
+          }
+        }}
+      >
+        {children}
 
             <SubmitFormButton
               text={buttonText}

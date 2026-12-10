@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { deleteRecipe } from '../../../Api/recipe/deleteRecipe'
 import { useAlert } from '../../../Components/Alerts/useAlert'
+import { deleteRecipe } from '../../../api/recipe/deleteRecipe'
 
 export const useDeleteRecipe = () => {
   const queryClient = useQueryClient()

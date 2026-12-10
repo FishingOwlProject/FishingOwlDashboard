@@ -12,11 +12,11 @@ class EducationMaterial(Base):
         nullable=False
     )
     
-    image_url: Mapped[str] = mapped_column(String(500))
+    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     
     file_url: Mapped[str] = mapped_column(String(500))
     
-    duration_minutes: Mapped[int] = mapped_column(Integer)
+    duration_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     
     is_published: Mapped[bool] = mapped_column(
         Boolean, 

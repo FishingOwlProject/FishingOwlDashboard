@@ -4,8 +4,12 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from typing import Literal
+from fastapi import File, Form, UploadFile
+from services.EducationMaterialUploadService import upload_material
 from auth import get_current_user, get_current_user_optional
 from services import EducationMaterialsService
+from services.EducationMaterialUploadService import (update_material_thumbnail, upload_material)
 from enums.education import EducationLevel, EducationMaterialType
 from enums import Language
 from schemas.quiz import QuizSubmissionRequest
@@ -20,6 +24,35 @@ router = APIRouter(
   tags=["Education Materials"]
 )
 
+@router.post("", status_code=status.HTTP_201_CREATED)
+async def create_education_material(
+    file: UploadFile = File(...),
+    title_pl: str = Form(..., max_length=255),
+    description_pl: str = Form(...),
+    title_en: str = Form(..., max_length=255),
+    description_en: str = Form(...),
+    level: Literal["beginner", "advanced"] = Form("beginner"),
+    db: AsyncSession = Depends(get_db),
+):
+    return await upload_material(
+        file=file,
+        title_pl=title_pl,
+        description_pl=description_pl,
+        title_en=title_en,
+        description_en=description_en,
+        level=level,
+        db=db,
+    )
+
+@router.delete("/{material_id}")
+async def delete_education_material(
+    material_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    return await EducationMaterialsService.delete_material_file(
+        material_id=material_id,
+        db=db,
+    )
 
 @router.get("")
 async def get_education_materials(
@@ -131,3 +164,20 @@ async def get_material(
 
 
   return FileResponse(file_path)
+
+@router.put("/{material_id}/thumbnail")
+async def set_thumbnail(
+    material_id: int,
+    thumbnail: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+):
+    return await update_material_thumbnail(material_id, thumbnail, db)
+
+
+@router.delete("/{material_id}/thumbnail")
+async def remove_thumbnail(
+    material_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    return await update_material_thumbnail(material_id, None, db)
+

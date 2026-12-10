@@ -3,11 +3,10 @@ import { useNavigate } from '@tanstack/react-router'
 import DataTable from '../../../Components/DataTable/DataTable'
 import CustomAlert from '../../../Components/Alerts/CustomAlert'
 import RecipeDeleteModal from '../RecipeDeleteModal/RecipeDeleteModal'
-import { useOpenRecipeDeleteModal } from '../RecipeDeleteModal/useOpenRecipeDeleteModal'
 import { useDeleteRecipe } from './useDeleteRecipe'
 import { useFetchRecipe } from './useFetchRecipe'
 import { useRecipeTableConfig } from './useRecipeTableConfig'
-import { deleteRecipe } from '../../../api/recipe/deleteRecipe'
+import { useOpenRecipeDeleteModal } from '../RecipeDeleteModal/useOpenRecipeDeleteModal'
 
 export default function RecipeDataTable() {
   const { data } = useFetchRecipe()
@@ -70,7 +69,6 @@ export default function RecipeDataTable() {
           },
         }}
         pageSizeOptions={[5, 10]}
-        checkboxSelection
         sx={{ border: 0 }}
         getRowId={getRowId}
       />

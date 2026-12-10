@@ -16,12 +16,12 @@ export const useUpdateFishForm = (fishId: number, language: string) => {
     mutationFn: (fish: Fish) => updateFish(fish),
 
     onSuccess: () => {
-      showSuccess('Fish successfully updated')
+      showSuccess('Zmiany zostały zapisane.')
     },
 
     onError: (error) => {
       showError(
-        error.message?.split(', ')[1] ?? 'Something went wrong'
+        error.message?.split(', ')[1] ?? 'Coś poszło nie tak.'
       )
     },
   })

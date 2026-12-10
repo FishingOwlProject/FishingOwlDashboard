@@ -3,7 +3,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.staticfiles import StaticFiles
 
+from services.EducationMaterialsService import MATERIALS_ROOT
 from routes.fish import router as fish_router
 from routes.eco_tips import router as eco_tips_router
 from routes.recipes import router as recipes_router
@@ -76,3 +78,6 @@ app.include_router(eco_tips_router)
 app.include_router(recipes_router)
 app.include_router(users_router)
 app.include_router(education_materials_router)
+
+MATERIALS_ROOT.mkdir(parents=True, exist_ok=True)
+app.mount("/materials", StaticFiles(directory=MATERIALS_ROOT), name="materials")

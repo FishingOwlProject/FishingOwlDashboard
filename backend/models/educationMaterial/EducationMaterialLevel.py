@@ -10,9 +10,9 @@ class EducationMaterialLevel(Base):
     material_id: Mapped[int] = mapped_column(
         Integer, 
         ForeignKey("education_materials.id", ondelete="CASCADE"), 
-        primary_key=True
+        nullable=False
     )
     
-    level: Mapped[str] = mapped_column(String(20), primary_key=True)
+    level: Mapped[str] = mapped_column(String(20), nullable=False)
 
     material: Mapped['EducationMaterial'] = relationship("EducationMaterial", back_populates="levels")

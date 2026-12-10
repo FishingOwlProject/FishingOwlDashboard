@@ -3,6 +3,7 @@ import { Language } from '../../hooks/useLanguage'
 
 const minTextLength = 8
 const maxFileSizeMB = 8
+const minFeedingPlacesLength = 5
 
 export const fishSchema = z.object({
   name: z.string()
@@ -23,23 +24,23 @@ export const fishSchema = z.object({
   }).nullable(),
 
   description: z.string({
-  }).trim().min(8, {
+  }).trim().min(minTextLength, {
     error: `Opis musi mieć przynajmniej ${minTextLength} znaków`
   }),
 
-  appearance: z.string().trim().min(8, {
+  appearance: z.string().trim().min(minTextLength, {
     error: `Wygląd musi mieć przynajmniej ${minTextLength} znaków`
   }),
 
-  feedingPlaces: z.string().trim().min(8, {
-    error: `Miejsca żerowania muszą mieć przynajmniej ${minTextLength} znaków`
+  feedingPlaces: z.string().trim().min(minFeedingPlacesLength, {
+    error: `Miejsca żerowania muszą mieć przynajmniej ${minFeedingPlacesLength} znaków`
   }),
 
-  preferences: z.string().trim().min(8,{
+  preferences: z.string().trim().min(minTextLength,{
     error: `Wygląd musi mieć przynajmniej ${minTextLength} znaków`
   }),
 
-  handling: z.string().trim().min(8, { 
+  handling: z.string().trim().min(minTextLength, { 
     error: `Obchodzenie się musi mieć przynajmniej ${minTextLength} znaków`
   }),
 

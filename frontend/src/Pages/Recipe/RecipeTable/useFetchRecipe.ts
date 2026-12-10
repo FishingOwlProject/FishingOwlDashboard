@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useLanguage } from "../../../hooks/useLanguage"
 import { fetchRecipes } from "../../../api/recipe/fetchRecipe"
-import type { Recipe } from "../../../Api/recipe/recipeSchema"
+import type { Recipe } from "../../../api/recipe/recipeSchema"
 
 export const useFetchRecipe = () => {
   const language = useLanguage()
