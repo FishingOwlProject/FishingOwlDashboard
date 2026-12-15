@@ -56,6 +56,24 @@ def save_file(upload: UploadFile, destination: Path, extension: str) -> None:
             destination.unlink(missing_ok=True)
             raise
 
+def validate_thumbnail(thumbnail: UploadFile) -> str:
+    extension = Path(thumbnail.filename or "").suffix.lower()
+    file_type = FILE_TYPES.get(extension)
+
+    if file_type is None or file_type[0] != "image":
+        raise HTTPException(
+            status_code=415,
+            detail="Wybierz zdjęcie JPG, PNG lub WebP.",
+        )
+
+    if not thumbnail.size:
+        raise HTTPException(status_code=400, detail="Miniatura jest pusta.")
+
+    if thumbnail.size > file_type[2]:
+        raise HTTPException(status_code=413, detail="Limit miniatury to 10 MB.")
+
+    return extension
+
 
 async def upload_material(
     file: UploadFile,
@@ -65,6 +83,7 @@ async def upload_material(
     description_en: str,
     level: str,
     db: AsyncSession,
+    thumbnail: UploadFile | None = None,
 ) -> dict:
     extension = Path(file.filename or "").suffix.lower()
     file_type = FILE_TYPES.get(extension)
@@ -98,11 +117,25 @@ async def upload_material(
     destination = MATERIALS_ROOT / folder / filename
     file_url = f"/materials/{folder}/{filename}"
     now = get_current_time()
+    image_url = file_url if material_type == "image" else None
+    thumbnail_destination = None
+
+    if thumbnail is not None:
+        if material_type not in {"pdf", "video"}:
+            raise HTTPException(
+                status_code=400,
+                detail="Osobną miniaturę można ustawić dla PDF-a lub wideo.",
+            )
+
+        thumbnail_extension = validate_thumbnail(thumbnail)
+        thumbnail_filename = f"{uuid4().hex}{thumbnail_extension}"
+        thumbnail_destination = MATERIALS_ROOT / "images" / thumbnail_filename
+        image_url = f"/materials/images/{thumbnail_filename}"
 
     material = EducationMaterial(
         material_type=material_type,
         file_url=file_url,
-        image_url=file_url if material_type == "image" else None,
+        image_url=image_url,
         is_published=True,
         created_at=now,
         translations=[
@@ -118,15 +151,28 @@ async def upload_material(
         levels=[EducationMaterialLevel(level=level, created_at=now)],
     )
 
-    await run_in_threadpool(save_file, file, destination, extension)
+    saved_paths: list[Path] = []
 
     try:
+        await run_in_threadpool(save_file, file, destination, extension)
+        saved_paths.append(destination)
+
+        if thumbnail is not None and thumbnail_destination is not None:
+            await run_in_threadpool(
+                save_file,
+                thumbnail,
+                thumbnail_destination,
+                thumbnail_destination.suffix,
+            )
+            saved_paths.append(thumbnail_destination)
+
         async with db.begin():
             db.add(material)
             await db.flush()
             material_id = material.id
     except Exception:
-        await run_in_threadpool(destination.unlink, missing_ok=True)
+        for path in saved_paths:
+            await run_in_threadpool(path.unlink, missing_ok=True)
         raise
 
     return {"id": material_id, "type": material_type, "file_url": file_url}
@@ -160,21 +206,8 @@ async def update_material_thumbnail(
             new_url = None
 
             if thumbnail is not None:
-                extension = Path(thumbnail.filename or "").suffix.lower()
-                file_type = FILE_TYPES.get(extension)
-
-                if file_type is None or file_type[0] != "image":
-                    raise HTTPException(
-                        status_code=415,
-                        detail="Wybierz zdjęcie JPG, PNG lub WebP.",
-                    )
-
-                if not thumbnail.size:
-                    raise HTTPException(status_code=400, detail="Plik jest pusty.")
-
-                if thumbnail.size > file_type[2]:
-                    raise HTTPException(status_code=413, detail="Limit miniatury to 10 MB.")
-
+                extension = validate_thumbnail(thumbnail)
+                
                 filename = f"{uuid4().hex}{extension}"
                 destination = MATERIALS_ROOT / "images" / filename
                 await run_in_threadpool(save_file, thumbnail, destination, extension)

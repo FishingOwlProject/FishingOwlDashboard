@@ -7,6 +7,46 @@ from models.recipe import Recipe, RecipePlTranslation, RecipeEnTranslation
 from schemas.recipe import RecipePostRequest, RecipeResponse, RecipeUpdateRequest
 from utils import get_current_time
 
+RECIPE_FIELDS = ("fish", "ingredients", "preparation", "how_to_use")
+
+RECIPE_HEADINGS = {
+    "pl": ("Polecana na", "Składniki", "Przygotowanie", "Sposób użycia"),
+    "en": ("Recommended for", "Ingredients", "Preparation", "How to use"),
+}
+
+
+def translation_details(translation):
+    fields = ("name", "content", *RECIPE_FIELDS)
+    return {
+        field: getattr(translation, field, None)
+        for field in fields
+    }
+
+
+def format_recipe_content(fields, language):
+    sections = []
+    for field, heading in zip(RECIPE_FIELDS, RECIPE_HEADINGS[language]):
+        value = fields.get(field)
+        if value:
+            sections.append(f"{heading}:\n{value}")
+
+    return "\n\n".join(sections)
+
+
+def translation_create_values(translation, language):
+    values = translation.model_dump()
+    content = format_recipe_content(values, language) or values["content"]
+
+    if content is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=f"Recipe content is required for language {language}",
+        )
+
+    values["content"] = content
+    return values
+
+
 async def get_all_recipes(
   language: Language,
   db: AsyncSession
@@ -58,14 +98,8 @@ async def get_recipe_by_id(
 
     return {
         "id": recipe.id,
-        "pl": {
-            "name": pl_translation.name if pl_translation else None,
-            "content": pl_translation.content if pl_translation else None,
-        },
-        "en": {
-            "name": en_translation.name if en_translation else None,
-            "content": en_translation.content if en_translation else None,
-        },
+        "pl": translation_details(pl_translation),
+        "en": translation_details(en_translation),
     }
 
 
@@ -117,15 +151,13 @@ async def create_recipe(
     )
 
     pl_translation = RecipePlTranslation(
-        name=recipe.pl.name,
-        content=recipe.pl.content,
+        **translation_create_values(recipe.pl, "pl"),
         created_at=time,
         modified_at=time,
     )
 
     en_translation = RecipeEnTranslation(
-        name=recipe.en.name,
-        content=recipe.en.content,
+        **translation_create_values(recipe.en, "en"),
         created_at=time,
         modified_at=time,
     )
@@ -141,8 +173,7 @@ async def create_recipe(
 
     response = RecipeResponse(
         id=recipe_id,
-        name=recipe.pl.name,
-        content=recipe.pl.content,
+        **translation_details(pl_translation),
     )
 
     await db.commit()
@@ -164,6 +195,30 @@ async def delete_recipe(
 
     await db.delete(recipe)
     await db.commit()
+
+
+def apply_translation_update(translation, update, language, modified_at):
+    changes = update.model_dump(exclude_none=True)
+
+    if "name" in changes:
+        translation.name = changes["name"]
+
+    if any(field in changes for field in RECIPE_FIELDS):
+        for field in RECIPE_FIELDS:
+            if field in changes:
+                setattr(translation, field, changes[field])
+
+        fields = {
+            field: getattr(translation, field)
+            for field in RECIPE_FIELDS
+        }
+        translation.content = format_recipe_content(fields, language)
+    elif "content" in changes:
+        translation.content = changes["content"]
+        for field in RECIPE_FIELDS:
+            setattr(translation, field, None)
+
+    translation.modified_at = modified_at
 
 
 async def update_recipe(
@@ -189,14 +244,7 @@ async def update_recipe(
 
         pl_translation = result.scalar_one_or_none()
 
-        if pl_translation is not None:
-            if recipe.pl.name is not None:
-                pl_translation.name = recipe.pl.name
-
-            if recipe.pl.content is not None:
-                pl_translation.content = recipe.pl.content
-
-            pl_translation.modified_at = time
+        apply_translation_update(pl_translation, recipe.pl, "pl", time)
 
     if recipe.en is not None:
         result = await db.execute(
@@ -206,14 +254,7 @@ async def update_recipe(
 
         en_translation = result.scalar_one_or_none()
 
-        if en_translation is not None:
-            if recipe.en.name is not None:
-                en_translation.name = recipe.en.name
-
-            if recipe.en.content is not None:
-                en_translation.content = recipe.en.content
-
-            en_translation.modified_at = time
+        apply_translation_update(en_translation, recipe.en, "en", time)
 
     existing_recipe.modified_at = time
 

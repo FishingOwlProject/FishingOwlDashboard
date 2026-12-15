@@ -3,6 +3,10 @@ import { getApiUrl } from '../getApiUrl'
 export type RecipeTranslationUpdate = {
   name?: string
   content?: string
+  fish?: string
+  ingredients?: string
+  preparation?: string
+  how_to_use?: string
 }
 
 export type RecipeUpdatePayload = {

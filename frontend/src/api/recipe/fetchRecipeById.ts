@@ -3,6 +3,10 @@ import { getApiUrl } from '../getApiUrl'
 export type RecipeTranslation = {
   name: string | null
   content: string | null
+  fish: string | null
+  ingredients: string | null
+  preparation: string | null
+  how_to_use: string | null
 }
 
 export type RecipeById = {

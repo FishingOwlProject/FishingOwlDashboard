@@ -24,15 +24,7 @@ async def get_recipes(
     db: AsyncSession = Depends(get_db)
 ):
     recipes = await RecipesService.get_all_recipes(language, db)
-
-    return [
-        RecipeResponse(
-            id=recipe.id,
-            name=recipe.name,
-            content=recipe.content
-        )
-        for recipe in recipes
-    ]
+    return [RecipeResponse.model_validate(recipe) for recipe in recipes]
 
 @router.get('/{recipe_id}')
 async def get_recipe_by_id(

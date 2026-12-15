@@ -32,6 +32,7 @@ async def create_education_material(
     title_en: str = Form(..., max_length=255),
     description_en: str = Form(...),
     level: Literal["beginner", "advanced"] = Form("beginner"),
+    thumbnail: UploadFile | None = File(None),
     db: AsyncSession = Depends(get_db),
 ):
     return await upload_material(
@@ -41,6 +42,7 @@ async def create_education_material(
         title_en=title_en,
         description_en=description_en,
         level=level,
+        thumbnail=thumbnail,
         db=db,
     )
 

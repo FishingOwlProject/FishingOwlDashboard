@@ -1,13 +1,64 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-
-import { fetchRecipeById } from '../../../../Api/recipe/fetchRecipeById'
+import {
+  fetchRecipeById,
+  type RecipeTranslation,
+} from '../../../../Api/recipe/fetchRecipeById'
 import {
   updateRecipe,
+  type RecipeTranslationUpdate,
   type RecipeUpdatePayload,
 } from '../../../../Api/recipe/updateRecipe'
 import { useRecipeForm } from '../../../../Components/RecipeForm/useRecipeForm'
-import type { RecipeFormValues } from '../../../../Components/RecipeForm/recipeFormTypes'
+import {
+  recipeSectionFields,
+  type RecipeFormValues,
+  type RecipeTranslationFormValues,
+} from '../../../../Components/RecipeForm/recipeFormTypes'
+
+
+function toFormValues(
+  translation: RecipeTranslation,
+): RecipeTranslationFormValues {
+  const hasSections = recipeSectionFields.some(
+  (field) => translation[field] != null,
+  )
+  return {
+    name: translation.name ?? '',
+    content: translation.content ?? '',
+    fish: translation.fish ?? '',
+    ingredients: translation.ingredients ?? '',
+    preparation: translation.preparation ?? (hasSections ? '' : translation.content ?? ''),
+    how_to_use: translation.how_to_use ?? '',
+  }
+}
+
+function getTranslationChanges(
+  values: RecipeTranslationFormValues,
+  original: RecipeTranslationFormValues,
+): RecipeTranslationUpdate {
+  const changes: RecipeTranslationUpdate = {}
+
+  if (values.name !== original.name && values.name.trim() !== '') {
+    changes.name = values.name
+  }
+
+  if (values.content !== original.content && values.content.trim() !== '') {
+    changes.content = values.content
+  }
+
+  const sectionsChanged = recipeSectionFields.some(
+    (field) => values[field] !== original[field],
+  )
+
+  if (sectionsChanged) {
+    for (const field of recipeSectionFields) {
+      changes[field] = values[field]
+    }
+  }
+
+  return changes
+}
 
 export const useUpdateRecipeForm = (recipeId: number) => {
   const queryClient = useQueryClient()
@@ -61,43 +112,8 @@ export const useUpdateRecipeForm = (recipeId: number) => {
 
       const payload: RecipeUpdatePayload = {}
 
-      const plChanges: {
-        name?: string
-        content?: string
-      } = {}
-
-      const enChanges: {
-        name?: string
-        content?: string
-      } = {}
-
-      if (
-        values.pl.name !== originalValues.pl.name &&
-        values.pl.name.trim() !== ''
-      ) {
-        plChanges.name = values.pl.name
-      }
-
-      if (
-        values.pl.content !== originalValues.pl.content &&
-        values.pl.content.trim() !== ''
-      ) {
-        plChanges.content = values.pl.content
-      }
-
-      if (
-        values.en.name !== originalValues.en.name &&
-        values.en.name.trim() !== ''
-      ) {
-        enChanges.name = values.en.name
-      }
-
-      if (
-        values.en.content !== originalValues.en.content &&
-        values.en.content.trim() !== ''
-      ) {
-        enChanges.content = values.en.content
-      }
+      const plChanges = getTranslationChanges(values.pl, originalValues.pl)
+      const enChanges = getTranslationChanges(values.en, originalValues.en)
 
       if (Object.keys(plChanges).length > 0) {
         payload.pl = plChanges
@@ -118,29 +134,27 @@ export const useUpdateRecipeForm = (recipeId: number) => {
     },
   }).form
 
-  useEffect(() => {
+    useEffect(() => {
     if (!data) {
       return
     }
 
     const values: RecipeFormValues = {
-      pl: {
-        name: data.pl?.name ?? '',
-        content: data.pl?.content ?? '',
-      },
-      en: {
-        name: data.en?.name ?? '',
-        content: data.en?.content ?? '',
-      },
+      pl: toFormValues(data.pl),
+      en: toFormValues(data.en),
     }
 
     setOriginalValues(values)
-
     form.setFieldValue('pl.name', values.pl.name)
     form.setFieldValue('pl.content', values.pl.content)
     form.setFieldValue('en.name', values.en.name)
     form.setFieldValue('en.content', values.en.content)
-  }, [data])
+
+    for (const field of recipeSectionFields) {
+      form.setFieldValue(`pl.${field}`, values.pl[field])
+      form.setFieldValue(`en.${field}`, values.en[field])
+    }
+  }, [data, form])
 
   const alert = {
     isVisible,

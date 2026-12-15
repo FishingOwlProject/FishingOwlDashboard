@@ -54,7 +54,11 @@ export default function FormBase({
               e.preventDefault()
               e.stopPropagation()
 
-              form.handleSubmit()
+              if (form) {
+                form.handleSubmit()
+              } else {
+                onSubmit(e)
+              }
             }}
           >
             {children}
@@ -73,7 +77,7 @@ export default function FormBase({
           if (form) {
             form.handleSubmit()
           } else {
-            onSubmit(event)
+            onSubmit(e)
           }
         }}
       >

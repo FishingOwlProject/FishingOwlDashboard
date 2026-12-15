@@ -7,9 +7,11 @@ class RecipeTranslationCreate(BaseModel):
         max_length=255,
     )
 
-    content: str = Field(
-        min_length=2,
-    )
+    fish: str | None = None
+    ingredients: str | None = None
+    preparation: str | None = None
+    how_to_use: str | None = None
+    content: str | None = Field(default=None, min_length=2)
 
 
 class RecipePostRequest(BaseModel):

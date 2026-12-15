@@ -4,6 +4,10 @@ import type { RecipeFormValues } from '../../Components/RecipeForm/recipeFormTyp
 export const createRecipe = async (
   recipe: RecipeFormValues
 ) => {
+  const payload = {
+    pl: { ...recipe.pl, content: recipe.pl.content || undefined },
+    en: { ...recipe.en, content: recipe.en.content || undefined },
+  }
   const response = await fetch(
     `${getApiUrl()}/api/v1/recipes`,
     {
@@ -11,7 +15,7 @@ export const createRecipe = async (
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(recipe),
+      body: JSON.stringify(payload),
     }
   )
 
