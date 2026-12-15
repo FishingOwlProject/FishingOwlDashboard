@@ -1,8 +1,19 @@
 import * as React from 'react'
-import { Outlet, createRootRoute } from '@tanstack/react-router'
-import App from '../App'
+import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 
-export const Route = createRootRoute({
+interface AuthState {
+  isAuthenticated: boolean
+  user: { id: number; email: string } | null
+  login: (email: string, password: string) => Promise<void>
+  logout: () => void
+}
+
+interface MyRouterContext {
+  auth: AuthState
+}
+
+
+export const Route = createRootRouteWithContext<MyRouterContext>()({
   component: RootComponent,
 })
 
@@ -10,7 +21,6 @@ function RootComponent() {
   return (
     <React.Fragment>
       <Outlet />
-      <App />
     </React.Fragment>
   )
 }

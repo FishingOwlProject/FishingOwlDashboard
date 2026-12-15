@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.staticfiles import StaticFiles
 
+from auth import hash_password
 from services.EducationMaterialsService import MATERIALS_ROOT
 from routes.fish import router as fish_router
 from routes.eco_tips import router as eco_tips_router
@@ -81,3 +82,6 @@ app.include_router(education_materials_router)
 
 MATERIALS_ROOT.mkdir(parents=True, exist_ok=True)
 app.mount("/materials", StaticFiles(directory=MATERIALS_ROOT), name="materials")
+
+password = hash_password('!SecretPassword4')
+print(password)

@@ -1,10 +1,13 @@
 from fastapi import APIRouter, Depends, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import String
+from schemas import Token
 from schemas.user import UserLoginRequest
 from schemas.user.UserResponse import UserResponse
 from services import UsersService
 from schemas.user import UserRegisterRequest
 
+security = HTTPBearer()
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from db import get_db
@@ -43,3 +46,18 @@ async def login(
     token = await UsersService.login_user(user, db)
     
     return token
+
+@router.post(
+    '/validateToken',
+    status_code=status.HTTP_200_OK,
+)
+def validate_token(
+       credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    token = credentials.credentials
+    user = UsersService.validate_token(token)
+
+    return {
+        "valid": True,
+        "user": user
+    }

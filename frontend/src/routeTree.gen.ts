@@ -9,7 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as HomeRouteImport } from './routes/home'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as FishIndexRouteImport } from './routes/fish/index'
 import { Route as FishCreateRouteImport } from './routes/fish/create'
 import { Route as MaterialIndexRouteImport } from './routes/material/index'
@@ -19,9 +21,18 @@ import { Route as RecipeCreateRouteImport } from './routes/recipe/create'
 import { Route as RecipeIdUpdateRouteImport } from './routes/recipe/$id/update'
 import { Route as FishIdLanguageUpdateRouteImport } from './routes/fish/$id/$language/update'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FishIndexRoute = FishIndexRouteImport.update({
@@ -66,7 +77,9 @@ const FishIdLanguageUpdateRoute = FishIdLanguageUpdateRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AuthenticatedRoute
+  '/home': typeof HomeRoute
+  '/login': typeof LoginRoute
   '/fish/create': typeof FishCreateRoute
   '/material/create': typeof MaterialCreateRoute
   '/recipe/create': typeof RecipeCreateRoute
@@ -77,7 +90,9 @@ export interface FileRoutesByFullPath {
   '/fish/$id/$language/update': typeof FishIdLanguageUpdateRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof AuthenticatedRoute
+  '/home': typeof HomeRoute
+  '/login': typeof LoginRoute
   '/fish/create': typeof FishCreateRoute
   '/material/create': typeof MaterialCreateRoute
   '/recipe/create': typeof RecipeCreateRoute
@@ -89,7 +104,9 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRoute
+  '/home': typeof HomeRoute
+  '/login': typeof LoginRoute
   '/fish/create': typeof FishCreateRoute
   '/material/create': typeof MaterialCreateRoute
   '/recipe/create': typeof RecipeCreateRoute
@@ -103,6 +120,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/home'
+    | '/login'
     | '/fish/create'
     | '/material/create'
     | '/recipe/create'
@@ -114,6 +133,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/home'
+    | '/login'
     | '/fish/create'
     | '/material/create'
     | '/recipe/create'
@@ -124,7 +145,9 @@ export interface FileRouteTypes {
     | '/fish/$id/$language/update'
   id:
     | '__root__'
-    | '/'
+    | '/_authenticated'
+    | '/home'
+    | '/login'
     | '/fish/create'
     | '/material/create'
     | '/recipe/create'
@@ -136,7 +159,9 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRoute
+  HomeRoute: typeof HomeRoute
+  LoginRoute: typeof LoginRoute
   FishCreateRoute: typeof FishCreateRoute
   MaterialCreateRoute: typeof MaterialCreateRoute
   RecipeCreateRoute: typeof RecipeCreateRoute
@@ -149,11 +174,25 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fish/': {
@@ -216,7 +255,9 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRoute,
+  HomeRoute: HomeRoute,
+  LoginRoute: LoginRoute,
   FishCreateRoute: FishCreateRoute,
   MaterialCreateRoute: MaterialCreateRoute,
   RecipeCreateRoute: RecipeCreateRoute,

@@ -4,15 +4,11 @@ import string
 from pydantic import BaseModel, EmailStr, field_validator
 
 
-class UserRegisterRequest(BaseModel):
-    login: str 
-    
+class UserRegisterRequest(BaseModel):    
     email: EmailStr
     
     password: str 
-    
-    birthday: date
-    
+        
     @field_validator('password')
     def validate_password(cls, value):
         value = str(value)

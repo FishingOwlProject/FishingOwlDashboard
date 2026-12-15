@@ -4,18 +4,20 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from auth import create_token, hash_password, verify_password
+from auth import create_token, get_current_user, hash_password, verify_password
 
-from models.role import Role
 from models.user import User
 
+from schemas import Token
 from schemas.user import UserRegisterRequest, UserLoginRequest
+from utils import get_current_time
 
 async def create_user(
     user_request: UserRegisterRequest,
     db: AsyncSession
 ) -> User:
   async with db.begin():
+    now = get_current_time()
     email_exists = await db.scalar(
       select(   
         select(1)
@@ -33,31 +35,12 @@ async def create_user(
             detail="Email already exists"
         )
 
-    default_role = await db.scalar(
-      select(
-        Role
-      )
-      .filter(Role.name == 'user')
-    )
-
-    if not default_role:
-      raise HTTPException(
-        status_code=500,
-        detail="Default role not found in database"
-      )
-
     new_user = User(
-      login=user_request.login,
       email=user_request.email,
       password=hash_password(user_request.password),
-      birthday=user_request.birthday,
+      created_at=now,
+      modified_at=None
     )
-
-    role = Role(
-       name='user'
-    )
-
-    new_user.roles.append(role)
 
     db.add(new_user)
 
@@ -75,14 +58,14 @@ async def login_user(
   user_login_request: UserLoginRequest,
   db: AsyncSession
 ) -> str:
-  user = await db.scalar(
+  stmt = (
     select(User)
-    .options(selectinload(User.roles))
-    .where(
-      (func.lower(User.email) == func.lower(user_login_request.login_or_email)) 
-      | (func.lower(User.login) == func.lower(user_login_request.login_or_email))
+    .filter(
+      (func.lower(User.email)) == (func.lower(user_login_request.email))
     )
   )
+
+  user = await db.scalar(stmt)
 
   if not user:
     raise HTTPException(
@@ -101,7 +84,17 @@ async def login_user(
 
   token = create_token({
     'user_id': user.id,
-    'roles': [role.name for role in user.roles]
+    'email': user.email
   })
 
+  print(token)
+  
   return token
+
+
+def validate_token(user: Token):
+  verified_user = get_current_user(user)
+  print('\n\n\n\n')
+  print(verified_user)
+
+  return verified_user

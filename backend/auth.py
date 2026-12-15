@@ -1,3 +1,5 @@
+import os
+
 from fastapi import Depends, HTTPException
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -8,7 +10,7 @@ from datetime import datetime, timezone, timedelta
 from db import get_db
 from models.user import User
 
-SECRET_KEY = "tajnyklucz"
+SECRET_KEY = os.getenv('SECRET_KEY')
 ALGORITHM = "HS256"
 
 pwd_context = CryptContext(
@@ -30,8 +32,9 @@ def verify_password(password: str, hashed: str):
 
 def create_token(data: dict):
     payload = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(hours=1)
 
-    payload["exp"] = datetime.now(timezone.utc) + timedelta(hours=2)
+    payload.update({'exp': expire})
 
     return jwt.encode(
         payload,

@@ -3,28 +3,48 @@ import FolderIcon from '@mui/icons-material/Folder'
 import PhishingIcon from '@mui/icons-material/Phishing';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import SidebarLink from './SidebarLink';
+import Person2Icon from '@mui/icons-material/Person2';
+import { useAuth } from '../../auth/auth';
 
 export default function SidebarLinks() {
+  const { isAuthenticated } = useAuth()
+  
   return (
     <nav aria-label="Menu główne">
       <List>
-        <SidebarLink 
-          to='/fish'
-          text='Ryby'
-          icon={PhishingIcon}
-        />
+        {
+          isAuthenticated ?
+            <>
+              <SidebarLink 
+                to='/fish'
+                text='Ryby'
+                icon={PhishingIcon}
+              />
+      
+              <SidebarLink
+                to='/recipe'
+                text='Przepisy'
+                icon={RestaurantIcon}
+              />
+      
+              <SidebarLink 
+              to="/material" 
+              text="Materiały" 
+              icon={FolderIcon} 
+              />
+            </>
+          : null
+        }
 
-        <SidebarLink
-          to='/recipe'
-          text='Przepisy'
-          icon={RestaurantIcon}
-        />
-
-        <SidebarLink 
-        to="/material" 
-        text="Materiały" 
-        icon={FolderIcon} 
-        />
+        {
+          isAuthenticated ? 
+            null :
+            <SidebarLink 
+                to='/login'
+                text='Logowanie'
+                icon={Person2Icon}
+              />
+        }
       </List>
     </nav>
   )

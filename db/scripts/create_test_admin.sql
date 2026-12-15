@@ -1,0 +1,2 @@
+INSERT INTO users(email, password, created_at, modified_at)
+VALUES('admin@admin.com', '$2b$12$WX19jCZyaogfUwGspOznweK62Lmu1LpqTYreB/B09E9FbVtFfqDme', CURRENT_TIMESTAMP, null); -- Password: !SecretPassword4
