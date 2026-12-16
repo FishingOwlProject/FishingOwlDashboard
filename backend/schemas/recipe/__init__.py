@@ -1,3 +1,3 @@
 from .RecipeResponse import RecipeResponse
-from .RecipePostRequest import RecipePostRequest
+from .RecipeTranslationCreate import RecipeTranslationCreate
 from .RecipeUpdateRequest import RecipeUpdateRequest

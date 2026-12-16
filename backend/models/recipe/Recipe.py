@@ -1,21 +1,15 @@
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Mapped, relationship
 
+from models.recipe import RecipeTranslation
 from db import Base
 
 
 class Recipe(Base):
   __tablename__ = 'recipes'
 
-  recipe_en = relationship(
-    'RecipeEnTranslation',
+  recipe_translations: Mapped[list['RecipeTranslation']] = relationship(
+    'RecipeTranslation',
     back_populates='base_recipe',
-    uselist=False,
+    uselist=True,
     cascade='all, delete-orphan'  
-  )
-
-  recipe_pl = relationship(
-    'RecipePlTranslation',
-    back_populates='base_recipe',
-    uselist=False,
-    cascade='all, delete-orphan'
   )

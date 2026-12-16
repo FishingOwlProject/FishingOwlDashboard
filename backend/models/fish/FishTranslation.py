@@ -7,12 +7,12 @@ class FishTranslation(Base):
     __tablename__ = 'fish_translations'
     
     __table_args__ = (
-    UniqueConstraint(
-        'fish_id',
-        'language',
-        name='uq_fish_translation_language'
-    ),
-)
+        UniqueConstraint(
+            'fish_id',
+            'language',
+            name='uq_fish_translation_language'
+        ),
+    )
 
     id: Mapped[int] = mapped_column(
         Integer,

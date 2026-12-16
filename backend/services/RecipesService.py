@@ -1,265 +1,332 @@
-from fastapi import HTTPException, status
-from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from enums import Language
-from models.recipe import Recipe, RecipePlTranslation, RecipeEnTranslation
-from schemas.recipe import RecipePostRequest, RecipeResponse, RecipeUpdateRequest
+from sqlalchemy import and_, func, select, update, delete
+from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import HTTPException, status
+
+from models.recipe import Recipe, RecipeTranslation
+from schemas.recipe import RecipeResponse, RecipeUpdateRequest
+from schemas.recipe import RecipeTranslationCreate
+from enums import Language, ExclusiveLanguage, PublicationStatus
 from utils import get_current_time
 
-RECIPE_FIELDS = ("fish", "ingredients", "preparation", "how_to_use")
 
-RECIPE_HEADINGS = {
-    "pl": ("Polecana na", "Składniki", "Przygotowanie", "Sposób użycia"),
-    "en": ("Recommended for", "Ingredients", "Preparation", "How to use"),
-}
-
-
-def translation_details(translation):
-    fields = ("name", "content", *RECIPE_FIELDS)
-    return {
-        field: getattr(translation, field, None)
-        for field in fields
-    }
+RECIPE_FIELDS = (
+    "fish",
+    "ingredients",
+    "preparation",
+    "how_to_use",
+)
 
 
-def format_recipe_content(fields, language):
-    sections = []
-    for field, heading in zip(RECIPE_FIELDS, RECIPE_HEADINGS[language]):
-        value = fields.get(field)
-        if value:
-            sections.append(f"{heading}:\n{value}")
+def transform_recipe_to_response(
+    recipe: Recipe,
+    translation: RecipeTranslation,
+) -> RecipeResponse:
+    return RecipeResponse(
+        id=recipe.id,
+        language=translation.language,
+        name=translation.name,
+        fish=translation.fish,
+        ingredients=translation.ingredients,
+        preparation=translation.preparation,
+        how_to_use=translation.how_to_use,
+        is_published=translation.is_published
+    )
 
-    return "\n\n".join(sections)
 
-
-def translation_create_values(translation, language):
-    values = translation.model_dump()
-    content = format_recipe_content(values, language) or values["content"]
-
-    if content is None:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=f"Recipe content is required for language {language}",
+def base_recipe_select_statement():
+    return (
+        select(Recipe, RecipeTranslation)
+        .join(
+            RecipeTranslation,
+            Recipe.id == RecipeTranslation.recipe_id,
         )
+    )
 
-    values["content"] = content
-    return values
+
+async def raise_error_if_recipe_translation_exists(
+    name: str,
+    language: ExclusiveLanguage,
+    db: AsyncSession,
+) -> None:
+
+    stmt = select(RecipeTranslation.id).where(
+        and_(
+            func.lower(RecipeTranslation.name) == func.lower(name),
+            RecipeTranslation.language == language.value,
+        )
+    )
+
+    recipe_exists = await db.scalar(stmt)
+
+    if recipe_exists is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Recipe with name '{name}' "
+                f"already exists in {language.value.upper()}."
+            ),
+        )
 
 
 async def get_all_recipes(
-  language: Language,
-  db: AsyncSession
-) -> list[RecipeEnTranslation | RecipePlTranslation]:
-  recipe_translation = (
-    RecipePlTranslation
-    if language == Language.PL
-    else RecipeEnTranslation
-  )
-  
-  if not recipe_translation:
-    raise HTTPException(
-      status_code=400,
-      detail="Unsupported language"
-    )
-
-  recipes = await db.scalars(
-    select(
-      recipe_translation
-    )
-  )
-
-  return recipes
-
-
-async def get_recipe_by_id(
-    recipe_id: int,
+    language: Language,
+    publication_status: PublicationStatus,
     db: AsyncSession,
-):
-    recipe = await db.get(Recipe, recipe_id)
+) -> list[RecipeResponse]:
 
-    if recipe is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Recipe not found"
+    stmt = base_recipe_select_statement()
+
+    if language != Language.ALL:
+        stmt = stmt.where(
+            RecipeTranslation.language == language.value
         )
 
-    pl_result = await db.execute(
-        select(RecipePlTranslation)
-        .where(RecipePlTranslation.recipe_id == recipe_id)
-    )
-    pl_translation = pl_result.scalar_one_or_none()
+    if publication_status != PublicationStatus.ALL:
+        stmt = stmt.where(
+            RecipeTranslation.is_published == (
+                publication_status == PublicationStatus.PUBLISHED
+            )
+        )
 
-    en_result = await db.execute(
-        select(RecipeEnTranslation)
-        .where(RecipeEnTranslation.recipe_id == recipe_id)
-    )
-    en_translation = en_result.scalar_one_or_none()
+    async with db.begin():
+        result = await db.execute(stmt)
+        rows = result.all()
 
-    return {
-        "id": recipe.id,
-        "pl": translation_details(pl_translation),
-        "en": translation_details(en_translation),
-    }
+    return [
+        transform_recipe_to_response(recipe, translation)
+        for recipe, translation in rows
+    ]
+
+
+async def get_recipe_by_id_and_language(
+    id: int,
+    language: ExclusiveLanguage,
+    publication_status: PublicationStatus,
+    db: AsyncSession,
+) -> RecipeResponse | None:
+
+    stmt = (
+        base_recipe_select_statement()
+        .where(
+            and_(
+                Recipe.id == id,
+                RecipeTranslation.language == language.value,
+            )
+        )
+    )
+
+    if publication_status != PublicationStatus.ALL:
+        stmt = stmt.where(
+            RecipeTranslation.is_published == (
+                publication_status == PublicationStatus.PUBLISHED
+            )
+        )
+
+    async with db.begin():
+        result = await db.execute(stmt)
+        row = result.one_or_none()
+
+    if row is None:
+        return None
+
+    recipe, translation = row
+
+    return transform_recipe_to_response(recipe, translation)
 
 
 async def create_recipe(
-    recipe: RecipePostRequest,
+    recipe: RecipeTranslationCreate,
     db: AsyncSession,
 ) -> RecipeResponse:
-    pl_recipe_exists = await db.scalar(
-        select(
-            select(1)
-            .select_from(RecipePlTranslation)
-            .where(
-                func.lower(RecipePlTranslation.name)
-                == func.lower(recipe.pl.name)
-            )
-            .exists()
-        )
-    )
 
-    if pl_recipe_exists:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"Recipe with Polish name {recipe.pl.name} already exists"
+    now = get_current_time()
+
+    async with db.begin():
+
+        await raise_error_if_recipe_translation_exists(
+            name=recipe.name,
+            language=recipe.language,
+            db=db,
         )
 
-    en_recipe_exists = await db.scalar(
-        select(
-            select(1)
-            .select_from(RecipeEnTranslation)
-            .where(
-                func.lower(RecipeEnTranslation.name)
-                == func.lower(recipe.en.name)
-            )
-            .exists()
-        )
-    )
-
-    if en_recipe_exists:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"Recipe with English name {recipe.en.name} already exists"
+        new_recipe = Recipe(
+            created_at=now,
+            modified_at=now,
         )
 
-    time = get_current_time()
+        translation = RecipeTranslation(
+            name=recipe.name,
+            language=recipe.language.value,
+            fish=recipe.fish,
+            ingredients=recipe.ingredients,
+            preparation=recipe.preparation,
+            how_to_use=recipe.how_to_use,
+            is_published=False,
+            created_at=now,
+            modified_at=now,
+        )
 
-    new_recipe = Recipe(
-        created_at=time,
-        modified_at=time,
+        new_recipe.recipe_translations.append(translation)
+
+        db.add(new_recipe)
+
+        await db.flush()
+
+    return transform_recipe_to_response(
+        new_recipe,
+        translation,
     )
 
-    pl_translation = RecipePlTranslation(
-        **translation_create_values(recipe.pl, "pl"),
-        created_at=time,
-        modified_at=time,
-    )
 
-    en_translation = RecipeEnTranslation(
-        **translation_create_values(recipe.en, "en"),
-        created_at=time,
-        modified_at=time,
-    )
-
-    new_recipe.recipe_pl = pl_translation
-    new_recipe.recipe_en = en_translation
-
-    db.add(new_recipe)
-
-    await db.flush()
-
-    recipe_id = new_recipe.id
-
-    response = RecipeResponse(
-        id=recipe_id,
-        **translation_details(pl_translation),
-    )
-
-    await db.commit()
-
-    return response
-
-
-async def delete_recipe(
+async def create_recipe_translation(
     recipe_id: int,
-    db: AsyncSession
-) -> None:
-    recipe = await db.get(Recipe, recipe_id)
+    translation: RecipeTranslationCreate,
+    db: AsyncSession,
+) -> RecipeResponse | None:
 
-    if recipe is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Recipe not found"
+    now = get_current_time()
+
+    async with db.begin():
+
+        recipe = await db.get(Recipe, recipe_id)
+
+        if recipe is None:
+            return None
+
+        existing_translation = await db.scalar(
+            select(RecipeTranslation.id).where(
+                RecipeTranslation.recipe_id == recipe_id,
+                RecipeTranslation.language == translation.language.value,
+            )
         )
 
-    await db.delete(recipe)
-    await db.commit()
+        if existing_translation is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    f"Recipe already has a "
+                    f"{translation.language.value.upper()} translation."
+                ),
+            )
 
+        new_translation = RecipeTranslation(
+            recipe_id=recipe_id,
+            name=translation.name,
+            language=translation.language.value,
+            fish=translation.fish,
+            ingredients=translation.ingredients,
+            preparation=translation.preparation,
+            how_to_use=translation.how_to_use,
+            is_published=False,
+            created_at=now,
+            modified_at=now,
+        )
 
-def apply_translation_update(translation, update, language, modified_at):
-    changes = update.model_dump(exclude_none=True)
+        db.add(new_translation)
 
-    if "name" in changes:
-        translation.name = changes["name"]
+        recipe.modified_at = now
 
-    if any(field in changes for field in RECIPE_FIELDS):
-        for field in RECIPE_FIELDS:
-            if field in changes:
-                setattr(translation, field, changes[field])
+        await db.flush()
 
-        fields = {
-            field: getattr(translation, field)
-            for field in RECIPE_FIELDS
-        }
-        translation.content = format_recipe_content(fields, language)
-    elif "content" in changes:
-        translation.content = changes["content"]
-        for field in RECIPE_FIELDS:
-            setattr(translation, field, None)
-
-    translation.modified_at = modified_at
+    return transform_recipe_to_response(
+        recipe,
+        new_translation,
+    )
 
 
 async def update_recipe(
     recipe_id: int,
     recipe: RecipeUpdateRequest,
     db: AsyncSession,
-):
-    existing_recipe = await db.get(Recipe, recipe_id)
+) -> dict:
 
-    if existing_recipe is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Recipe not found"
+    now = get_current_time()
+
+    async with db.begin():
+
+        existing_recipe = await db.get(Recipe, recipe_id)
+
+        if existing_recipe is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Recipe not found",
+            )
+
+        translation = await db.scalar(
+            select(RecipeTranslation).where(
+                RecipeTranslation.recipe_id == recipe_id,
+                RecipeTranslation.language == recipe.language.value,
+            )
         )
 
-    time = get_current_time()
+        if translation is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Recipe translation not found",
+            )
 
-    if recipe.pl is not None:
+        changes = recipe.model_dump(exclude_unset=True)
+
+        for field in (
+            "name",
+            "content",
+            "fish",
+            "ingredients",
+            "preparation",
+            "how_to_use",
+        ):
+            if field in changes:
+                setattr(translation, field, changes[field])
+
+        translation.modified_at = now
+        existing_recipe.modified_at = now
+
+    return {"message": "Recipe updated successfully"}
+
+
+async def toggle_recipe_publication(
+    id: int,
+    language: ExclusiveLanguage,
+    db: AsyncSession,
+) -> None:
+
+    now = get_current_time()
+
+    async with db.begin():
+
         result = await db.execute(
-            select(RecipePlTranslation)
-            .where(RecipePlTranslation.recipe_id == recipe_id)
+            update(RecipeTranslation)
+            .where(
+                RecipeTranslation.recipe_id == id,
+                RecipeTranslation.language == language.value,
+            )
+            .values(
+                is_published=~RecipeTranslation.is_published,
+                modified_at=now,
+            )
         )
 
-        pl_translation = result.scalar_one_or_none()
+        if result.rowcount == 0:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Recipe translation not found",
+            )
 
-        apply_translation_update(pl_translation, recipe.pl, "pl", time)
 
-    if recipe.en is not None:
-        result = await db.execute(
-            select(RecipeEnTranslation)
-            .where(RecipeEnTranslation.recipe_id == recipe_id)
-        )
+async def delete_recipe(
+    id: int,
+    db: AsyncSession,
+) -> None:
 
-        en_translation = result.scalar_one_or_none()
+    async with db.begin():
 
-        apply_translation_update(en_translation, recipe.en, "en", time)
+        recipe = await db.get(Recipe, id)
 
-    existing_recipe.modified_at = time
+        if recipe is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Recipe not found",
+            )
 
-    await db.commit()
-
-    return {
-        "message": "Recipe updated successfully"
-    }
+        await db.delete(recipe)

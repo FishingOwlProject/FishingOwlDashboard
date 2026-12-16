@@ -1,5 +1,7 @@
 from pydantic import BaseModel, Field
 
+from enums import ExclusiveLanguage
+
 
 class RecipeTranslationCreate(BaseModel):
     name: str = Field(
@@ -12,8 +14,4 @@ class RecipeTranslationCreate(BaseModel):
     preparation: str | None = None
     how_to_use: str | None = None
     content: str | None = Field(default=None, min_length=2)
-
-
-class RecipePostRequest(BaseModel):
-    pl: RecipeTranslationCreate
-    en: RecipeTranslationCreate
+    language: ExclusiveLanguage
