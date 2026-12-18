@@ -1,30 +1,23 @@
 import { getApiUrl } from '../getApiUrl'
-
-export type RecipeTranslation = {
-  name: string | null
-  content: string | null
-  fish: string | null
-  ingredients: string | null
-  preparation: string | null
-  how_to_use: string | null
-}
-
-export type RecipeById = {
-  id: number
-  pl: RecipeTranslation
-  en: RecipeTranslation
-}
+import { recipeSchema, type Recipe } from './recipeSchema'
 
 export const fetchRecipeById = async (
-  recipeId: number
-): Promise<RecipeById> => {
+  recipeId: number,
+  language: 'pl' | 'en',
+): Promise<Recipe | null> => {
   const response = await fetch(
-    `${getApiUrl()}/api/v1/recipes/${recipeId}`
+    `${getApiUrl()}/api/v1/recipes/${recipeId}?language=${language}`
   )
+
+  if (response.status === 404) {
+    return null
+  }
 
   if (!response.ok) {
     throw new Error('Failed to fetch recipe')
   }
 
-  return await response.json()
+  const data = await response.json()
+
+  return recipeSchema.parse(data)
 }

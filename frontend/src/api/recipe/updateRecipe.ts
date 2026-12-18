@@ -1,23 +1,15 @@
 import { getApiUrl } from '../getApiUrl'
+import type { RecipeTranslationFormValues } from '../../Components/RecipeForm/recipeFormTypes'
 
-export type RecipeTranslationUpdate = {
-  name?: string
-  content?: string
-  fish?: string
-  ingredients?: string
-  preparation?: string
-  how_to_use?: string
-}
-
-export type RecipeUpdatePayload = {
-  pl?: RecipeTranslationUpdate
-  en?: RecipeTranslationUpdate
-}
+export type RecipeUpdatePayload =
+  Partial<RecipeTranslationFormValues> & {
+    language: 'pl' | 'en'
+  }
 
 export const updateRecipe = async (
   recipeId: number,
-  recipe: RecipeUpdatePayload
-) => {
+  recipe: RecipeUpdatePayload,
+): Promise<void> => {
   const response = await fetch(
     `${getApiUrl()}/api/v1/recipes/${recipeId}`,
     {
@@ -26,12 +18,10 @@ export const updateRecipe = async (
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(recipe),
-    }
+    },
   )
 
   if (!response.ok) {
     throw new Error('Failed to update recipe')
   }
-
-  return await response.json()
 }

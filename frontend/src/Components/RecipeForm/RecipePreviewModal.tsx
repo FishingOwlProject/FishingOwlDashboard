@@ -1,6 +1,7 @@
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import { Box, Button, Checkbox, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
+import { normalizeNewlines } from './recipeUtils'
 
 import { lightColors as colors } from '../../types/PreviewAppColors'
 import BaseModal from '../Modal/BaseModal'
@@ -28,56 +29,24 @@ const headings = {
   en: ['Recommended for', 'Ingredients', 'Preparation', 'How to use'],
 }
 
-const knownHeadings = new Set(
-  [...headings.pl, ...headings.en].map((heading) => `${heading.toLowerCase()}:`),
-)
-
-function getPreviewContent(
+function getPreviewSections(
   recipe: RecipeTranslationFormValues,
   language: RecipeLanguage,
-) {
-  const hasLegacyDescription =
-    recipe.content === recipe.preparation &&
-    !recipe.fish &&
-    !recipe.ingredients &&
-    !recipe.how_to_use
-
-  if (hasLegacyDescription) {
-    return recipe.content
-  }
-
+): PreviewSection[] {
   return recipeSectionFields
-    .flatMap((field, index) => {
-      const value = recipe[field]
-      return value ? [`${headings[language][index]}:\n${value}`] : []
+    .map((field, index) => {
+      const lines = normalizeNewlines(recipe[field])
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => line.replace(/^-+\s*/, ''))
+
+      return {
+        title: headings[language][index],
+        lines,
+      }
     })
-    .join('\n\n') || recipe.content
-}
-
-function parsePreviewSections(content: string): PreviewSection[] {
-  const sections: PreviewSection[] = []
-  let current: PreviewSection | undefined
-
-  for (const rawLine of content.split(/\r?\n/)) {
-    const line = rawLine.trim()
-
-    if (!line) continue
-
-    if (knownHeadings.has(line.toLowerCase())) {
-      current = { title: line.slice(0, -1), lines: [] }
-      sections.push(current)
-      continue
-    }
-
-    if (!current) {
-      current = { title: 'Opis', lines: [] }
-      sections.push(current)
-    }
-
-    current.lines.push(line.replace(/^-+\s*/, ''))
-  }
-
-  return sections
+    .filter((section) => section.lines.length > 0)
 }
 
 function RecipePreviewScreen({
@@ -90,7 +59,7 @@ function RecipePreviewScreen({
   onBack: () => void
 }) {
   const [checked, setChecked] = useState<Record<string, boolean>>({})
-  const sections = parsePreviewSections(getPreviewContent(recipe, language))
+  const sections = getPreviewSections(recipe, language)
 
   return (
     <Box

@@ -1,3 +1,4 @@
+import { Alert } from '@mui/material'
 import CustomAlert from '../../../../Components/Alerts/CustomAlert'
 import { RecipeForm } from '../../../../Components/RecipeForm/RecipeForm'
 import { useUpdateRecipeForm } from './useUpdateRecipeForm'
@@ -14,10 +15,19 @@ export default function UpdateRecipeForm({
     mutation,
     alert,
     isLoading,
+    isError,
   } = useUpdateRecipeForm(recipeId)
 
   if (isLoading) {
     return <div>Ładowanie...</div>
+  }
+
+  if (isError) {
+    return (
+      <Alert severity="error">
+        Nie udało się pobrać przepisu.
+      </Alert>
+    )
   }
 
   return (
@@ -28,12 +38,7 @@ export default function UpdateRecipeForm({
         buttonText="Zapisz zmiany"
       />
 
-      <CustomAlert
-        isVisible={alert.isVisible}
-        message={alert.message}
-        onClose={alert.onClose}
-        severity={alert.severity}
-      />
+      <CustomAlert {...alert} />
     </>
   )
 }

@@ -1,58 +1,56 @@
-import { useEffect, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 import {
-  fetchRecipeById,
-  type RecipeTranslation,
-} from '../../../../Api/recipe/fetchRecipeById'
-import {
-  updateRecipe,
-  type RecipeTranslationUpdate,
-  type RecipeUpdatePayload,
-} from '../../../../Api/recipe/updateRecipe'
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+
+import { fetchRecipeById } from '../../../../Api/recipe/fetchRecipeById'
+import { updateRecipe } from '../../../../Api/recipe/updateRecipe'
+import { createRecipeTranslation } from '../../../../Api/recipe/createRecipeTranslation'
+import type { Recipe } from '../../../../api/recipe/recipeSchema'
+
+import { useAlert } from '../../../../Components/Alerts/useAlert'
 import { useRecipeForm } from '../../../../Components/RecipeForm/useRecipeForm'
+import { normalizeRecipeTranslation } from '../../../../Components/RecipeForm/recipeUtils'
+
 import {
   recipeSectionFields,
   type RecipeFormValues,
   type RecipeTranslationFormValues,
 } from '../../../../Components/RecipeForm/recipeFormTypes'
 
+type RecipeLanguage = 'pl' | 'en'
 
-function toFormValues(
-  translation: RecipeTranslation,
-): RecipeTranslationFormValues {
-  const hasSections = recipeSectionFields.some(
-  (field) => translation[field] != null,
-  )
-  return {
-    name: translation.name ?? '',
-    content: translation.content ?? '',
-    fish: translation.fish ?? '',
-    ingredients: translation.ingredients ?? '',
-    preparation: translation.preparation ?? (hasSections ? '' : translation.content ?? ''),
-    how_to_use: translation.how_to_use ?? '',
-  }
+type OriginalTranslations = {
+  pl: RecipeTranslationFormValues | null
+  en: RecipeTranslationFormValues | null
 }
 
-function getTranslationChanges(
+const languages = ['pl', 'en'] as const
+
+const toFormValues = (
+  recipe: Recipe | null,
+): RecipeTranslationFormValues => {
+  return normalizeRecipeTranslation({
+    name: recipe?.name ?? '',
+    fish: recipe?.fish ?? '',
+    ingredients: recipe?.ingredients ?? '',
+    preparation: recipe?.preparation ?? '',
+    how_to_use: recipe?.how_to_use ?? '',
+  })
+}
+
+const getTranslationChanges = (
   values: RecipeTranslationFormValues,
   original: RecipeTranslationFormValues,
-): RecipeTranslationUpdate {
-  const changes: RecipeTranslationUpdate = {}
+) => {
+  const changes: Partial<RecipeTranslationFormValues> = {}
 
-  if (values.name !== original.name && values.name.trim() !== '') {
-    changes.name = values.name
-  }
+  const fields = ['name', ...recipeSectionFields] as const
 
-  if (values.content !== original.content && values.content.trim() !== '') {
-    changes.content = values.content
-  }
-
-  const sectionsChanged = recipeSectionFields.some(
-    (field) => values[field] !== original[field],
-  )
-
-  if (sectionsChanged) {
-    for (const field of recipeSectionFields) {
+  for (const field of fields) {
+    if (values[field] !== original[field]) {
       changes[field] = values[field]
     }
   }
@@ -62,80 +60,151 @@ function getTranslationChanges(
 
 export const useUpdateRecipeForm = (recipeId: number) => {
   const queryClient = useQueryClient()
+  const { alert, showSuccess, showError } = useAlert()
 
-  const [originalValues, setOriginalValues] =
-    useState<RecipeFormValues | null>(null)
+  const originalValues = useRef<OriginalTranslations>({
+    pl: null,
+    en: null,
+  })
 
-  const [isVisible, setIsVisible] = useState(false)
-  const [message, setMessage] = useState('')
-  const [severity, setSeverity] =
-    useState<'success' | 'error'>('success')
+  const initializedId = useRef<number | null>(null)
 
   const {
     data,
     isLoading,
+    isError,
   } = useQuery({
     queryKey: ['recipe', recipeId],
-    queryFn: () => fetchRecipeById(recipeId),
-  })
 
-  const mutation = useMutation({
-    mutationFn: (payload: RecipeUpdatePayload) =>
-      updateRecipe(recipeId, payload),
+    queryFn: async () => {
+      const [pl, en] = await Promise.all([
+        fetchRecipeById(recipeId, 'pl'),
+        fetchRecipeById(recipeId, 'en'),
+      ])
 
-    onSuccess: async () => {
-      setMessage('Zmiany zostały zapisane.')
-      setSeverity('success')
-      setIsVisible(true)
+      if (!pl && !en) {
+        throw new Error('Recipe not found')
+      }
 
-      await queryClient.invalidateQueries({
-        queryKey: ['recipes'],
-      })
-
-      await queryClient.invalidateQueries({
-        queryKey: ['recipe', recipeId],
-      })
+      return { pl, en }
     },
 
-    onError: () => {
-      setMessage('Nie udało się zapisać zmian.')
-      setSeverity('error')
-      setIsVisible(true)
+    refetchOnWindowFocus: false,
+    gcTime: 0,
+  })
+
+  const saveTranslation = async (
+    language: RecipeLanguage,
+    values: RecipeTranslationFormValues,
+  ) => {
+    const original = originalValues.current[language]
+
+    if (!original) {
+      if (!Object.values(values).some((value) => value.trim())) {
+        return false
+      }
+
+      await createRecipeTranslation(recipeId, {
+        ...values,
+        language,
+      })
+
+      originalValues.current[language] = values
+
+      return true
+    }
+
+    const changes = getTranslationChanges(values, original)
+
+    if (Object.keys(changes).length === 0) {
+      return false
+    }
+
+    await updateRecipe(recipeId, {
+      ...changes,
+      language,
+    })
+
+    originalValues.current[language] = values
+
+    return true
+  }
+
+  const mutation = useMutation({
+    mutationFn: async (recipe: RecipeFormValues) => {
+      const values = {
+        pl: normalizeRecipeTranslation(recipe.pl),
+        en: normalizeRecipeTranslation(recipe.en),
+      }
+
+      for (const language of languages) {
+        const translation = values[language]
+
+        const hasContent = Object.values(translation).some(
+          (value) => value.trim()
+        )
+
+        if (
+          (originalValues.current[language] || hasContent) &&
+          (
+            translation.name.length < 2 ||
+            translation.name.length > 255
+          )
+        ) {
+          throw new Error(
+            `Nazwa przepisu (${language.toUpperCase()}) musi mieć od 2 do 255 znaków.`
+          )
+        }
+      }
+
+      const plChanged = await saveTranslation('pl', values.pl)
+      const enChanged = await saveTranslation('en', values.en)
+
+      return plChanged || enChanged
+    },
+
+    onSuccess: (hasChanges) => {
+      if (!hasChanges) {
+        showError('Nie wprowadzono żadnych zmian.')
+        return
+      }
+
+      showSuccess('Przepis został zaktualizowany.')
+    },
+
+    onError: (error: Error) => {
+      if (error.message.startsWith('Nazwa przepisu')) {
+        showError(error.message)
+        return
+      }
+
+      showError(
+        'Nie udało się zapisać wszystkich zmian. Spróbuj ponownie.'
+      )
+    },
+
+    onSettled: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['recipes'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['recipe', recipeId],
+        }),
+      ])
     },
   })
 
   const form = useRecipeForm({
     onSubmit: (values) => {
-      if (!originalValues) {
-        return
+      if (!mutation.isPending && initializedId.current === recipeId) {
+        mutation.mutate(values)
       }
-
-      const payload: RecipeUpdatePayload = {}
-
-      const plChanges = getTranslationChanges(values.pl, originalValues.pl)
-      const enChanges = getTranslationChanges(values.en, originalValues.en)
-
-      if (Object.keys(plChanges).length > 0) {
-        payload.pl = plChanges
-      }
-
-      if (Object.keys(enChanges).length > 0) {
-        payload.en = enChanges
-      }
-
-      if (Object.keys(payload).length === 0) {
-        setMessage('Brak zmian do zapisania.')
-        setSeverity('error')
-        setIsVisible(true)
-        return
-      }
-
-      mutation.mutate(payload)
     },
   }).form
 
-    useEffect(() => {
-    if (!data) {
+  useEffect(() => {
+    if (!data || initializedId.current === recipeId) {
       return
     }
 
@@ -144,29 +213,27 @@ export const useUpdateRecipeForm = (recipeId: number) => {
       en: toFormValues(data.en),
     }
 
-    setOriginalValues(values)
+    originalValues.current = {
+      pl: data.pl ? values.pl : null,
+      en: data.en ? values.en : null,
+    }
+
     form.setFieldValue('pl.name', values.pl.name)
-    form.setFieldValue('pl.content', values.pl.content)
     form.setFieldValue('en.name', values.en.name)
-    form.setFieldValue('en.content', values.en.content)
 
     for (const field of recipeSectionFields) {
       form.setFieldValue(`pl.${field}`, values.pl[field])
       form.setFieldValue(`en.${field}`, values.en[field])
-    }
-  }, [data, form])
+}
 
-  const alert = {
-    isVisible,
-    message,
-    severity,
-    onClose: () => setIsVisible(false),
-  }
+initializedId.current = recipeId
+  }, [data, form, recipeId])
 
   return {
     form,
     mutation,
     alert,
     isLoading,
+    isError,
   }
 }
