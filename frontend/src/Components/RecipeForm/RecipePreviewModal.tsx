@@ -3,7 +3,7 @@ import { Box, Button, Checkbox, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { normalizeNewlines } from './recipeUtils'
 
-import { lightColors as colors } from '../../types/PreviewAppColors'
+import { lightColors, darkColors } from '../../types/PreviewAppColors'
 import BaseModal from '../Modal/BaseModal'
 import {
   recipeSectionFields,
@@ -53,11 +53,14 @@ function RecipePreviewScreen({
   recipe,
   language,
   onBack,
+  darkMode,
 }: {
   recipe: RecipeTranslationFormValues
   language: RecipeLanguage
   onBack: () => void
+  darkMode: boolean
 }) {
+  const colors = darkMode ? darkColors : lightColors
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const sections = getPreviewSections(recipe, language)
 
@@ -206,6 +209,7 @@ export default function RecipePreviewModal({
   values,
 }: RecipePreviewModalProps) {
   const [language, setLanguage] = useState<RecipeLanguage>('pl')
+  const [darkMode, setDarkMode] = useState(false)
 
   return (
     <BaseModal
@@ -214,7 +218,14 @@ export default function RecipePreviewModal({
       headerText="Podgląd przepisu"
       bodyText="Tak będzie wyglądać przepis w aplikacji mobilnej."
     >
-      <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
+      <Stack
+        direction="row"
+        sx={{
+          mt: 2,
+          gap: 1,
+          flexWrap: 'wrap',
+        }}
+      >
         <Button
           type="button"
           variant={language === 'pl' ? 'contained' : 'outlined'}
@@ -232,6 +243,13 @@ export default function RecipePreviewModal({
         >
           Angielski
         </Button>
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={() => setDarkMode((previous) => !previous)}
+        >
+          {darkMode ? 'Jasny motyw' : 'Ciemny motyw'}
+        </Button>
       </Stack>
 
       {open && (
@@ -240,6 +258,7 @@ export default function RecipePreviewModal({
           recipe={values[language]}
           language={language}
           onBack={handleClose}
+          darkMode={darkMode}
         />
       )}
     </BaseModal>
