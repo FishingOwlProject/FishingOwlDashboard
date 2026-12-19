@@ -12,12 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as EcoTipIndexRouteImport } from './routes/ecoTip/index'
+import { Route as EcoTipCreateRouteImport } from './routes/ecoTip/create'
 import { Route as FishIndexRouteImport } from './routes/fish/index'
 import { Route as FishCreateRouteImport } from './routes/fish/create'
 import { Route as MaterialIndexRouteImport } from './routes/material/index'
 import { Route as MaterialCreateRouteImport } from './routes/material/create'
 import { Route as RecipeIndexRouteImport } from './routes/recipe/index'
 import { Route as RecipeCreateRouteImport } from './routes/recipe/create'
+import { Route as EcoTipIdUpdateRouteImport } from './routes/ecoTip/$id/update'
 import { Route as RecipeIdUpdateRouteImport } from './routes/recipe/$id/update'
 import { Route as FishIdLanguageUpdateRouteImport } from './routes/fish/$id/$language/update'
 
@@ -33,6 +36,16 @@ const HomeRoute = HomeRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EcoTipIndexRoute = EcoTipIndexRouteImport.update({
+  id: '/ecoTip/',
+  path: '/ecoTip/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EcoTipCreateRoute = EcoTipCreateRouteImport.update({
+  id: '/ecoTip/create',
+  path: '/ecoTip/create',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FishIndexRoute = FishIndexRouteImport.update({
@@ -65,6 +78,11 @@ const RecipeCreateRoute = RecipeCreateRouteImport.update({
   path: '/recipe/create',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EcoTipIdUpdateRoute = EcoTipIdUpdateRouteImport.update({
+  id: '/ecoTip/$id/update',
+  path: '/ecoTip/$id/update',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipeIdUpdateRoute = RecipeIdUpdateRouteImport.update({
   id: '/recipe/$id/update',
   path: '/recipe/$id/update',
@@ -80,12 +98,15 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/ecoTip/create': typeof EcoTipCreateRoute
   '/fish/create': typeof FishCreateRoute
   '/material/create': typeof MaterialCreateRoute
   '/recipe/create': typeof RecipeCreateRoute
+  '/ecoTip/': typeof EcoTipIndexRoute
   '/fish/': typeof FishIndexRoute
   '/material/': typeof MaterialIndexRoute
   '/recipe/': typeof RecipeIndexRoute
+  '/ecoTip/$id/update': typeof EcoTipIdUpdateRoute
   '/recipe/$id/update': typeof RecipeIdUpdateRoute
   '/fish/$id/$language/update': typeof FishIdLanguageUpdateRoute
 }
@@ -93,12 +114,15 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/ecoTip/create': typeof EcoTipCreateRoute
   '/fish/create': typeof FishCreateRoute
   '/material/create': typeof MaterialCreateRoute
   '/recipe/create': typeof RecipeCreateRoute
+  '/ecoTip': typeof EcoTipIndexRoute
   '/fish': typeof FishIndexRoute
   '/material': typeof MaterialIndexRoute
   '/recipe': typeof RecipeIndexRoute
+  '/ecoTip/$id/update': typeof EcoTipIdUpdateRoute
   '/recipe/$id/update': typeof RecipeIdUpdateRoute
   '/fish/$id/$language/update': typeof FishIdLanguageUpdateRoute
 }
@@ -107,12 +131,15 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/ecoTip/create': typeof EcoTipCreateRoute
   '/fish/create': typeof FishCreateRoute
   '/material/create': typeof MaterialCreateRoute
   '/recipe/create': typeof RecipeCreateRoute
+  '/ecoTip/': typeof EcoTipIndexRoute
   '/fish/': typeof FishIndexRoute
   '/material/': typeof MaterialIndexRoute
   '/recipe/': typeof RecipeIndexRoute
+  '/ecoTip/$id/update': typeof EcoTipIdUpdateRoute
   '/recipe/$id/update': typeof RecipeIdUpdateRoute
   '/fish/$id/$language/update': typeof FishIdLanguageUpdateRoute
 }
@@ -122,12 +149,15 @@ export interface FileRouteTypes {
     | '/'
     | '/home'
     | '/login'
+    | '/ecoTip/create'
     | '/fish/create'
     | '/material/create'
     | '/recipe/create'
+    | '/ecoTip/'
     | '/fish/'
     | '/material/'
     | '/recipe/'
+    | '/ecoTip/$id/update'
     | '/recipe/$id/update'
     | '/fish/$id/$language/update'
   fileRoutesByTo: FileRoutesByTo
@@ -135,12 +165,15 @@ export interface FileRouteTypes {
     | '/'
     | '/home'
     | '/login'
+    | '/ecoTip/create'
     | '/fish/create'
     | '/material/create'
     | '/recipe/create'
+    | '/ecoTip'
     | '/fish'
     | '/material'
     | '/recipe'
+    | '/ecoTip/$id/update'
     | '/recipe/$id/update'
     | '/fish/$id/$language/update'
   id:
@@ -148,12 +181,15 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/home'
     | '/login'
+    | '/ecoTip/create'
     | '/fish/create'
     | '/material/create'
     | '/recipe/create'
+    | '/ecoTip/'
     | '/fish/'
     | '/material/'
     | '/recipe/'
+    | '/ecoTip/$id/update'
     | '/recipe/$id/update'
     | '/fish/$id/$language/update'
   fileRoutesById: FileRoutesById
@@ -162,12 +198,15 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRoute
   HomeRoute: typeof HomeRoute
   LoginRoute: typeof LoginRoute
+  EcoTipCreateRoute: typeof EcoTipCreateRoute
   FishCreateRoute: typeof FishCreateRoute
   MaterialCreateRoute: typeof MaterialCreateRoute
   RecipeCreateRoute: typeof RecipeCreateRoute
+  EcoTipIndexRoute: typeof EcoTipIndexRoute
   FishIndexRoute: typeof FishIndexRoute
   MaterialIndexRoute: typeof MaterialIndexRoute
   RecipeIndexRoute: typeof RecipeIndexRoute
+  EcoTipIdUpdateRoute: typeof EcoTipIdUpdateRoute
   RecipeIdUpdateRoute: typeof RecipeIdUpdateRoute
   FishIdLanguageUpdateRoute: typeof FishIdLanguageUpdateRoute
 }
@@ -193,6 +232,20 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ecoTip/': {
+      id: '/ecoTip/'
+      path: '/ecoTip'
+      fullPath: '/ecoTip/'
+      preLoaderRoute: typeof EcoTipIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ecoTip/create': {
+      id: '/ecoTip/create'
+      path: '/ecoTip/create'
+      fullPath: '/ecoTip/create'
+      preLoaderRoute: typeof EcoTipCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fish/': {
@@ -237,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecipeCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ecoTip/$id/update': {
+      id: '/ecoTip/$id/update'
+      path: '/ecoTip/$id/update'
+      fullPath: '/ecoTip/$id/update'
+      preLoaderRoute: typeof EcoTipIdUpdateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipe/$id/update': {
       id: '/recipe/$id/update'
       path: '/recipe/$id/update'
@@ -258,12 +318,15 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRoute,
   HomeRoute: HomeRoute,
   LoginRoute: LoginRoute,
+  EcoTipCreateRoute: EcoTipCreateRoute,
   FishCreateRoute: FishCreateRoute,
   MaterialCreateRoute: MaterialCreateRoute,
   RecipeCreateRoute: RecipeCreateRoute,
+  EcoTipIndexRoute: EcoTipIndexRoute,
   FishIndexRoute: FishIndexRoute,
   MaterialIndexRoute: MaterialIndexRoute,
   RecipeIndexRoute: RecipeIndexRoute,
+  EcoTipIdUpdateRoute: EcoTipIdUpdateRoute,
   RecipeIdUpdateRoute: RecipeIdUpdateRoute,
   FishIdLanguageUpdateRoute: FishIdLanguageUpdateRoute,
 }

@@ -1,13 +1,14 @@
 import { getApiUrl } from '../getApiUrl'
-import type { RecipeFormValues } from '../../Components/RecipeForm/recipeFormTypes'
+import { recipeSchema, type Recipe } from './recipeSchema'
+import type { RecipeTranslationFormValues } from '../../Components/RecipeForm/recipeFormTypes'
+
+export type RecipeCreatePayload = RecipeTranslationFormValues & {
+  language: 'pl' | 'en'
+}
 
 export const createRecipe = async (
-  recipe: RecipeFormValues
-) => {
-  const payload = {
-    pl: { ...recipe.pl, content: recipe.pl.content || undefined },
-    en: { ...recipe.en, content: recipe.en.content || undefined },
-  }
+  recipe: RecipeCreatePayload,
+): Promise<Recipe> => {
   const response = await fetch(
     `${getApiUrl()}/api/v1/recipes`,
     {
@@ -15,13 +16,15 @@ export const createRecipe = async (
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload),
-    }
+      body: JSON.stringify(recipe),
+    },
   )
 
   if (!response.ok) {
     throw new Error('Failed to create recipe')
   }
 
-  return await response.json()
+  const data = await response.json()
+
+  return recipeSchema.parse(data)
 }

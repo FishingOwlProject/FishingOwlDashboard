@@ -2,6 +2,7 @@ import List from '@mui/material/List';
 import FolderIcon from '@mui/icons-material/Folder'
 import PhishingIcon from '@mui/icons-material/Phishing';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
+import EcoIcon from '@mui/icons-material/Recycling'
 import SidebarLink from './SidebarLink';
 import Person2Icon from '@mui/icons-material/Person2';
 import { useAuth } from '../../auth/auth';
@@ -26,11 +27,17 @@ export default function SidebarLinks() {
                 text='Przepisy'
                 icon={RestaurantIcon}
               />
+
+              <SidebarLink
+                to='/ecoTip'
+                text='Porady ekologiczne'
+                icon={EcoIcon}
+              />
       
               <SidebarLink 
-              to="/material" 
-              text="Materiały" 
-              icon={FolderIcon} 
+                to="/material" 
+                text="Materiały" 
+                icon={FolderIcon} 
               />
             </>
           : null

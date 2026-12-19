@@ -1,16 +1,17 @@
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
-class EcoTipResponse(BaseModel):
-  model_config = ConfigDict(
-    alias_generator=to_camel,
-    populate_by_name=True,
-    from_attributes=True,
-  )
+from enums import ExclusiveLanguage
 
-  id: int
-  
-  title: str
-  
-  description: str
-  
+class EcoTipResponse(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+        from_attributes=True,
+    )
+
+    id: int
+    title: str
+    description: str
+    is_published: bool
+    language: ExclusiveLanguage

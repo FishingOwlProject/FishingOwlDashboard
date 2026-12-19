@@ -7,7 +7,6 @@ export const recipeSectionFields = [
 
 export type RecipeTranslationFormValues = {
   name: string
-  content: string
   fish: string
   ingredients: string
   preparation: string
@@ -21,7 +20,6 @@ export type RecipeFormValues = {
 
 const emptyTranslation: RecipeTranslationFormValues = {
   name: '',
-  content: '',
   fish: '',
   ingredients: '',
   preparation: '',

@@ -67,7 +67,7 @@ export const RecipeForm = withForm({
               <FormRow>
                 <form.AppField name={`${code}.name`}>
                   {(field) => (
-                    <field.TextFormField label={nameLabel} required />
+                    <field.TextFormField label={nameLabel} />
                   )}
                 </form.AppField>
               </FormRow>

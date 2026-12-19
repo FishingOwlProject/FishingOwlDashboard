@@ -1,2 +1,2 @@
-from .EcoTipsEnTranslation import EcoTipsEnTranslation
-from .EcoTipsPlTranslation import EcoTipsPlTranslation
+from .EcoTip import EcoTip
+from .EcoTipTranslation import EcoTipTranslation

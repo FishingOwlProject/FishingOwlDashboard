@@ -1,6 +1,6 @@
 from .fish import FishTranslation, Fish
 from .diet import DietEnTranslation, Diet, DietPlTranslation
-from .ecoTip import EcoTipsEnTranslation, EcoTipsPlTranslation
+from .ecoTip import EcoTip, EcoTipTranslation
 from .recipe import Recipe, RecipeTranslation
 from .user import User
 from .educationMaterial import FavoriteEducationMaterial, EducationMaterialTranslation, EducationMaterialLevel, EducationMaterial
