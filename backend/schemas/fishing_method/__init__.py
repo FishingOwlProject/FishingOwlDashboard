@@ -1,0 +1,11 @@
+from .FishingMethodCreate import FishingMethodCreate
+from .FishingMethodUpdateRequest import FishingMethodUpdateRequest
+from .FishingMethodResponse import FishingMethodResponse
+
+from .FishingTechniqueCreate import FishingTechniqueCreate
+from .FishingTechniqueUpdateRequest import FishingTechniqueUpdateRequest
+from .FishingTechniqueResponse import FishingTechniqueResponse
+
+from .FishingRigCreate import FishingRigCreate
+from .FishingRigUpdateRequest import FishingRigUpdateRequest
+from .FishingRigResponse import FishingRigResponse
