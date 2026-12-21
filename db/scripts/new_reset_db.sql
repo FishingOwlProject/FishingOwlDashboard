@@ -70,6 +70,11 @@ DROP TABLE IF EXISTS fish CASCADE;
 DROP TABLE IF EXISTS recipe_translations;
 DROP TABLE IF EXISTS protected_catches;
 
+DROP TABLE IF EXISTS eco_tips CASCADE;
+DROP TABLE IF EXISTS eco_tip_translations CASCADE;
+
+
+
 --CREATE
 
 CREATE TABLE "users" (

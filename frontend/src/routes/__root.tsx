@@ -1,15 +1,11 @@
-import * as React from 'react'
 import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
-
-interface AuthState {
-  isAuthenticated: boolean
-  user: { id: number; email: string } | null
-  login: (email: string, password: string) => Promise<void>
-  logout: () => void
-}
+import type { AuthState } from '../auth/auth'
+import type { QueryClient } from '@tanstack/react-query'
+import MainContainer from '../Components/MainContainer/MainContainer'
 
 interface MyRouterContext {
-  auth: AuthState
+  auth: AuthState,
+  queryClient: QueryClient
 }
 
 
@@ -19,8 +15,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 
 function RootComponent() {
   return (
-    <React.Fragment>
+    <MainContainer>
       <Outlet />
-    </React.Fragment>
+    </MainContainer>
   )
 }

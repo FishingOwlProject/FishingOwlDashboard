@@ -1,12 +1,10 @@
 import CssBaseline from '@mui/material/CssBaseline'
 import { AuthProvider, useAuth } from './auth/auth';
 import { RouterProvider } from '@tanstack/react-router';
-import { router } from './router';
+import { queryClient, router } from './router';
 import { ThemeProvider } from '@emotion/react';
 import { theme } from './theme';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-
-const client = new QueryClient()
+import { QueryClientProvider } from '@tanstack/react-query';
 
 function InnerApp() {
   const auth = useAuth()
@@ -15,8 +13,8 @@ function InnerApp() {
      <>
       <ThemeProvider theme={theme}>
         <CssBaseline enableColorScheme />
-        <QueryClientProvider client={client}>
-          <RouterProvider router={router} context={{ auth }} />
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} context={{ auth, queryClient }} />
         </QueryClientProvider>
       </ThemeProvider>
     </>

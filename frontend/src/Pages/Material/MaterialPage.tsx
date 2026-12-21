@@ -4,7 +4,6 @@ import { getRouteApi } from '@tanstack/react-router'
 
 import CustomAlert from '../../Components/Alerts/CustomAlert'
 import { ButtonLink } from '../../Components/Links/ButtonLink'
-import MainContainer from '../../Components/MainContainer/MainContainer'
 import MaterialDataTable from './MaterialDataTable'
 
 const routeApi = getRouteApi('/material/')
@@ -14,7 +13,7 @@ export default function MaterialPage() {
   const navigate = routeApi.useNavigate()
 
   return (
-    <MainContainer>
+    <>
       <Typography variant="h1">
         Zarządzanie materiałami
       </Typography>
@@ -39,6 +38,6 @@ export default function MaterialPage() {
           void navigate({ to: '/material', search: {}, replace: true })
         }}
       />
-    </MainContainer>
+    </>
   )
 }

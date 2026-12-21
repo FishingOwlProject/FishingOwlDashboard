@@ -5,8 +5,8 @@ import type { UserLogin } from '../api/user/userSchema'
 import { getApiUrl } from '../api/getApiUrl'
 
 interface User {
-  id: number
   email: string
+  password: string
 }
 
 export interface AuthState {
