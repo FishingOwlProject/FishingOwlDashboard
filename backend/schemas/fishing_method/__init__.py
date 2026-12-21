@@ -1,3 +1,5 @@
+from .FishingTranslationCreate import FishingTranslationCreate
+
 from .FishingMethodCreate import FishingMethodCreate
 from .FishingMethodUpdateRequest import FishingMethodUpdateRequest
 from .FishingMethodResponse import FishingMethodResponse

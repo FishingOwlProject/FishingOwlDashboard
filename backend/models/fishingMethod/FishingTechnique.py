@@ -1,61 +1,30 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import (
-    Boolean,
-    CheckConstraint,
-    ForeignKey,
-    Integer,
-    String,
-    Text,
-    false,
-)
+from sqlalchemy import ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from db import Base
-from enums import ExclusiveLanguage
 from .associations import fishing_technique_rigs
 
 if TYPE_CHECKING:
     from .FishingMethod import FishingMethod
+    from .FishingTechniqueTranslation import FishingTechniqueTranslation
     from .FishingRig import FishingRig
 
 
 class FishingTechnique(Base):
     __tablename__ = 'fishing_techniques'
 
-    __table_args__ = (
-        CheckConstraint(
-            "language IN ('pl', 'en')",
-            name='ck_fishing_techniques_language',
-        ),
-    )
-
-    title: Mapped[str] = mapped_column(
-        String,
-        nullable=False,
-    )
-
-    content: Mapped[str] = mapped_column(
-        Text,
-        nullable=False,
-    )
-
-    language: Mapped[ExclusiveLanguage] = mapped_column(
-        String(3),
-        nullable=False,
-    )
-
-    is_published: Mapped[bool] = mapped_column(
-        Boolean,
-        nullable=False,
-        default=False,
-        server_default=false(),
-    )
-
     fishing_method_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey('fishing_methods.id', ondelete='RESTRICT'),
         nullable=False,
+    )
+
+    translations: Mapped[list['FishingTechniqueTranslation']] = relationship(
+        'FishingTechniqueTranslation',
+        back_populates='base_fishing_technique',
+        cascade='all, delete-orphan',
     )
 
     fishing_method: Mapped['FishingMethod'] = relationship(

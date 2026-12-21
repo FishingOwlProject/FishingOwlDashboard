@@ -2,11 +2,12 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from db import get_db
-from enums import Language, PublicationStatus
+from enums import Language, ExclusiveLanguage, PublicationStatus
 from schemas.fishing_method import (
     FishingTechniqueCreate,
     FishingTechniqueUpdateRequest,
     FishingTechniqueResponse,
+    FishingTranslationCreate,
 )
 from services import FishingTechniquesService
 
@@ -43,11 +44,13 @@ async def get_fishing_techniques(
 )
 async def get_fishing_technique_by_id(
     fishing_technique_id: int,
+    language: ExclusiveLanguage,
     publication_status: PublicationStatus = PublicationStatus.ALL,
     db: AsyncSession = Depends(get_db),
 ):
     return await FishingTechniquesService.get_fishing_technique_by_id(
         fishing_technique_id,
+        language,
         db,
         publication_status,
     )
@@ -64,6 +67,22 @@ async def post_fishing_technique(
 ):
     return await FishingTechniquesService.create_fishing_technique(
         fishing_technique,
+        db,
+    )
+
+@router.post(
+    "/{fishing_technique_id}/translations",
+    response_model=FishingTechniqueResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def post_fishing_technique_translation(
+    fishing_technique_id: int,
+    translation: FishingTranslationCreate,
+    db: AsyncSession = Depends(get_db),
+):
+    return await FishingTechniquesService.create_fishing_technique_translation(
+        fishing_technique_id,
+        translation,
         db,
     )
 
@@ -91,10 +110,12 @@ async def update_fishing_technique(
 )
 async def toggle_fishing_technique_publication(
     fishing_technique_id: int,
+    language: ExclusiveLanguage,
     db: AsyncSession = Depends(get_db),
 ):
     await FishingTechniquesService.toggle_fishing_technique_publication(
         fishing_technique_id,
+        language,
         db,
     )
 

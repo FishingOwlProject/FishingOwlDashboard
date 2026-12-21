@@ -5,4 +5,11 @@ from .recipe import Recipe, RecipeTranslation
 from .user import User
 from .educationMaterial import FavoriteEducationMaterial, EducationMaterialTranslation, EducationMaterialLevel, EducationMaterial
 from .quiz import EducationQuizQuestionTranslation, EducationQuizQuestion, EducationQuizOptionTranslation, EducationQuizOption, EducationQuiz
-from .fishingMethod import FishingMethod, FishingTechnique, FishingRig
+from .fishingMethod import (
+    FishingMethod,
+    FishingMethodTranslation,
+    FishingTechnique,
+    FishingTechniqueTranslation,
+    FishingRig,
+    FishingRigTranslation,
+)
