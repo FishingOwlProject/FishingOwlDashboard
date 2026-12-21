@@ -56,6 +56,7 @@ export const RecipeForm = withForm({
         loading={loading}
         buttonText={buttonText}
         useMultipartFormData={false}
+        cancelTo="/recipe"
       >
         {languages.map(({ code, heading, nameLabel }) => {
           const fishQuery = code === 'pl' ? fishPl : fishEn

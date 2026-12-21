@@ -49,6 +49,7 @@ export const EcoTipForm = withForm({
           loading={loading}
           buttonText={buttonText}
           useMultipartFormData={false}
+          cancelTo="/recipe"
         >
           {languages.map(({
             code,

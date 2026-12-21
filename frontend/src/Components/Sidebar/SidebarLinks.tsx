@@ -3,6 +3,7 @@ import FolderIcon from '@mui/icons-material/Folder'
 import PhishingIcon from '@mui/icons-material/Phishing';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import EcoIcon from '@mui/icons-material/Recycling'
+import FishingMethodIcon from '@mui/icons-material/AutoStories'
 import SidebarLink from './SidebarLink';
 import Person2Icon from '@mui/icons-material/Person2';
 import { useAuth } from '../../auth/auth';
@@ -20,6 +21,12 @@ export default function SidebarLinks() {
                 to='/fish'
                 text='Ryby'
                 icon={PhishingIcon}
+              />
+
+              <SidebarLink
+                to='/fishingMethod'
+                text='Metody połowu'
+                icon={FishingMethodIcon}
               />
       
               <SidebarLink

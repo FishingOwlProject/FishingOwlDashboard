@@ -1,7 +1,8 @@
-import { Paper } from '@mui/material'
+import { Paper, Stack } from '@mui/material'
 import type { FormEvent, ReactNode } from 'react'
 
 import SubmitFormButton from './SubmitFormButton'
+import { ButtonLink } from '../Links/ButtonLink'
 
 type FormProps = {
   children?: ReactNode
@@ -9,6 +10,7 @@ type FormProps = {
   buttonText?: string
   useMultipartFormData: boolean
   error?: boolean
+  cancelTo?: '/recipe' | '/ecoTip'
 } & (
   | {
       form: { handleSubmit: () => void }
@@ -26,7 +28,8 @@ export default function FormBase({
   onSubmit,
   buttonText,
   loading = false,
-  useMultipartFormData = false
+  useMultipartFormData = false,
+  cancelTo,
 }: FormProps) {
   return (
     <Paper
@@ -45,34 +48,15 @@ export default function FormBase({
         },
       }}
     >
-      {
-        useMultipartFormData 
-        ?
-          <form
-            encType="multipart/form-data"
-            onSubmit={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-
-              if (form) {
-                form.handleSubmit()
-              } else {
-                onSubmit(e)
-              }
-            }}
-          >
-            {children}
-
-            <SubmitFormButton
-              text={buttonText}
-              loading={loading}
-            />
-          </form>
-        :
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
+      <form
+        encType={
+          useMultipartFormData
+            ? 'multipart/form-data'
+            : undefined
+        }
+        onSubmit={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
 
           if (form) {
             form.handleSubmit()
@@ -83,12 +67,34 @@ export default function FormBase({
       >
         {children}
 
+        {cancelTo ? (
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{ justifyContent: 'center' }}
+          >
             <SubmitFormButton
               text={buttonText}
               loading={loading}
             />
-          </form>
-      }
+
+            <ButtonLink
+              to={cancelTo}
+              variant="outlined"
+              size="large"
+              color="inherit"
+              disabled={loading}
+            >
+              Anuluj
+            </ButtonLink>
+          </Stack>
+        ) : (
+          <SubmitFormButton
+            text={buttonText}
+            loading={loading}
+          />
+        )}
+      </form>
     </Paper>
   )
 }
