@@ -115,7 +115,7 @@ export default function FishDataTable() {
           },
         }}
         pageSizeOptions={[5, 10]}
-        checkboxSelection
+        disableRowSelectionOnClick
         sx={{ border: 0 }}
         getRowId={getRowId}
       />
