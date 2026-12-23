@@ -20,6 +20,9 @@ import { Route as FishingMethodIndexRouteImport } from './routes/fishingMethod/i
 import { Route as FishingMethodCreateRouteImport } from './routes/fishingMethod/create'
 import { Route as MaterialIndexRouteImport } from './routes/material/index'
 import { Route as MaterialCreateRouteImport } from './routes/material/create'
+import { Route as ProtectedCatchIndexRouteImport } from './routes/protectedCatch/index'
+import { Route as ProtectedCatchLanguageRouteImport } from './routes/protectedCatch/$language'
+import { Route as ProtectedCatchCreateRouteImport } from './routes/protectedCatch/create'
 import { Route as RecipeIndexRouteImport } from './routes/recipe/index'
 import { Route as RecipeCreateRouteImport } from './routes/recipe/create'
 import { Route as EcoTipIdUpdateRouteImport } from './routes/ecoTip/$id/update'
@@ -81,6 +84,21 @@ const MaterialCreateRoute = MaterialCreateRouteImport.update({
   path: '/material/create',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProtectedCatchIndexRoute = ProtectedCatchIndexRouteImport.update({
+  id: '/protectedCatch/',
+  path: '/protectedCatch/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProtectedCatchLanguageRoute = ProtectedCatchLanguageRouteImport.update({
+  id: '/protectedCatch/$language',
+  path: '/protectedCatch/$language',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProtectedCatchCreateRoute = ProtectedCatchCreateRouteImport.update({
+  id: '/protectedCatch/create',
+  path: '/protectedCatch/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipeIndexRoute = RecipeIndexRouteImport.update({
   id: '/recipe/',
   path: '/recipe/',
@@ -120,11 +138,14 @@ export interface FileRoutesByFullPath {
   '/fish/create': typeof FishCreateRoute
   '/fishingMethod/create': typeof FishingMethodCreateRoute
   '/material/create': typeof MaterialCreateRoute
+  '/protectedCatch/$language': typeof ProtectedCatchLanguageRoute
+  '/protectedCatch/create': typeof ProtectedCatchCreateRoute
   '/recipe/create': typeof RecipeCreateRoute
   '/ecoTip/': typeof EcoTipIndexRoute
   '/fish/': typeof FishIndexRoute
   '/fishingMethod/': typeof FishingMethodIndexRoute
   '/material/': typeof MaterialIndexRoute
+  '/protectedCatch/': typeof ProtectedCatchIndexRoute
   '/recipe/': typeof RecipeIndexRoute
   '/ecoTip/$id/update': typeof EcoTipIdUpdateRoute
   '/fishingMethod/$id/update': typeof FishingMethodIdUpdateRoute
@@ -139,11 +160,14 @@ export interface FileRoutesByTo {
   '/fish/create': typeof FishCreateRoute
   '/fishingMethod/create': typeof FishingMethodCreateRoute
   '/material/create': typeof MaterialCreateRoute
+  '/protectedCatch/$language': typeof ProtectedCatchLanguageRoute
+  '/protectedCatch/create': typeof ProtectedCatchCreateRoute
   '/recipe/create': typeof RecipeCreateRoute
   '/ecoTip': typeof EcoTipIndexRoute
   '/fish': typeof FishIndexRoute
   '/fishingMethod': typeof FishingMethodIndexRoute
   '/material': typeof MaterialIndexRoute
+  '/protectedCatch': typeof ProtectedCatchIndexRoute
   '/recipe': typeof RecipeIndexRoute
   '/ecoTip/$id/update': typeof EcoTipIdUpdateRoute
   '/fishingMethod/$id/update': typeof FishingMethodIdUpdateRoute
@@ -159,11 +183,14 @@ export interface FileRoutesById {
   '/fish/create': typeof FishCreateRoute
   '/fishingMethod/create': typeof FishingMethodCreateRoute
   '/material/create': typeof MaterialCreateRoute
+  '/protectedCatch/$language': typeof ProtectedCatchLanguageRoute
+  '/protectedCatch/create': typeof ProtectedCatchCreateRoute
   '/recipe/create': typeof RecipeCreateRoute
   '/ecoTip/': typeof EcoTipIndexRoute
   '/fish/': typeof FishIndexRoute
   '/fishingMethod/': typeof FishingMethodIndexRoute
   '/material/': typeof MaterialIndexRoute
+  '/protectedCatch/': typeof ProtectedCatchIndexRoute
   '/recipe/': typeof RecipeIndexRoute
   '/ecoTip/$id/update': typeof EcoTipIdUpdateRoute
   '/fishingMethod/$id/update': typeof FishingMethodIdUpdateRoute
@@ -180,11 +207,14 @@ export interface FileRouteTypes {
     | '/fish/create'
     | '/fishingMethod/create'
     | '/material/create'
+    | '/protectedCatch/$language'
+    | '/protectedCatch/create'
     | '/recipe/create'
     | '/ecoTip/'
     | '/fish/'
     | '/fishingMethod/'
     | '/material/'
+    | '/protectedCatch/'
     | '/recipe/'
     | '/ecoTip/$id/update'
     | '/fishingMethod/$id/update'
@@ -199,11 +229,14 @@ export interface FileRouteTypes {
     | '/fish/create'
     | '/fishingMethod/create'
     | '/material/create'
+    | '/protectedCatch/$language'
+    | '/protectedCatch/create'
     | '/recipe/create'
     | '/ecoTip'
     | '/fish'
     | '/fishingMethod'
     | '/material'
+    | '/protectedCatch'
     | '/recipe'
     | '/ecoTip/$id/update'
     | '/fishingMethod/$id/update'
@@ -218,11 +251,14 @@ export interface FileRouteTypes {
     | '/fish/create'
     | '/fishingMethod/create'
     | '/material/create'
+    | '/protectedCatch/$language'
+    | '/protectedCatch/create'
     | '/recipe/create'
     | '/ecoTip/'
     | '/fish/'
     | '/fishingMethod/'
     | '/material/'
+    | '/protectedCatch/'
     | '/recipe/'
     | '/ecoTip/$id/update'
     | '/fishingMethod/$id/update'
@@ -238,11 +274,14 @@ export interface RootRouteChildren {
   FishCreateRoute: typeof FishCreateRoute
   FishingMethodCreateRoute: typeof FishingMethodCreateRoute
   MaterialCreateRoute: typeof MaterialCreateRoute
+  ProtectedCatchLanguageRoute: typeof ProtectedCatchLanguageRoute
+  ProtectedCatchCreateRoute: typeof ProtectedCatchCreateRoute
   RecipeCreateRoute: typeof RecipeCreateRoute
   EcoTipIndexRoute: typeof EcoTipIndexRoute
   FishIndexRoute: typeof FishIndexRoute
   FishingMethodIndexRoute: typeof FishingMethodIndexRoute
   MaterialIndexRoute: typeof MaterialIndexRoute
+  ProtectedCatchIndexRoute: typeof ProtectedCatchIndexRoute
   RecipeIndexRoute: typeof RecipeIndexRoute
   EcoTipIdUpdateRoute: typeof EcoTipIdUpdateRoute
   FishingMethodIdUpdateRoute: typeof FishingMethodIdUpdateRoute
@@ -329,6 +368,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MaterialCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/protectedCatch/': {
+      id: '/protectedCatch/'
+      path: '/protectedCatch'
+      fullPath: '/protectedCatch/'
+      preLoaderRoute: typeof ProtectedCatchIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/protectedCatch/$language': {
+      id: '/protectedCatch/$language'
+      path: '/protectedCatch/$language'
+      fullPath: '/protectedCatch/$language'
+      preLoaderRoute: typeof ProtectedCatchLanguageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/protectedCatch/create': {
+      id: '/protectedCatch/create'
+      path: '/protectedCatch/create'
+      fullPath: '/protectedCatch/create'
+      preLoaderRoute: typeof ProtectedCatchCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipe/': {
       id: '/recipe/'
       path: '/recipe'
@@ -382,11 +442,14 @@ const rootRouteChildren: RootRouteChildren = {
   FishCreateRoute: FishCreateRoute,
   FishingMethodCreateRoute: FishingMethodCreateRoute,
   MaterialCreateRoute: MaterialCreateRoute,
+  ProtectedCatchLanguageRoute: ProtectedCatchLanguageRoute,
+  ProtectedCatchCreateRoute: ProtectedCatchCreateRoute,
   RecipeCreateRoute: RecipeCreateRoute,
   EcoTipIndexRoute: EcoTipIndexRoute,
   FishIndexRoute: FishIndexRoute,
   FishingMethodIndexRoute: FishingMethodIndexRoute,
   MaterialIndexRoute: MaterialIndexRoute,
+  ProtectedCatchIndexRoute: ProtectedCatchIndexRoute,
   RecipeIndexRoute: RecipeIndexRoute,
   EcoTipIdUpdateRoute: EcoTipIdUpdateRoute,
   FishingMethodIdUpdateRoute: FishingMethodIdUpdateRoute,

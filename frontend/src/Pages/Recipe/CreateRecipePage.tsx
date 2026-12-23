@@ -1,10 +1,9 @@
 import { Typography } from "@mui/material"
-import MainContainer from "../../Components/MainContainer/MainContainer"
 import CreateRecipeForm from "./RecipeForms/Create/CreateRecipeForm"
 
 export default function RecipeCreatePage() {
   return (
-    <MainContainer>
+    <>
       <Typography
         variant='h1'
         sx={{
@@ -15,6 +14,6 @@ export default function RecipeCreatePage() {
       </Typography>
 
       <CreateRecipeForm />
-    </MainContainer>
+    </>
   )
 }

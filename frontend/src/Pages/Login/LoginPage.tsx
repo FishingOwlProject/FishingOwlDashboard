@@ -1,5 +1,4 @@
 import { Typography } from "@mui/material";
-import MainContainer from "../../Components/MainContainer/MainContainer";
 import { useLoginForm } from "./hooks/useLoginForm";
 import { LoginForm } from "./components/LoginForm";
 import { useUserLoginMutation } from "./hooks/useUserLoginMutation";
@@ -23,19 +22,17 @@ export default function LoginPage({
 
   return (
     <>
-      <MainContainer>
-        <Typography 
-          variant='h1' 
-          sx={{
-            fontWeight: 400
-          }}
-        >
-          Logowanie
-        </Typography>
-        <LoginForm
-          form={form}
-        />
-      </MainContainer>
+      <Typography 
+        variant='h1' 
+        sx={{
+          fontWeight: 400
+        }}
+      >
+        Logowanie
+      </Typography>
+      <LoginForm
+        form={form}
+      />
     </>
   )
 }

@@ -67,3 +67,4 @@ DROP TABLE IF EXISTS diets CASCADE;
 DROP TABLE IF EXISTS fish CASCADE;
 
 DROP TABLE IF EXISTS recipe_translations;
+DROP TABLE IF EXISTS protected_catches;

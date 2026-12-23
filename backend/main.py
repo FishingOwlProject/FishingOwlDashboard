@@ -12,6 +12,7 @@ from routes.eco_tips import router as eco_tips_router
 from routes.recipes import router as recipes_router
 from routes.users import router as users_router
 from routes.education_materials import router as education_materials_router
+from routes.protected_catches import router as protected_catches_router
 from routes.fishing_methods import router as fishing_methods_router
 from routes.fishing_techniques import router as fishing_techniques_router
 from routes.fishing_rigs import router as fishing_rigs_router
@@ -82,12 +83,10 @@ app.include_router(eco_tips_router)
 app.include_router(recipes_router)
 app.include_router(users_router)
 app.include_router(education_materials_router)
+app.include_router(protected_catches_router)
 app.include_router(fishing_methods_router)
 app.include_router(fishing_techniques_router)
 app.include_router(fishing_rigs_router)
 
 MATERIALS_ROOT.mkdir(parents=True, exist_ok=True)
 app.mount("/materials", StaticFiles(directory=MATERIALS_ROOT), name="materials")
-
-password = hash_password('!SecretPassword4')
-print(password)

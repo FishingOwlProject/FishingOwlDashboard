@@ -6,6 +6,7 @@ import EcoIcon from '@mui/icons-material/Recycling'
 import FishingMethodIcon from '@mui/icons-material/AutoStories'
 import SidebarLink from './SidebarLink';
 import Person2Icon from '@mui/icons-material/Person2';
+import FrontHandIcon from '@mui/icons-material/FrontHand';
 import { useAuth } from '../../auth/auth';
 
 export default function SidebarLinks() {
@@ -45,6 +46,12 @@ export default function SidebarLinks() {
                 to="/material" 
                 text="Materiały" 
                 icon={FolderIcon} 
+              />
+
+              <SidebarLink 
+                to="/protectedCatch" 
+                text="Obchodzenie się z rybami chronionymi" 
+                icon={FrontHandIcon} 
               />
             </>
           : null

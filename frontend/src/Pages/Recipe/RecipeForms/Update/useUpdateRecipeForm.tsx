@@ -5,10 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 
-import { fetchRecipeById } from '../../../../Api/recipe/fetchRecipeById'
-import { updateRecipe } from '../../../../Api/recipe/updateRecipe'
 import { createRecipeTranslation } from '../../../../Api/recipe/createRecipeTranslation'
-import type { Recipe } from '../../../../Api/recipe/recipeSchema'
 
 import { useAlert } from '../../../../Components/Alerts/useAlert'
 import { useRecipeForm } from '../../../../Components/RecipeForm/useRecipeForm'
@@ -19,6 +16,9 @@ import {
   type RecipeFormValues,
   type RecipeTranslationFormValues,
 } from '../../../../Components/RecipeForm/recipeFormTypes'
+import type { Recipe } from '../../../../Api/recipe/recipeSchema'
+import { fetchRecipeById } from '../../../../api/recipe/fetchRecipeById'
+import { updateRecipe } from '../../../../api/recipe/updateRecipe'
 
 type RecipeLanguage = 'pl' | 'en'
 

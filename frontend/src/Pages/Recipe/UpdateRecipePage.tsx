@@ -1,7 +1,6 @@
 import { Typography } from '@mui/material'
 import { useParams } from '@tanstack/react-router'
 
-import MainContainer from '../../Components/MainContainer/MainContainer'
 import UpdateRecipeForm from './RecipeForms/Update/UpdateRecipeForm'
 
 export default function UpdateRecipePage() {
@@ -10,7 +9,7 @@ export default function UpdateRecipePage() {
   })
 
   return (
-    <MainContainer>
+    <>
       <Typography
         variant='h1'
         sx={{
@@ -21,6 +20,6 @@ export default function UpdateRecipePage() {
       </Typography>
 
       <UpdateRecipeForm recipeId={Number(id)} />
-    </MainContainer>
+    </>
   )
 }
