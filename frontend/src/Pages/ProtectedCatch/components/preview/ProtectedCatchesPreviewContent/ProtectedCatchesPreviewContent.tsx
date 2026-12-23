@@ -1,57 +1,47 @@
-
-import { useState } from 'react'
 import { Box, Typography } from '@mui/material'
-
 import type { ProtectedCatchApiResponse } from '../../../../../api/protectedCatch/ProtectedCatchApiResponse'
-import { type PreviewAppColors, darkColors, lightColors } from '../../../../../types/PreviewAppColors'
 import type { Language } from '../../../../../hooks/useLanguage'
-import { getPreviewTheme, type ThemeMode } from './utils/getPreviewTheme'
 import PreviewHeader from './PreviewHeader'
 import ProtectedCatchSection from './ProtectedCatchSection'
+import type { PreviewAppColors, ThemeMode } from '../../../../../types/PreviewAppColors'
 
 
 type ProtectedCatchesPreviewContentProps = {
   protectedCatches: ProtectedCatchApiResponse[]
   language: Language
+  colors: PreviewAppColors
+  toggleTheme: () => void
+  themeMode: ThemeMode
 }
 
 export default function ProtectedCatchesPreviewContent({
   protectedCatches,
   language,
+  colors,
+  themeMode,
+  toggleTheme
 }: ProtectedCatchesPreviewContentProps) {
   
-  const [themeMode, setThemeMode] = useState<ThemeMode>('light')
-
-const colors: PreviewAppColors =
-  themeMode === 'light' ? lightColors : darkColors
-
-  const theme = getPreviewTheme(themeMode, colors)
-
-  const toggleTheme = () => {
-    setThemeMode((previous) =>
-      previous === 'light' ? 'dark' : 'light',
-    )
-  }
 
   return (
     <Box
       sx={{
         minHeight: '100%',
-        backgroundColor: theme.background,
-        color: theme.text,
+        backgroundColor: colors.background.app,
+        color: colors.text,
         transition: 'background-color 0.25s ease, color 0.25s ease',
         borderRadius: 2,
         overflow: 'hidden',
-        mt: 4
+        mt: 4,
+        border: 'none'
       }}
     >
       <PreviewHeader
         themeMode={themeMode}
         language={language}
-        buttonBackground={theme.buttonBackground}
-        buttonHover={theme.buttonHover}
-        textColor={theme.text}
-        borderColor={theme.border}
+        buttonBackground={colors.background.app}
+        buttonHover={colors.primary}
+        textColor={colors.text.main}
         onToggleTheme={toggleTheme}
       />
 
@@ -68,7 +58,7 @@ const colors: PreviewAppColors =
         {protectedCatches.length === 0 ? (
           <Typography
             sx={{
-              color: theme.muted,
+              color: colors.text.muted,
               fontSize: 16,
               textAlign: 'center',
               py: 6,
@@ -85,7 +75,7 @@ const colors: PreviewAppColors =
               <ProtectedCatchSection
                 key={section.id}
                 section={section}
-                textColor={theme.text}
+                textColor={colors.text.main}
               />
             : null
           ))

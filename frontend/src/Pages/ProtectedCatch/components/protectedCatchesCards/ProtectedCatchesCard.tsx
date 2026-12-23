@@ -8,7 +8,7 @@ import {
 } from '@mui/material'
 
 import {
-  DeleteForever,
+  Delete,
   Visibility,
   KeyboardArrowUp,
   KeyboardArrowDown,
@@ -139,7 +139,7 @@ export default function ProtectedCatchesCard({
           sx={{
             borderRadius: '50%',
             aspectRatio: '1/1',
-            color: 'warning.main',
+            color: section.isPublished ? 'success.main' : 'text.secondary',
           }}
         >
           <Visibility fontSize="medium" />
@@ -153,7 +153,7 @@ export default function ProtectedCatchesCard({
           sx={{
             borderRadius: '50%',
             aspectRatio: '1/1',
-            color: 'info.main',
+            color: 'primary.main',
           }}
         >
           <Edit fontSize="medium" />
@@ -173,7 +173,7 @@ export default function ProtectedCatchesCard({
             color: 'error.main',
           }}
         >
-          <DeleteForever fontSize="medium" />
+          <Delete fontSize="medium" />
         </IconButton>
       </Box>
 

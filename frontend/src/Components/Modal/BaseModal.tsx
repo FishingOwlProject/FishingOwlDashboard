@@ -24,14 +24,13 @@ const modalColor = {
 
 type ModalVariant = 'regular' | 'error'
 
-
-type ModalProps = PropsWithChildren & {
+export type BaseModalProps = PropsWithChildren & {
   open: boolean
-  handleClose?: () => void
   headerText: string
   bodyText: string
   variant?: ModalVariant
   maxWidth?: number
+  handleClose?: () => void
 }
 
 export default function BaseModal({
@@ -42,7 +41,7 @@ export default function BaseModal({
   maxWidth,
   variant: modalVariant,
   children
-}: ModalProps) {
+}: BaseModalProps) {
   
   const color = modalColor[modalVariant ?? 'regular']
 

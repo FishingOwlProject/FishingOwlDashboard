@@ -22,6 +22,7 @@ import type { ProtectedCatchCreate } from '../../api/protectedCatch/protectedCat
 import { useCreateProtectedCatchSection } from './components/forms/Create/useCreateProtectedCatchSection.ts'
 import { useState } from 'react'
 import ProtectedCatchesCreateModal from './components/modals/protectedCatchesCreateModal/ProtectedCatchesCreateModal.tsx'
+import ProtectedCatchesTabs from './components/ProtectedCatchesTabs.tsx'
 
 type ProtectedCatchesPageProps = {
   pageContent: ProtectedCatchApiResponse[] | undefined
@@ -168,6 +169,8 @@ export default function ProtectedCatchesPage({
           Podgląd w aplikacji
         </Button>
       </Box>
+      <ProtectedCatchesTabs 
+      />
 
       {pageContent && pageContent.length > 0 && (
         <>
