@@ -1,7 +1,5 @@
 import { Typography } from '@mui/material'
 
-import MainContainer from '../../Components/MainContainer/MainContainer'
-
 import UpdateFishingMethodForm from './FishingMethodForms/Update/UpdateFishingMethodForm'
 
 import type { FishingEntityType } from './FishingTable/useFishingActions'
@@ -22,7 +20,7 @@ export default function UpdateFishingMethodPage({
   id,
 }: UpdateFishingMethodPageProps) {
   return (
-    <MainContainer>
+    <>
       <Typography variant="h1">
         {pageTitles[type]}
       </Typography>
@@ -31,6 +29,6 @@ export default function UpdateFishingMethodPage({
         type={type}
         id={id}
       />
-    </MainContainer>
+    </>
   )
 }

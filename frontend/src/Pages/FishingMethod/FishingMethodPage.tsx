@@ -2,7 +2,6 @@ import AddIcon from '@mui/icons-material/Add'
 import { Button, Typography } from '@mui/material'
 import { useNavigate } from '@tanstack/react-router'
 
-import MainContainer from '../../Components/MainContainer/MainContainer'
 import type { FishingEntityType } from './FishingTable/useFishingActions'
 import FishingDataTable from './FishingTable/FishingDataTable'
 
@@ -98,7 +97,7 @@ export default function FishingMethodPage() {
 
 
   return (
-    <MainContainer>
+    <>
       <Typography variant="h1">
         Zarządzanie metodami połowu
       </Typography>
@@ -188,6 +187,6 @@ export default function FishingMethodPage() {
         errorMessage="Nie udało się pobrać zestawów."
         parentColumnName="Metody i podmetody"
       />
-    </MainContainer>
+    </>
   )
 }

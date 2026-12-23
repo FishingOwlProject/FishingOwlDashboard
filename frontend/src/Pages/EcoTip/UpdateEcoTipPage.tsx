@@ -1,7 +1,6 @@
 import { Typography } from '@mui/material'
 import { useParams } from '@tanstack/react-router'
 
-import MainContainer from '../../Components/MainContainer/MainContainer'
 import UpdateEcoTipForm from './EcoTipForms/Update/UpdateEcoTipForm'
 
 export default function UpdateEcoTipPage() {
@@ -10,7 +9,7 @@ export default function UpdateEcoTipPage() {
   })
 
   return (
-    <MainContainer>
+    <>
       <Typography
         variant="h1"
         sx={{
@@ -21,6 +20,6 @@ export default function UpdateEcoTipPage() {
       </Typography>
 
       <UpdateEcoTipForm ecoTipId={Number(id)} />
-    </MainContainer>
+    </>
   )
 }
