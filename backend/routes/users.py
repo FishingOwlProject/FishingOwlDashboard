@@ -1,21 +1,24 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Cookie, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import String
-from schemas import Token
-from schemas.user import UserLoginRequest
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from auth import REFRESH_TOKEN_EXPIRE_HOURS
+from db import get_db
+from schemas.user import UserLoginRequest, UserRegisterRequest
 from schemas.user.UserResponse import UserResponse
 from services import UsersService
-from schemas.user import UserRegisterRequest
 
-security = HTTPBearer()
 
-from sqlalchemy.ext.asyncio import AsyncSession
-from db import get_db
+security = HTTPBearer(auto_error=False)
 
 router = APIRouter(
     prefix='/api/v1/users',
     tags=['Users']
 )
+
+REFRESH_COOKIE_NAME = 'refresh_token'
+REFRESH_COOKIE_PATH = '/api/v1/users'
+
 
 @router.post(
     '/register',
@@ -41,23 +44,94 @@ async def register(
 )
 async def login(
     user: UserLoginRequest,
+    response: Response,
     db: AsyncSession = Depends(get_db)
 ):
-    token = await UsersService.login_user(user, db)
-    
-    return token
+    result = await UsersService.login_user(user, db)
+
+    response.set_cookie(
+        key=REFRESH_COOKIE_NAME,
+        value=result['refresh_token'],
+        httponly=True,
+        secure=False,
+        samesite='strict',
+        max_age=REFRESH_TOKEN_EXPIRE_HOURS * 3600,
+        path=REFRESH_COOKIE_PATH,
+    )
+
+    response.headers['Cache-Control'] = 'no-store'
+
+    return {
+        'access_token': result['access_token'],
+        'user': result['user'],
+    }
+
 
 @router.post(
     '/validateToken',
     status_code=status.HTTP_200_OK,
 )
-def validate_token(
-       credentials: HTTPAuthorizationCredentials = Depends(security)
+async def validate_token(
+    credentials: HTTPAuthorizationCredentials | None = Depends(
+        security
+    ),
+    db: AsyncSession = Depends(get_db),
 ):
-    token = credentials.credentials
-    user = UsersService.validate_token(token)
+    if not credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail='Access token required',
+        )
+
+    return await UsersService.validate_token(
+        credentials.credentials,
+        db,
+    )
+
+
+@router.post(
+    '/refreshToken',
+    status_code=status.HTTP_200_OK,
+)
+async def refresh_token(
+    response: Response,
+    refresh_token: str | None = Cookie(default=None),
+    db: AsyncSession = Depends(get_db),
+):
+    if not refresh_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail='Refresh token required',
+        )
+
+    result = await UsersService.refresh_access_token(
+        refresh_token,
+        db,
+    )
+
+    response.headers['Cache-Control'] = 'no-store'
 
     return {
-        "valid": True,
-        "user": user
+        'access_token': result['access_token'],
+        'user': result['user'],
+    }
+
+
+@router.post(
+    '/logout',
+    status_code=status.HTTP_200_OK,
+)
+async def logout(
+    response: Response,
+):
+    response.delete_cookie(
+        key=REFRESH_COOKIE_NAME,
+        path=REFRESH_COOKIE_PATH,
+        httponly=True,
+        secure=False,
+        samesite='strict',
+    )
+
+    return {
+        'message': 'Logged out successfully',
     }

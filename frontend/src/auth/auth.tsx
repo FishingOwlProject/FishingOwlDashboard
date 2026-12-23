@@ -1,92 +1,189 @@
-import { Box } from '@mui/material'
-import React, { createContext, useContext, useState, useEffect } from 'react'
-import { loginUser } from '../api/user/loginUser'
+import { Box, CircularProgress } from '@mui/material'
+import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react'
+import { loginUser, type AuthUser } from '../Api/user/loginUser'
+import { validateToken, refreshToken, logoutUser } from '../Api/user/tokenApi'
 import type { UserLogin } from '../api/user/userSchema'
-import { getApiUrl } from '../api/getApiUrl'
 
-interface User {
-  id: number
-  email: string
-}
+
+const TOKEN_KEY = 'auth-token'
 
 export interface AuthState {
   isAuthenticated: boolean
-  user: User | null
+  user: AuthUser | null
   login: (user: UserLogin) => Promise<void>
   logout: () => void
 }
 
-const AuthContext = createContext<AuthState | undefined>(undefined)
+const AuthContext = createContext<AuthState | undefined>(
+  undefined,
+)
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+export function AuthProvider({
+  children,
+}: {
+  children: ReactNode
+}) {
+  const [user, setUser] = useState<AuthUser | null>(null)
+
   const [isLoading, setIsLoading] = useState(true)
 
-   // Restore auth state on app load
+  const sessionVersion = useRef(0)
+
   useEffect(() => {
-    const token = localStorage.getItem('auth-token')
-    if (token) {
-      // Validate token with your API
-      fetch(`${getApiUrl()}/api/v1/users/validateToken`, {
-        headers: { Authorization: `Bearer ${token}` },
-        method: 'POST'
-      })
-        .then((response) => response.json())
-        .then((userData) => {
-          if (userData.valid) {
-            setUser(userData.user)
-            setIsAuthenticated(true)
-          } else {
-            localStorage.removeItem('auth-token')
+    let active = true
+    let checking = false
+
+    const checkAuthentication = async () => {
+      if (checking) {
+        return
+      }
+
+      checking = true
+
+      const version = sessionVersion.current
+
+      const isCurrentSession = () =>
+        active && version === sessionVersion.current
+
+      try {
+        const token = localStorage.getItem(TOKEN_KEY)
+
+        if (!token) {
+          if (isCurrentSession()) {
+            setUser(null)
           }
-        })
-        .catch(() => {
-          console.error('Something went wrong')
-          localStorage.removeItem('auth-token')
-        })
-        .finally(() => {
+
+          return
+        }
+
+        const validatedUser = await validateToken(token)
+
+        if (!isCurrentSession()) {
+          return
+        }
+
+        if (validatedUser) {
+          setUser(validatedUser)
+          return
+        }
+
+        const refreshedSession = await refreshToken()
+
+        if (!isCurrentSession()) {
+          return
+        }
+
+        if (refreshedSession) {
+          localStorage.setItem(
+            TOKEN_KEY,
+            refreshedSession.access_token,
+          )
+
+          setUser(refreshedSession.user)
+
+          return
+        }
+
+        localStorage.removeItem(TOKEN_KEY)
+        setUser(null)
+      } catch {
+        if (isCurrentSession()) {
+          console.error(
+            'Nie udało się zweryfikować sesji.',
+          )
+
+          setUser(null)
+        }
+      } finally {
+        checking = false
+
+        if (isCurrentSession()) {
           setIsLoading(false)
-        })
-    } else {
-      setIsLoading(false)
+        }
+      }
     }
 
-    console.log(token)
+    void checkAuthentication()
+
+    const interval = window.setInterval(() => {
+      if (localStorage.getItem(TOKEN_KEY)) {
+        void checkAuthentication()
+      }
+    }, 60_000)
+
+    const handleFocus = () => {
+      void checkAuthentication()
+    }
+
+    window.addEventListener('focus', handleFocus)
+
+    return () => {
+      active = false
+
+      window.clearInterval(interval)
+
+      window.removeEventListener(
+        'focus',
+        handleFocus,
+      )
+    }
   }, [])
 
-  // Show loading state while checking auth
+  const login = async (credentials: UserLogin) => {
+    const version = ++sessionVersion.current
+
+    const response = await loginUser(credentials)
+
+    if (version !== sessionVersion.current) {
+      return
+    }
+
+    localStorage.setItem(
+      TOKEN_KEY,
+      response.access_token,
+    )
+
+    setUser(response.user)
+  }
+
+  const logout = () => {
+    sessionVersion.current += 1
+
+    localStorage.removeItem(TOKEN_KEY)
+
+    setUser(null)
+
+    void logoutUser().catch(() => {
+      console.error(
+        'Nie udało się usunąć ciasteczka sesji.',
+      )
+    })
+  }
+
   if (isLoading) {
     return (
-      <Box>
-        Sprawdzanie poufności
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '100vh',
+        }}
+      >
+        <CircularProgress />
       </Box>
     )
   }
 
-  const login = async (user: UserLogin) => {
-    // Replace with your authentication logic
-    const response = await loginUser(user)
-
-    if (response) {
-      console.log(response)
-      setUser(response)
-      setIsAuthenticated(true)
-      // Store token for persistence
-      localStorage.setItem('auth-token', response)
-    } else {
-      throw new Error('Authentication failed')
-    }
-  }
-
-  const logout = () => {
-    setUser(null)
-    setIsAuthenticated(false)
-    localStorage.removeItem('auth-token')
-  }
-
   return (
-    <AuthContext.Provider value={{ isAuthenticated, user, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        isAuthenticated: user !== null,
+        user,
+        login,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   )
@@ -94,8 +191,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useAuth() {
   const context = useContext(AuthContext)
+
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider')
+    throw new Error(
+      'useAuth must be used within an AuthProvider',
+    )
   }
+
   return context
 }

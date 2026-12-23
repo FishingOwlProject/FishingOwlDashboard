@@ -8,7 +8,7 @@ import {
 import { fetchRecipeById } from '../../../../Api/recipe/fetchRecipeById'
 import { updateRecipe } from '../../../../Api/recipe/updateRecipe'
 import { createRecipeTranslation } from '../../../../Api/recipe/createRecipeTranslation'
-import type { Recipe } from '../../../../api/recipe/recipeSchema'
+import type { Recipe } from '../../../../Api/recipe/recipeSchema'
 
 import { useAlert } from '../../../../Components/Alerts/useAlert'
 import { useRecipeForm } from '../../../../Components/RecipeForm/useRecipeForm'

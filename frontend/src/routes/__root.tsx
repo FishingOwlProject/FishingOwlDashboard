@@ -1,12 +1,7 @@
 import * as React from 'react'
 import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
+import type { AuthState } from '../auth/auth'
 
-interface AuthState {
-  isAuthenticated: boolean
-  user: { id: number; email: string } | null
-  login: (email: string, password: string) => Promise<void>
-  logout: () => void
-}
 
 interface MyRouterContext {
   auth: AuthState
