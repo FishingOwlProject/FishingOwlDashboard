@@ -4,13 +4,13 @@ import Button from '@mui/material/Button'
 import FormRow from '../Form/FormRow'
 import FormBase from '../Form/FormBase'
 
-import { fishSchema } from '../../api/fish/fishSchema'
 import { withForm } from '../Form/form'
 import { defaultFishValues } from './fishFormTypes'
 import { Language } from '../../hooks/useLanguage'
 import { useOpenModal } from '../Modal/useOpenModal'
 import FishPreviewModal from '../../Pages/Fish/components/Preview/FishPreviewModal'
 import { lightColors } from '../../types/PreviewAppColors'
+import { fishSchema } from '../../Api/fish/fishSchema'
 
 export const languageLabels = [
   {

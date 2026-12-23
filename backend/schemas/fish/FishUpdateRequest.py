@@ -15,12 +15,14 @@ class FishUpdateRequest(BaseModel):
         max_length=255,
     )
 
-    min_protection_length: float = Field(
+    min_protection_length: float | None = Field(
         ge=0,
+        default=None
     )
 
-    max_protection_length: float = Field(
+    max_protection_length: float | None  = Field(
         ge=0,
+        default=None
     )
 
     description: str = Field(

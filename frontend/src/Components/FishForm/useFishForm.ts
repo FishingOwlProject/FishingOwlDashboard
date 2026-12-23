@@ -1,5 +1,5 @@
+import { fishSchema, type Fish } from "../../Api/fish/fishSchema"
 import { useAppForm } from "../Form/form"
-import { fishSchema, type Fish } from "../../api/fish/fishSchema"
 import { defaultFishValues } from "./fishFormTypes"
 
 type UseFishFormOptions = {

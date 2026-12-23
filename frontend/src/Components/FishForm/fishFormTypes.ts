@@ -1,4 +1,4 @@
-import type { Fish } from "../../api/fish/fishSchema";
+import type { Fish } from "../../Api/fish/fishSchema";
 import { Language } from "../../hooks/useLanguage";
 
 export const defaultFishValues: Fish = {
