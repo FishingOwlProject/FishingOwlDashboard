@@ -1,5 +1,5 @@
 import { Box, Button } from '@mui/material';
-import BaseModal from '../../../../Components/Modal/BaseModal';
+import BaseModal from '../../../../../Components/Modal/BaseModal';
 
 type ProtectedCatchesDeleteModalProps = {
   open: boolean

@@ -1,12 +1,12 @@
 import { mutationOptions, useMutation } from '@tanstack/react-query'
 import {
-  deleteProtectedCatchSection,
+  deleteProtectedCatchesSection,
   type DeleteProtectedCatchSectionArguments,
-} from '../../../api/protectedCatch/deleteProtectedCatchSection'
+} from '../../../api/protectedCatch/deleteProtectedCatchesSection'
 
 const deleteProtectedCatchesSectionMutationOptions = mutationOptions({
   mutationFn: ({ id, language }: DeleteProtectedCatchSectionArguments) =>
-    deleteProtectedCatchSection({ id, language }),
+    deleteProtectedCatchesSection({ id, language }),
 })
 
 export const useDeleteProtectedCatchesSection = () => {

@@ -1,7 +1,7 @@
 import { getApiUrl } from "../getApiUrl"
 import type { ProtectedCatchApiResponse } from "./ProtectedCatchApiResponse"
 
-export const fetchProtectedCatches = async (): Promise<ProtectedCatchApiResponse[]> => {
+export const fetchProtectedCatchesSections = async (): Promise<ProtectedCatchApiResponse[]> => {
   const endpoint = `${getApiUrl()}/api/v1/protectedCatches?language=all&publicationStatus=all`
 
   const response = await fetch(endpoint)

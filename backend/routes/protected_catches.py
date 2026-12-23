@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from schemas.protected_catch.ProtectedCatchUpdate import ProtectedCatchUpdate
 from schemas.protected_catch.ProtectedCatchCreate import ProtectedCatchCreate
-from schemas.protected_catch import ProtectedCatchResponse
+from schemas.protected_catch import ProtectedCatchReorder, ProtectedCatchResponse
 from enums import ExclusiveLanguage, Language, PublicationStatus
 
 from services import ProtectedCatchesService
@@ -67,30 +67,12 @@ async def get_protected_catch_by_id(
 @router.post(
     "",
     response_model=ProtectedCatchResponse,
-    status_code=status.HTTP_201_CREATED,
 )
-async def post_section(
+async def create_protected_catch(
     catch: ProtectedCatchCreate,
     db: AsyncSession = Depends(get_db),
 ):
-    return await ProtectedCatchesService.create_protected_catch_entry(
-        catch,
-        db,
-    )
-
-
-@router.patch(
-    "/{catch_id}/publication",
-    status_code=status.HTTP_204_NO_CONTENT,
-)
-async def toggle_recipe_publication(
-    catch_id: int,
-    db: AsyncSession = Depends(get_db),
-):
-    await ProtectedCatchesService.toggle_catch_section_publication(
-        catch_id,
-        db,
-    )
+    return await ProtectedCatchesService.create_protected_catch_entry(catch, db)
 
 
 @router.put(
@@ -120,4 +102,35 @@ async def delete_protected_catch_section(
     await ProtectedCatchesService.delete_protected_catch_section(
         section_id,
         db,
+    )
+
+
+@router.patch(
+    "/{catch_id}/publication",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def toggle_protected_catch_publication(
+    catch_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    result = await ProtectedCatchesService.toggle_catch_section_publication(
+        catch_id,
+        db,
+    )
+
+    return result
+
+@router.patch(
+    "/{section_id}/reorder",
+    response_model=ProtectedCatchResponse,
+)
+async def reorder_protected_catch(
+    section_id: int,
+    payload: ProtectedCatchReorder,
+    db: AsyncSession = Depends(get_db),
+):
+    return await ProtectedCatchesService.reorder_protected_catch_section(
+        section_id=section_id,
+        direction=payload.direction,
+        db=db,
     )

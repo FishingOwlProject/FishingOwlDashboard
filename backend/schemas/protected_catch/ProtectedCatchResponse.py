@@ -12,3 +12,4 @@ class ProtectedCatchResponse(BaseModel):
   section_content: str
   language: str
   is_published: bool
+  orderNumber: int

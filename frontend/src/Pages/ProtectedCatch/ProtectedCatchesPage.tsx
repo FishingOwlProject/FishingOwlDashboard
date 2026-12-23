@@ -1,20 +1,27 @@
 
 import { Box, Button, Typography } from '@mui/material'
 
-import VisibilityIcon from '@mui/icons-material/Visibility'
+import { Add, Visibility as VisibilityIcon } from '@mui/icons-material'
+
+import type { ProtectedCatchApiResponse } from '../../api/protectedCatch/ProtectedCatchApiResponse'
+import { queryClient } from '../../router'
 
 import ProtectedCatchesCards from './components/protectedCatchesCards/ProtectedCatchesCards'
 import ProtectedCatchesPreviewModal from './components/preview/ProtectedCatchesPreviewModal'
+import ProtectedCatchesTogglePublicationStatusModal from './components/protectedCatchesTogglePublicationStatusModal/ProtectedCatchesTogglePublicationStatusModal'
 
-import type { ProtectedCatchApiResponse } from '../../api/protectedCatch/ProtectedCatchApiResponse'
-import ProtectedCatchesDeleteModal from './components/protectedCatchesDeleteModal/ProtectedCatchesDeleteModal'
 import { useOpenPreviedProtectedCatchesModal } from './components/preview/useOpenPreviedProtectedCatchesModal'
-import { useOpenProtectedCatchesDeteleModal } from './components/protectedCatchesDeleteModal/useOpenProtectedCatchesDeteleModal'
 import { useDeleteProtectedCatchesSection } from './hooks/useDeleteProtectedCatchesSection'
-import { useSelectProtectedCatchesSection } from './hooks/useSelectProtectedCatchesSection'
-import type { DeleteProtectedCatchSectionArguments } from '../../api/protectedCatch/deleteProtectedCatchSection'
-import { queryClient } from '../../router'
-import { Add } from '@mui/icons-material'
+import { useToggleProtectedCatchesPublicationStatus } from './hooks/useToggleProtectedCatchesPublicationStatus'
+import { useProtectedCatchesModal } from './hooks/useProtectedCatchesModal'
+import { useReorderProtectedCatchesSection } from './hooks/useReorderProtectedCatchesSection'
+import { useUpdateProtectedCatchSection } from './hooks/useUpdateProtectedCatchSection'
+import type { ProtectedCatchUpdate } from '../../api/protectedCatch/protectedCatchUpdateSchema.ts'
+import ProtectedCatchesDeleteModal from './components/modals/protectedCatchesDeleteModal/ProtectedCatchesDeleteModal.tsx'
+import type { ProtectedCatchCreate } from '../../api/protectedCatch/protectedCatchCreateSchema.ts'
+import { useCreateProtectedCatchSection } from './components/forms/Create/useCreateProtectedCatchSection.ts'
+import { useState } from 'react'
+import ProtectedCatchesCreateModal from './components/modals/protectedCatchesCreateModal/ProtectedCatchesCreateModal.tsx'
 
 type ProtectedCatchesPageProps = {
   pageContent: ProtectedCatchApiResponse[] | undefined
@@ -23,48 +30,108 @@ type ProtectedCatchesPageProps = {
 export default function ProtectedCatchesPage({
   pageContent,
 }: ProtectedCatchesPageProps) {
-  const { 
-    selectedProtectedCatchesSection, 
-    setSelectedProtectedCatchesSection 
-  } = useSelectProtectedCatchesSection()
-  
-  const { 
-    handleClosePreview, 
-    handleOpenPreview, 
-    previewOpen 
-  } = useOpenPreviedProtectedCatchesModal()
-  
-  const { 
-    handleClose, 
-    handleOpen, 
-    modalOpen 
-  } = useOpenProtectedCatchesDeteleModal()
-  
-  const { deleteProtectedCatchesSectionMutation } = useDeleteProtectedCatchesSection()
+  const {
+    modal,
+    openDeleteModal,
+    openPublicationStatusModal,
+    closeModal,
+  } = useProtectedCatchesModal()
 
-  const handleOpenDeleteModal = (section: DeleteProtectedCatchSectionArguments) => {
-    setSelectedProtectedCatchesSection(section)
-    handleOpen()
+  const {
+    previewOpen,
+    handleOpenPreview,
+    handleClosePreview,
+  } = useOpenPreviedProtectedCatchesModal()
+
+  const [createModalOpen, setCreateModalOpen] = useState(false)
+
+  const { createProtectedCatchSectionMutation } =
+    useCreateProtectedCatchSection()
+
+  const handleCreate = async (
+    values: ProtectedCatchCreate
+  ): Promise<void> => {
+    await createProtectedCatchSectionMutation.mutateAsync(values)
+
+    await queryClient.invalidateQueries({
+      queryKey: ['protectedCatches'],
+    })
+
+    setCreateModalOpen(false)
   }
 
-  const handleDelete = () => {
-    if(!selectedProtectedCatchesSection) return
+  const { deleteProtectedCatchesSectionMutation } =
+    useDeleteProtectedCatchesSection()
 
-    deleteProtectedCatchesSectionMutation.mutate(selectedProtectedCatchesSection, {
+  const { togglePublicationStatusMutation } =
+    useToggleProtectedCatchesPublicationStatus()
+
+  const handleDelete = () => {
+    if (modal?.type !== 'delete') return
+
+    deleteProtectedCatchesSectionMutation.mutate(modal.section, {
       onSuccess: async () => {
         await queryClient.invalidateQueries({
-          queryKey: ['protectedCatches']
+          queryKey: ['protectedCatches'],
         })
-        
-        handleClose()
-        setSelectedProtectedCatchesSection(null)
+
+        closeModal()
       },
     })
   }
 
-  const handleCancelDeleteModal = () => {
-    setSelectedProtectedCatchesSection(null)
-    handleClose()
+  const handleTogglePublicationStatus = () => {
+    if (modal?.type !== 'publicationStatus') return
+
+    togglePublicationStatusMutation.mutate(modal.section, {
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: ['protectedCatches'],
+        })
+
+        closeModal()
+      },
+    })
+  }
+
+  const { reorderProtectedCatchesSectionMutation } = useReorderProtectedCatchesSection()
+
+  const handleReorder = (
+    id: number,
+    direction: 'up' | 'down'
+  ) => {
+    reorderProtectedCatchesSectionMutation.mutate(
+      { id, direction },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({
+            queryKey: ['protectedCatches'],
+          })
+        },
+      }
+    )
+  }
+
+  const { updateProtectedCatchSectionMutation } =
+  useUpdateProtectedCatchSection()
+
+  const handleUpdate = (
+    id: number,
+    values: ProtectedCatchUpdate
+  ) => {
+    updateProtectedCatchSectionMutation.mutateAsync(
+      {
+        id,
+        data: values,
+      },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({
+            queryKey: ['protectedCatches'],
+          })
+        },
+      }
+    )
   }
 
   return (
@@ -78,14 +145,15 @@ export default function ProtectedCatchesPage({
           display: 'flex',
           gap: 2,
           flexWrap: 'wrap',
-          py: 3
+          py: 3,
         }}
       >
         <Button
+          onClick={() => setCreateModalOpen(true)}
           variant="contained"
           startIcon={<Add />}
           color="primary"
-          size='large'
+          size="large"
         >
           Utwórz kolejną sekcję
         </Button>
@@ -94,37 +162,57 @@ export default function ProtectedCatchesPage({
           variant="outlined"
           startIcon={<VisibilityIcon />}
           color="info"
-          size='large'
+          size="large"
           onClick={handleOpenPreview}
         >
           Podgląd w aplikacji
         </Button>
       </Box>
-      
-      {
-        !pageContent || pageContent.length === 0
-          ? null
-          :
-          <>     
-            <ProtectedCatchesCards
-              handleOpenDeleteModal={handleOpenDeleteModal}
-              pageContent={pageContent}
-            />
-    
-            <ProtectedCatchesPreviewModal
-              handleClose={handleClosePreview}
-              protectedCatches={pageContent}
-              open={previewOpen}
-            />
-    
-            <ProtectedCatchesDeleteModal
-              isDeleting={deleteProtectedCatchesSectionMutation.isPending}
-              handleCancel={handleCancelDeleteModal}
-              handleDelete={handleDelete}
-              open={modalOpen}
-            />
-          </>
-      }
+
+      {pageContent && pageContent.length > 0 && (
+        <>
+          <ProtectedCatchesCards
+            pageContent={pageContent}
+            handleOpenDeleteModal={openDeleteModal}
+            handleOpenPublicationStatusModal={openPublicationStatusModal}
+            handleReorder={handleReorder}
+            handleUpdate={handleUpdate}
+            isReordering={reorderProtectedCatchesSectionMutation.isPending}
+            isUpdating={updateProtectedCatchSectionMutation.isPending}
+          />
+
+          <ProtectedCatchesPreviewModal
+            handleClose={handleClosePreview}
+            protectedCatches={pageContent}
+            open={previewOpen}
+          />
+        </>
+      )}
+
+      {modal?.type === 'delete' && (
+        <ProtectedCatchesDeleteModal
+          open
+          handleCancel={closeModal}
+          handleDelete={handleDelete}
+          isDeleting={deleteProtectedCatchesSectionMutation.isPending}
+        />
+      )}
+
+      {modal?.type === 'publicationStatus' && (
+        <ProtectedCatchesTogglePublicationStatusModal
+          open
+          handleCancel={closeModal}
+          handleConfirm={handleTogglePublicationStatus}
+          isUpdating={togglePublicationStatusMutation.isPending}
+        />
+      )}
+
+      <ProtectedCatchesCreateModal
+        open={createModalOpen}
+        onClose={() => setCreateModalOpen(false)}
+        onCreate={handleCreate}
+        loading={createProtectedCatchSectionMutation.isPending}
+      />
     </>
   )
 }

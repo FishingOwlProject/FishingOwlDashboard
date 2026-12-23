@@ -1,1 +1,2 @@
 from .ProtectedCatchResponse import ProtectedCatchResponse
+from .ProtectedCatchReorder import ProtectedCatchReorder

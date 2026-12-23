@@ -80,11 +80,14 @@ const colors: PreviewAppColors =
           </Typography>
         ) : (
           protectedCatches.map((section) => (
-            <ProtectedCatchSection
-              key={section.id}
-              section={section}
-              textColor={theme.text}
-            />
+            section.isPublished
+            ?
+              <ProtectedCatchSection
+                key={section.id}
+                section={section}
+                textColor={theme.text}
+              />
+            : null
           ))
         )}
       </Box>

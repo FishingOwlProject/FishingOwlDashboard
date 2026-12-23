@@ -10,4 +10,5 @@ class ProtectedCatchUpdate(BaseModel):
   
   section_title: str = Field(min_length=8, max_length=128)
   section_content: str = Field(min_length=10)
+  orderNumber: int | None = Field(default=None, ge=0)
   is_published: bool

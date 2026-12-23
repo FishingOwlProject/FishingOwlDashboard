@@ -4,12 +4,11 @@ import { useNavigate } from '@tanstack/react-router'
 import { Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material'
 
 import { materialFilesQueryKey } from '../../Api/material/materialFiles'
-import { uploadMaterial } from '../../Api/material/uploadMaterial'
 import FormBase from '../../Components/Form/FormBase'
 import FormRow from '../../Components/Form/FormRow'
 import { ButtonLink } from '../../Components/Links/ButtonLink'
-import MainContainer from '../../Components/MainContainer/MainContainer'
 import MaterialPreviewModal, { getMaterialType } from './MaterialPreviewModal'
+import { uploadMaterial } from '../../api/material/uploadMaterial'
 
 const fileInputSx = {
   '&::file-selector-button': {
@@ -75,7 +74,7 @@ export default function CreateMaterialPage() {
   }
 
   return (
-    <MainContainer>
+    <>
       <Typography variant="h1" sx={{ fontWeight: 400 }}>
         Dodaj materiał
       </Typography>
@@ -220,6 +219,6 @@ export default function CreateMaterialPage() {
       <ButtonLink to="/material" variant="outlined">
         Wróć do materiałów
       </ButtonLink>
-    </MainContainer>
+    </>
   )
 }

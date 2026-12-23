@@ -6,4 +6,5 @@ export type ProtectedCatchApiResponse = {
   sectionContent: string
   language: Language
   isPublished: boolean
+  orderNumber: number
 }

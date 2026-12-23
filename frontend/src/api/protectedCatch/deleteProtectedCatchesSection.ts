@@ -6,7 +6,7 @@ export type DeleteProtectedCatchSectionArguments = {
   language: Language
 }
 
-export const deleteProtectedCatchSection = async ({
+export const deleteProtectedCatchesSection = async ({
   id,
   language
 }: DeleteProtectedCatchSectionArguments) => {
