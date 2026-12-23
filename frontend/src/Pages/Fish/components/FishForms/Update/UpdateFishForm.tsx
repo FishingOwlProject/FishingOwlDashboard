@@ -1,7 +1,10 @@
-import CustomAlert from "../../../../../Components/Alerts/CustomAlert";
-import { FishForm, selectLanguageLabels } from "../../../../../Components/FishForm/FishForm";
-import { Language } from "../../../../../hooks/useLanguage";
-import { useUpdateFishForm } from "./useUpdateFishForm";
+import { Alert, CircularProgress } from '@mui/material'
+
+import { useQuery } from '@tanstack/react-query'
+
+import { FishForm } from '../../../../../Components/FishForm/FishForm'
+
+import { fetchVersions } from '../../../../../Components/FishForm/fishFormApi'
 
 type UpdateFishFormProps = {
   fishId: number
@@ -10,24 +13,31 @@ type UpdateFishFormProps = {
 
 export default function UpdateFishForm({
   fishId,
-  language
 }: UpdateFishFormProps) {
-  const { alert, form, mutation } = useUpdateFishForm(fishId, language)
+  const query = useQuery({
+    queryKey: ['fish-editor', fishId],
+    queryFn: () => fetchVersions(fishId),
+    gcTime: 0,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  })
 
-  const languages = selectLanguageLabels([language as Language])
+  if (query.isPending) {
+    return <CircularProgress />
+  }
+
+  if (query.isError) {
+    return (
+      <Alert severity="error">
+        Nie udało się pobrać danych ryby.
+      </Alert>
+    )
+  }
 
   return (
-    <>
-      <FishForm 
-        form={form}
-        loading={mutation.isPending}
-        buttonText='Zapisz zmiany'
-        languages={languages}
-      />
-
-      <CustomAlert 
-        {...alert}
-      />
-    </>
+    <FishForm
+      key={fishId}
+      initial={query.data}
+    />
   )
 }

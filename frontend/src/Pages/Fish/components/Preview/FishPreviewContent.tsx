@@ -1,18 +1,19 @@
-
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 
-import StarIcon from '@mui/icons-material/Star'
+import StarIcon from '@mui/icons-material/StarBorder'
 import FishIcon from '@mui/icons-material/SetMeal'
 import HandIcon from '@mui/icons-material/BackHand'
 import ShieldIcon from '@mui/icons-material/VerifiedUser'
 
 import DetailSection from './DetailSection'
+
 import { getFishPreviewStyles } from './previewStyles'
-import type { Fish } from '../../../../api/fish/fishSchema'
+import { useCreateFishPreviewImageUrl } from './useCreateFishPreviewImageUrl'
+
+import type { Fish } from '../../../../Api/fish/fishSchema'
 import type { PreviewAppColors } from '../../../../types/PreviewAppColors'
 import type { Language } from '../../../../hooks/useLanguage'
-import { useCreateFishPreviewImageUrl } from './useCreateFishPreviewImageUrl'
 
 type FishPreviewContentProps = {
   fish: Fish
@@ -23,41 +24,43 @@ type FishPreviewContentProps = {
 export default function FishPreviewContent({
   fish,
   colors,
-  language
+  language,
 }: FishPreviewContentProps) {
-  const image_url =useCreateFishPreviewImageUrl(fish)
+  const imageUrl = useCreateFishPreviewImageUrl(fish)
 
   const styles = getFishPreviewStyles(colors)
 
-  const minUnit = fish?.minProtectionLength === 0  || fish?.minProtectionLength === null && language == 'en'
-    ? 'None'
-    : fish?.minProtectionLength == 0 && language == 'pl'
-      ? 'Brak'
-      : `${fish.minProtectionLength} cm`
-  
-  const maxUnit = fish?.maxProtectionLength == 0 || fish.maxProtectionLength === null && language == 'en'
-    ? 'None'
-    : fish?.maxProtectionLength == 0 && language == 'pl'
-      ? 'Brak'
-      : `${fish.maxProtectionLength} cm`
+  const lengthLabel = (length: number | null) =>
+    length
+      ? `${length} cm`
+      : language === 'pl'
+        ? 'Brak'
+        : 'None'
 
-  const minProtectionLength = language == 'en' 
-    ? `Minimum protection length: ${minUnit}`
-    : `Minimalny wymiar ochronny: ${minUnit}`
+  const minUnit = lengthLabel(fish.minProtectionLength)
+  const maxUnit = lengthLabel(fish.maxProtectionLength)
 
-  const maxProtectionLength = language == 'en'
-    ? `Maximum protection length: ${maxUnit}`
-    : `Maksymalny wymiar ochronny: ${maxUnit}`
+  const minProtectionLength =
+    language === 'en'
+      ? `Minimum protection length: ${minUnit}`
+      : `Minimalny wymiar ochronny: ${minUnit}`
+
+  const maxProtectionLength =
+    language === 'en'
+      ? `Maximum protection length: ${maxUnit}`
+      : `Maksymalny wymiar ochronny: ${maxUnit}`
 
   return (
     <Box sx={styles.screen}>
       <Box sx={styles.heroImageContainer}>
-        <Box
-          component="img"
-          src={image_url}
-          alt="Fish"
-          sx={styles.heroImage}
-        />
+        {imageUrl && (
+          <Box
+            component="img"
+            src={imageUrl}
+            alt={fish.name}
+            sx={styles.heroImage}
+          />
+        )}
 
         <Box sx={styles.imageOverlay} />
 
@@ -73,11 +76,9 @@ export default function FishPreviewContent({
       <Box sx={styles.mainCard}>
         <Box sx={styles.infoBlock}>
           <Typography sx={styles.infoTitle}>
-            { 
-              language == 'en'
+            {language === 'en'
               ? 'Description'
-              : 'Opis' 
-            }
+              : 'Opis'}
           </Typography>
 
           <Typography sx={styles.description}>
@@ -87,11 +88,9 @@ export default function FishPreviewContent({
 
         <Box sx={styles.infoBlock}>
           <Typography sx={styles.infoTitle}>
-            { 
-              language == 'en'
-              ? 'Occurence'
-              : 'Występowania' 
-            }
+            {language === 'en'
+              ? 'Occurrence'
+              : 'Występowanie'}
           </Typography>
 
           <Typography sx={styles.description}>
@@ -101,11 +100,9 @@ export default function FishPreviewContent({
 
         <Box sx={styles.infoBlock}>
           <Typography sx={styles.infoTitle}>
-            { 
-              language == 'en'
+            {language === 'en'
               ? 'Appearance'
-              : 'Wygląd' 
-            }
+              : 'Wygląd'}
           </Typography>
 
           <Typography sx={styles.description}>
@@ -115,10 +112,10 @@ export default function FishPreviewContent({
       </Box>
 
       <DetailSection
-        title= { 
-          language == 'en'
-          ? 'Preferences'
-          : 'Preferencje' 
+        title={
+          language === 'en'
+            ? 'Preferences'
+            : 'Preferencje'
         }
         icon={FishIcon}
         colors={colors}
@@ -127,10 +124,10 @@ export default function FishPreviewContent({
       </DetailSection>
 
       <DetailSection
-        title={ 
-          language == 'en'
-          ? 'Handling'
-          : 'Obchodzenie się' 
+        title={
+          language === 'en'
+            ? 'Handling'
+            : 'Obchodzenie się'
         }
         icon={HandIcon}
         colors={colors}
@@ -139,10 +136,10 @@ export default function FishPreviewContent({
       </DetailSection>
 
       <DetailSection
-        title={ 
-          language == 'en'
-          ? 'Protection in Poland'
-          : 'Ochrona w Polsce' 
+        title={
+          language === 'en'
+            ? 'Protection in Poland'
+            : 'Ochrona w Polsce'
         }
         icon={ShieldIcon}
         colors={colors}

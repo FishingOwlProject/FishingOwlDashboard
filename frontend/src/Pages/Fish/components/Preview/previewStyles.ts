@@ -1,14 +1,15 @@
-import type { PreviewAppColors } from "../../../../types/PreviewAppColors";
+import type { PreviewAppColors } from '../../../../types/PreviewAppColors'
 
-export const getFishPreviewStyles = (colors: PreviewAppColors) => ({
+export const getFishPreviewStyles = (
+  colors: PreviewAppColors,
+) => ({
   screen: {
     display: 'flex',
     flexDirection: 'column',
     gap: 1.75,
     backgroundColor: colors.background.app,
     color: colors.text.main,
-    maxHeight: '75vh',
-    overflowY: 'auto',
+    overflowWrap: 'anywhere',
     p: 2,
     borderRadius: 2,
   },
@@ -17,6 +18,7 @@ export const getFishPreviewStyles = (colors: PreviewAppColors) => ({
     position: 'relative',
     width: '100%',
     height: 280,
+    backgroundColor: colors.background.primarySoft,
     borderRadius: 2,
     overflow: 'hidden',
     flexShrink: 0,
@@ -34,8 +36,9 @@ export const getFishPreviewStyles = (colors: PreviewAppColors) => ({
     bottom: 0,
     left: 0,
     right: 0,
-    height: 60,
-    background: colors.background.overlay,
+    height: '100%',
+    backgroundImage:
+      'linear-gradient(transparent, rgba(0,0,0,.62))',
   },
 
   fishName: {
@@ -43,7 +46,10 @@ export const getFishPreviewStyles = (colors: PreviewAppColors) => ({
     bottom: 10,
     left: 20,
     color: colors.text.onPrimary,
-    fontSize: 36,
+    right: 72,
+    maxHeight: '90%',
+    overflowY: 'auto',
+    fontSize: 30,
     fontWeight: 700,
     textShadow: '1px 2px 4px rgba(0, 0, 0, 0.35)',
   },
@@ -117,7 +123,8 @@ export const getFishPreviewStyles = (colors: PreviewAppColors) => ({
 
   sectionTitle: {
     color: colors.text.main,
-    fontSize: 22,
+    flex: 1,
+    fontSize: 20,
     fontWeight: 700,
   },
 

@@ -3,7 +3,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-
+import { useSaveSuccess } from '../../../../Components/Alerts/SaveSuccessProvider'
 import { fishingMethodApi } from '../../../../Api/fishingMethod/fishingMethodApi'
 import { fishingTechniqueApi } from '../../../../Api/fishingTechnique/fishingTechniqueApi'
 import { fishingRigApi } from '../../../../Api/fishingRig/fishingRigApi'
@@ -48,7 +48,8 @@ export const useUpdateFishingMethodForm = (
 ) => {
   const queryClient = useQueryClient()
 
-  const { alert, showSuccess, showError } = useAlert()
+  const { alert, showError } = useAlert()
+  const { goToTable } = useSaveSuccess()
 
   const queryKey = ['fishingEntry', type, id] as const
 
@@ -307,7 +308,10 @@ export const useUpdateFishingMethodForm = (
         queryKey,
       })
 
-      showSuccess(successMessages[type])
+      await goToTable(
+        '/fishingMethod',
+        successMessages[type],
+      )
     },
 
     onError: async (error: Error) => {

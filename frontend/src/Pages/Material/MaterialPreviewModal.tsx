@@ -1,23 +1,26 @@
+import { useState } from 'react'
+
+import { Box, Button, Stack, Typography } from '@mui/material'
+
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
-import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
-import OpenInNewIcon from '@mui/icons-material/OpenInNew'
-import PlayCircleOutlineIcon from '@mui/icons-material/PlayArrow'
+import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import StarOutlineIcon from '@mui/icons-material/StarBorder'
-import { Box, Button, Stack, Typography } from '@mui/material'
-import { useEffect, useState } from 'react'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 
 import BaseModal from '../../Components/Modal/BaseModal'
-import { lightColors as colors } from '../../types/PreviewAppColors'
 
-type MaterialType = 'pdf' | 'video' | 'image'
+import { lightColors, darkColors } from '../../types/PreviewAppColors'
 
-export function getMaterialType(file: File | null): MaterialType | null {
+import type { MaterialType } from '../../Api/material/materialFiles'
+
+export function getMaterialType(
+  file: File | null,
+): MaterialType | null {
   const name = file?.name.toLowerCase() ?? ''
 
   if (name.endsWith('.pdf')) return 'pdf'
   if (name.endsWith('.mp4')) return 'video'
-  if (/\.(jpe?g|png|webp)$/.test(name)) return 'image'
 
   return null
 }
@@ -26,7 +29,6 @@ const labels = {
   pl: {
     pdf: 'Poradniki PDF',
     video: 'Filmy',
-    image: 'Zdjęcie',
     unknown: 'Wybierz plik materiału',
     untitled: 'Tytuł materiału',
     back: 'Edukacja',
@@ -37,7 +39,6 @@ const labels = {
   en: {
     pdf: 'PDF guides',
     video: 'Videos',
-    image: 'Image',
     unknown: 'Select a material file',
     untitled: 'Material title',
     back: 'Education',
@@ -47,46 +48,58 @@ const labels = {
   },
 }
 
+type MaterialPreviewModalProps = {
+  data: FormData
+  onClose: () => void
+  existingType?: MaterialType
+}
+
 export default function MaterialPreviewModal({
   data,
   onClose,
-}: {
-  data: FormData
-  onClose: () => void
-}) {
-  const [language, setLanguage] = useState<'pl' | 'en'>('pl')
-  const [view, setView] = useState<'card' | 'details'>('card')
-  const [imageUrl, setImageUrl] = useState<string | null>(null)
+  existingType,
+}: MaterialPreviewModalProps) {
+  const [language, setLanguage] =
+    useState<'pl' | 'en'>('pl')
+
+  const [view, setView] =
+    useState<'card' | 'details'>('card')
+
+  const [darkMode, setDarkMode] = useState(false)
+
+  const colors = darkMode ? darkColors : lightColors
 
   const copy = labels[language]
+
   const file = data.get('file')
-  const thumbnail = data.get('thumbnail')
-  const type = getMaterialType(file instanceof File ? file : null)
-  const image = type === 'image' && file instanceof File
-    ? file
-    : thumbnail instanceof File && thumbnail.size > 0
-      ? thumbnail
-      : null
 
-  useEffect(() => {
-    if (!image) return
+  const type =
+    file instanceof File && file.name
+      ? getMaterialType(file)
+      : existingType ?? null
 
-    const url = URL.createObjectURL(image)
-    setImageUrl(url)
+  const title =
+    String(
+      data.get(`title_${language}`) ?? '',
+    ).trim() || copy.untitled
 
-    return () => URL.revokeObjectURL(url)
-  }, [image])
+  const description = String(
+    data.get(`description_${language}`) ?? '',
+  ).trim()
 
-  const title = String(data.get(`title_${language}`) ?? '').trim() || copy.untitled
-  const description = String(data.get(`description_${language}`) ?? '').trim()
-  const level = data.get('level') === 'advanced' ? copy.advanced : copy.beginner
-  const TypeIcon = type === 'pdf'
-    ? DescriptionOutlinedIcon
-    : type === 'video' ? PlayCircleOutlineIcon : ImageOutlinedIcon
+  const level =
+    data.get('level') === 'advanced'
+      ? copy.advanced
+      : copy.beginner
+
+  const TypeIcon =
+    type === 'video'
+      ? PlayArrowIcon
+      : DescriptionOutlinedIcon
 
   const isCard = view === 'card'
 
-  const previewImage = (
+  const previewIcon = (
     <Box
       sx={{
         aspectRatio: isCard ? 1.35 : 1.65,
@@ -98,15 +111,14 @@ export default function MaterialPreviewModal({
         borderRadius: isCard ? 0 : '8px',
       }}
     >
-      {imageUrl ? (
-        <Box
-          component="img"
-          src={imageUrl}
-          alt=""
-          sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+      {type ? (
+        <TypeIcon
+          sx={{ fontSize: isCard ? 34 : 48 }}
         />
       ) : (
-        <TypeIcon sx={{ fontSize: isCard ? 34 : 48 }} />
+        <Typography sx={{ p: 2 }}>
+          {copy.unknown}
+        </Typography>
       )}
     </Box>
   )
@@ -118,26 +130,71 @@ export default function MaterialPreviewModal({
       headerText="Podgląd materiału"
       bodyText="Sprawdź wygląd materiału przed zapisaniem."
     >
-      <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: 'wrap' }}>
+      <Stack
+        direction="row"
+        sx={{
+          mt: 2,
+          gap: 1,
+          flexWrap: 'wrap',
+        }}
+      >
         <Button
-          aria-pressed={isCard}
+          type="button"
           variant={isCard ? 'contained' : 'outlined'}
           onClick={() => setView('card')}
         >
           Karta
         </Button>
+
         <Button
-          aria-pressed={!isCard}
+          type="button"
           variant={!isCard ? 'contained' : 'outlined'}
           onClick={() => setView('details')}
         >
           Szczegóły
         </Button>
-        <Button aria-pressed={language === 'pl'} onClick={() => setLanguage('pl')}>
+      </Stack>
+
+      <Stack
+        direction="row"
+        sx={{
+          mt: 2,
+          gap: 1,
+          flexWrap: 'wrap',
+        }}
+      >
+        <Button
+          type="button"
+          variant={
+            language === 'pl'
+              ? 'contained'
+              : 'outlined'
+          }
+          onClick={() => setLanguage('pl')}
+        >
           Polski
         </Button>
-        <Button aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>
+
+        <Button
+          type="button"
+          variant={
+            language === 'en'
+              ? 'contained'
+              : 'outlined'
+          }
+          onClick={() => setLanguage('en')}
+        >
           Angielski
+        </Button>
+
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={() =>
+            setDarkMode((previous) => !previous)
+          }
+        >
+          {darkMode ? 'Jasny motyw' : 'Ciemny motyw'}
         </Button>
       </Stack>
 
@@ -145,7 +202,15 @@ export default function MaterialPreviewModal({
         Poziom · {level}
       </Typography>
 
-      <Box sx={{ mt: 2, p: 2, borderRadius: 2, bgcolor: colors.background.app }}>
+      <Box
+        sx={{
+          mt: 2,
+          p: 2,
+          borderRadius: 2,
+          bgcolor: colors.background.app,
+          color: colors.text.main,
+        }}
+      >
         {isCard ? (
           <Box
             sx={{
@@ -157,7 +222,8 @@ export default function MaterialPreviewModal({
               overflow: 'hidden',
             }}
           >
-            {previewImage}
+            {previewIcon}
+
             <Stack spacing={1} sx={{ p: 1.5 }}>
               <Typography
                 sx={{
@@ -174,7 +240,14 @@ export default function MaterialPreviewModal({
               >
                 {title}
               </Typography>
-              <Typography sx={{ color: colors.primary, fontSize: 12, fontWeight: 600 }}>
+
+              <Typography
+                sx={{
+                  color: colors.primary,
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
                 {type ? copy[type] : copy.unknown}
               </Typography>
             </Stack>
@@ -182,17 +255,26 @@ export default function MaterialPreviewModal({
         ) : (
           <Stack spacing={2.5}>
             <Button
+              type="button"
               startIcon={<ChevronLeftIcon />}
               onClick={() => setView('card')}
-              sx={{ alignSelf: 'flex-start', color: colors.primary, textTransform: 'none' }}
+              sx={{
+                alignSelf: 'flex-start',
+                color: colors.primary,
+                textTransform: 'none',
+              }}
             >
               {copy.back}
             </Button>
 
-            {previewImage}
+            {previewIcon}
 
             <Stack spacing={1}>
-              <Stack direction="row" spacing={1.5} sx={{ justifyContent: 'space-between' }}>
+              <Stack
+                direction="row"
+                spacing={1.5}
+                sx={{ justifyContent: 'space-between' }}
+              >
                 <Typography
                   sx={{
                     minWidth: 0,
@@ -204,21 +286,27 @@ export default function MaterialPreviewModal({
                 >
                   {title}
                 </Typography>
-                <StarOutlineIcon sx={{ color: colors.favorite, flexShrink: 0 }} />
+
+                <StarOutlineIcon
+                  sx={{
+                    color: colors.favorite,
+                    flexShrink: 0,
+                  }}
+                />
               </Stack>
 
               {description && (
-                <Typography sx={{ color: colors.text.muted, whiteSpace: 'pre-wrap' }}>
+                <Typography
+                  sx={{
+                    color: colors.text.main,
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
                   {description}
                 </Typography>
               )}
             </Stack>
-
-            {description && (
-              <Typography sx={{ color: colors.text.main, whiteSpace: 'pre-wrap' }}>
-                {description}
-              </Typography>
-            )}
 
             {type && (
               <Box

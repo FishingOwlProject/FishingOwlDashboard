@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef } from 'react'
-
+import { useSaveSuccess } from '../../../../Components/Alerts/SaveSuccessProvider'
 import { createRecipe } from '../../../../Api/recipe/createRecipe'
 import { createRecipeTranslation } from '../../../../Api/recipe/createRecipeTranslation'
 import { useRecipeForm } from '../../../../Components/RecipeForm/useRecipeForm'
@@ -13,7 +13,8 @@ import type {
 
 export const useCreateRecipeForm = () => {
   const queryClient = useQueryClient()
-  const { alert, showSuccess, showError } = useAlert()
+  const { alert, showError } = useAlert()
+  const { goToTable } = useSaveSuccess()
 
   const savedRecipe = useRef<{
     id: number
@@ -69,8 +70,10 @@ export const useCreateRecipeForm = () => {
         queryKey: ['recipes'],
       })
 
-      showSuccess('Przepis został dodany.')
-      form.reset()
+      await goToTable(
+        '/recipe',
+        'Przepis został dodany.',
+      )
     },
 
     onError: async (error: Error) => {

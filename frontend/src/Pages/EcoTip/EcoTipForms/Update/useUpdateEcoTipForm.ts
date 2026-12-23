@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-
+import { useSaveSuccess } from '../../../../Components/Alerts/SaveSuccessProvider'
 import { updateEcoTip } from '../../../../Api/ecoTip/updateEcoTip'
 import { createEcoTipTranslation } from '../../../../Api/ecoTip/createEcoTipTranslation'
 import type { EcoTip } from '../../../../Api/ecoTip/ecoTipSchema'
@@ -65,7 +65,8 @@ export const useUpdateEcoTipForm = (
 ) => {
   const queryClient = useQueryClient()
 
-  const { alert, showSuccess, showError } = useAlert()
+  const { alert, showError } = useAlert()
+  const { goToTable } = useSaveSuccess()
 
   const initialValues = useRef<EcoTipFormValues>({
     pl: toFormValues(data.pl),
@@ -159,13 +160,16 @@ export const useUpdateEcoTipForm = (
       return plChanged || enChanged
     },
 
-    onSuccess: (hasChanges) => {
+    onSuccess: async (hasChanges) => {
       if (!hasChanges) {
         showError('Nie wprowadzono żadnych zmian.')
         return
       }
 
-      showSuccess('Porada ekologiczna została zaktualizowana.')
+      await goToTable(
+        '/ecoTip',
+        'Porada ekologiczna została zaktualizowana.',
+      )
     },
 
     onError: (error: Error) => {

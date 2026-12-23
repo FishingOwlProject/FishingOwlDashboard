@@ -1,6 +1,12 @@
+import { useState } from 'react'
 
+import ButtonBase from '@mui/material/ButtonBase'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+
+import ExpandMore from '@mui/icons-material/ExpandMore'
+import ExpandLess from '@mui/icons-material/ExpandLess'
+
 import type { SvgIconComponent } from '@mui/icons-material'
 
 import { getFishPreviewStyles } from './previewStyles'
@@ -19,6 +25,8 @@ export default function DetailSection({
   icon: Icon,
   colors,
 }: DetailSectionProps) {
+  const [expanded, setExpanded] = useState(false)
+
   const styles = getFishPreviewStyles(colors)
 
   const content = Array.isArray(children)
@@ -27,17 +35,47 @@ export default function DetailSection({
 
   return (
     <Box sx={styles.sectionCard}>
-      <Box sx={styles.sectionHeader}>
-        <Box sx={styles.sectionIconContainer}>
-          <Icon sx={{ fontSize: 28, color: colors.primary }} />
+      <ButtonBase
+        type="button"
+        aria-expanded={expanded}
+        onClick={() =>
+          setExpanded((value) => !value)
+        }
+        sx={{
+          ...styles.sectionHeader,
+          width: '100%',
+          textAlign: 'left',
+        }}
+      >
+        <Box
+          component="span"
+          sx={styles.sectionIconContainer}
+        >
+          <Icon
+            sx={{
+              fontSize: 28,
+              color: colors.primary,
+            }}
+          />
         </Box>
 
-        <Typography sx={styles.sectionTitle}>
+        <Typography
+          component="span"
+          sx={styles.sectionTitle}
+        >
           {title}
         </Typography>
-      </Box>
 
-      <Box sx={styles.sectionContent}>
+        {expanded ? <ExpandLess /> : <ExpandMore />}
+      </ButtonBase>
+
+      <Box
+        hidden={!expanded}
+        sx={{
+          ...styles.sectionContent,
+          display: expanded ? 'flex' : 'none',
+        }}
+      >
         {content.map((paragraph, index) => (
           <Typography
             key={index}

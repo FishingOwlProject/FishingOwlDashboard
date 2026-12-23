@@ -1,72 +1,144 @@
 import { getApiUrl } from '../getApiUrl'
 
+export type MaterialType = 'pdf' | 'video'
+
+export type MaterialLevel = 'beginner' | 'advanced'
+
 export type MaterialFile = {
   id: number
   title: string
-  type: string
+  description: string
+  type: MaterialType
   file_url: string
-  image_url: string | null
+  levels: MaterialLevel[]
+  is_published: boolean
 }
 
-type EducationMaterial = Omit<MaterialFile, 'file_url'> & {
-  file_url: string | null
+export type MaterialVersions = {
+  pl: MaterialFile
+  en: MaterialFile
 }
 
-export const materialFilesQueryKey = ['material-files'] as const
+export const materialFilesQueryKey = [
+  'material-files',
+] as const
 
-const materialsUrl = `${getApiUrl()}/api/v1/education-materials`
+const materialsUrl =
+  `${getApiUrl()}/api/v1/education-materials`
 
-export async function fetchMaterialFiles(): Promise<MaterialFile[]> {
-  const response = await fetch(`${materialsUrl}?language=pl&material_type=all`)
+function getAuthHeaders() {
+  const token = localStorage.getItem('auth-token')
 
-  if (!response.ok) {
-    throw new Error('Nie udało się pobrać listy materiałów.')
+  if (!token) {
+    throw new Error(
+      'Sesja wygasła. Zaloguj się ponownie.',
+    )
   }
 
-  const materials: EducationMaterial[] = await response.json()
-
-  return materials.filter(
-    (material): material is MaterialFile => Boolean(material.file_url),
-  )
+  return {
+    Authorization: `Bearer ${token}`,
+  }
 }
 
-export async function deleteMaterialFile(id: number): Promise<{
-  id: number
-  file_cleanup_failed: boolean
-}> {
-  const response = await fetch(`${materialsUrl}/${id}`, {
-    method: 'DELETE',
-  })
+export async function fetchMaterialFiles(): Promise<
+  MaterialFile[]
+> {
+  const response = await fetch(
+    `${materialsUrl}/admin/files?language=pl`,
+    {
+      headers: getAuthHeaders(),
+    },
+  )
 
   if (!response.ok) {
-    throw new Error('Nie udało się usunąć materiału.')
+    throw new Error(
+      'Nie udało się pobrać listy materiałów.',
+    )
   }
 
   return response.json()
 }
 
-export async function updateMaterialThumbnail(
+export async function fetchMaterialById(
   id: number,
-  file: File | null,
-): Promise<{ image_url: string | null; file_cleanup_failed: boolean }> {
-  const url = `${materialsUrl}/${id}/thumbnail`
-  let response: Response
-
-  if (file) {
-    const body = new FormData()
-    body.append('thumbnail', file)
-    response = await fetch(url, { method: 'PUT', body })
-  } else {
-    response = await fetch(url, { method: 'DELETE' })
-  }
-
-  const result = await response.json().catch(() => null)
+  language: 'pl' | 'en',
+): Promise<MaterialFile> {
+  const response = await fetch(
+    `${materialsUrl}/admin/files/${id}?language=${language}`,
+    {
+      headers: getAuthHeaders(),
+    },
+  )
 
   if (!response.ok) {
     throw new Error(
-      result?.details?.[0]?.message ?? 'Nie udało się zmienić miniatury.',
+      'Nie udało się pobrać materiału.',
     )
   }
 
-  return result
+  return response.json()
+}
+
+export async function fetchMaterialVersions(
+  id: number,
+): Promise<MaterialVersions> {
+  const [pl, en] = await Promise.all([
+    fetchMaterialById(id, 'pl'),
+    fetchMaterialById(id, 'en'),
+  ])
+
+  return { pl, en }
+}
+
+export async function updateMaterialPublicationStatus(
+  id: number,
+  isPublished: boolean,
+): Promise<{
+  id: number
+  is_published: boolean
+}> {
+  const response = await fetch(
+    `${materialsUrl}/${id}/publication`,
+    {
+      method: 'PATCH',
+      headers: {
+        ...getAuthHeaders(),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        is_published: isPublished,
+      }),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      'Nie udało się zmienić statusu publikacji.',
+    )
+  }
+
+  return response.json()
+}
+
+export async function deleteMaterialFile(
+  id: number,
+): Promise<{
+  id: number
+  file_cleanup_failed: boolean
+}> {
+  const response = await fetch(
+    `${materialsUrl}/${id}`,
+    {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      'Nie udało się usunąć materiału.',
+    )
+  }
+
+  return response.json()
 }

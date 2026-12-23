@@ -2,7 +2,7 @@ import { Box, CircularProgress } from '@mui/material'
 import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react'
 import { loginUser, type AuthUser } from '../Api/user/loginUser'
 import { validateToken, refreshToken, logoutUser } from '../Api/user/tokenApi'
-import type { UserLogin } from '../api/user/userSchema'
+import type { UserLogin } from '../Api/user/userSchema'
 
 
 const TOKEN_KEY = 'auth-token'

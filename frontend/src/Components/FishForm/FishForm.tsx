@@ -1,249 +1,210 @@
+import { useState } from 'react'
 
-import Button from '@mui/material/Button'
+import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material'
 
-import FormRow from '../Form/FormRow'
 import FormBase from '../Form/FormBase'
+import FormRow from '../Form/FormRow'
+import CustomAlert from '../Alerts/CustomAlert'
 
-import { withForm } from '../Form/form'
-import { defaultFishValues } from './fishFormTypes'
-import { Language } from '../../hooks/useLanguage'
-import { useOpenModal } from '../Modal/useOpenModal'
+import { fields, labels, languages, type SavedVersions } from './fishFormTypes'
+
+import { useFishForm } from './useFishForm'
+
 import FishPreviewModal from '../../Pages/Fish/components/Preview/FishPreviewModal'
-import { lightColors } from '../../types/PreviewAppColors'
-import { fishSchema } from '../../Api/fish/fishSchema'
 
-export const languageLabels = [
-  {
-    value: Language.PL,
-    label: 'Polski',
+const fileInputSx = {
+  '&::file-selector-button': {
+    color: '#000',
+    backgroundColor: '#e0e0e0',
+    border: '1px solid #bdbdbd',
+    borderRadius: 1,
+    px: 1.5,
+    py: 0.75,
+    mr: 1.5,
+    cursor: 'pointer',
   },
-  {
-    value: Language.EN,
-    label: 'Angielski',
-  },
-]
-
-export const selectLanguageLabels = (languages: Language[]) => {
-  if (!languages || languages.length === 0) {
-    return languageLabels
-  }
-
-  return languageLabels.filter((language) =>
-    languages.includes(language.value)
-  )
 }
 
-export const FishForm = withForm({
-  defaultValues: defaultFishValues,
+type FishFormProps = {
+  initial?: SavedVersions
+}
 
-  props: {
-    loading: false,
-    buttonText: '',
-    languages: languageLabels,
-  },
-
-  render: ({
-    form,
+export function FishForm({
+  initial = {},
+}: FishFormProps) {
+  const {
+    values,
+    setValues,
+    alert,
+    errors,
+    submit,
     loading,
-    buttonText,
-    languages,
-  }) => {
-    const {
-      open,
-      handleOpen,
-      handleClose,
-    } = useOpenModal()
+    fileKey,
+  } = useFishForm(initial)
 
-    return (
-      <>
-        <FormBase
-          useMultipartFormData
-          form={form}
-          loading={loading}
-          buttonText={buttonText}
-        >
-          {languages.length > 0 && (
-            <FormRow>
-              <form.AppField
-                validators={{
-                  onBlur: fishSchema.shape.language,
-                }}
-                name="language"
-                children={(field) => (
-                  <field.SelectFormField
-                    data={languages}
-                    label="Wybierz język"
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <FormBase
+        onSubmit={submit}
+        useMultipartFormData
+        loading={loading}
+        buttonText={
+          initial.pl || initial.en
+            ? 'Zapisz zmiany'
+            : 'Dodaj rybę'
+        }
+      >
+        {errors.form && (
+          <Alert severity="error">
+            {errors.form}
+          </Alert>
+        )}
+
+        {languages.map((lang) => (
+          <section key={lang}>
+            <h3>
+              {lang === 'pl'
+                ? 'Wersja polska'
+                : 'Wersja angielska'}
+            </h3>
+
+            <Stack spacing={2}>
+              {fields.map((field) => {
+                const error = errors[lang + '.' + field]
+
+                const suffix =
+                  lang === 'pl'
+                    ? 'po polsku'
+                    : 'po angielsku'
+
+                return (
+                  <TextField
+                    key={field}
                     fullWidth
-                    required
+                    label={labels[field] + ' ' + suffix}
+                    disabled={loading}
+                    multiline={field !== 'name'}
+                    minRows={
+                      field === 'name'
+                        ? undefined
+                        : 4
+                    }
+                    error={!!error}
+                    helperText={error}
+                    value={values[lang][field]}
+                    onChange={(event) => {
+                      const text = event.target.value
+
+                      setValues((previous) => ({
+                        ...previous,
+                        [lang]: {
+                          ...previous[lang],
+                          [field]: text,
+                        },
+                      }))
+                    }}
                   />
-                )}
+                )
+              })}
+            </Stack>
+          </section>
+        ))}
+
+        <section>
+          <h3>Wspólne dla obu wersji</h3>
+
+          <FormRow>
+            {(
+              [
+                'minProtectionLength',
+                'maxProtectionLength',
+              ] as const
+            ).map((field) => (
+              <TextField
+                key={field}
+                label={
+                  field === 'minProtectionLength'
+                    ? 'Min. wymiar ochronny (cm)'
+                    : 'Maks. wymiar ochronny (cm)'
+                }
+                type="number"
+                slotProps={{
+                  htmlInput: {
+                    min: 0,
+                    step: 'any',
+                  },
+                }}
+                value={values[field]}
+                disabled={loading}
+                error={!!errors[field]}
+                helperText={errors[field]}
+                onChange={(event) =>
+                  setValues({
+                    ...values,
+                    [field]: event.target.value,
+                  })
+                }
               />
-            </FormRow>
-          )}
-
-          <FormRow>
-            <form.AppField
-              validators={{
-                onBlur: fishSchema.shape.name,
-              }}
-              name="name"
-              children={(field) => (
-                <field.TextFormField
-                  label="Nazwa"
-                  required
-                />
-              )}
-            />
+            ))}
           </FormRow>
 
-          <FormRow>
-            <form.AppField
-              name="description"
-              validators={{
-                onBlur: fishSchema.shape.description,
-              }}
-              children={(field) => (
-                <field.TextFormField
-                  label="Opis"
-                  required
-                  multiline
-                  minRows={4}
-                />
-              )}
-            />
-          </FormRow>
+          <Stack spacing={1} sx={{ mt: 3 }}>
+            <label htmlFor="fish-image">
+              Zdjęcie ryby
+            </label>
 
-          <FormRow>
-            <form.AppField
-              name="appearance"
-              validators={{
-                onBlur: fishSchema.shape.appearance,
-              }}
-              children={(field) => (
-                <field.TextFormField
-                  label="Wygląd"
-                  required
-                  multiline
-                  minRows={4}
-                />
-              )}
-            />
-          </FormRow>
+            <Box
+              component="input"
+              key={fileKey}
+              id="fish-image"
+              name="image_file"
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp"
+              disabled={loading}
+              sx={fileInputSx}
+              onChange={(event) => {
+                const input =
+                  event.currentTarget as HTMLInputElement
 
-          <FormRow>
-            <form.AppField
-              name="preferences"
-              validators={{
-                onBlur: fishSchema.shape.preferences,
+                setValues((previous) => ({
+                  ...previous,
+                  image_file: input.files?.[0] ?? null,
+                }))
               }}
-              children={(field) => (
-                <field.TextFormField
-                  label="Preferencje"
-                  required
-                  multiline
-                  minRows={4}
-                />
-              )}
-            />
-          </FormRow>
-
-          <FormRow>
-            <form.AppField
-              name="feedingPlaces"
-              validators={{
-                onBlur: fishSchema.shape.feedingPlaces,
-              }}
-              children={(field) => (
-                <field.TextFormField
-                  label="Miejsca żerowania"
-                  required
-                  multiline
-                  minRows={4}
-                />
-              )}
-            />
-          </FormRow>
-
-          <FormRow>
-            <form.AppField
-              name="handling"
-              validators={{
-                onBlur: fishSchema.shape.handling,
-              }}
-              children={(field) => (
-                <field.TextFormField
-                  label="Postępowanie z rybą"
-                  required
-                  multiline
-                  minRows={4}
-                />
-              )}
-            />
-          </FormRow>
-
-          <FormRow>
-            <form.AppField
-              validators={{
-                onBlur: fishSchema.shape.minProtectionLength,
-              }}
-              name="minProtectionLength"
-              children={(field) => (
-                <field.NumberFormField
-                  label="Min. wymiar ochronny"
-                />
-              )}
             />
 
-            <form.AppField
-              name="maxProtectionLength"
-              validators={{
-                onBlur: fishSchema.shape.maxProtectionLength,
-              }}
-              children={(field) => (
-                <field.NumberFormField
-                  label="Maks. wymiar ochronny"
-                />
-              )}
-            />
-          </FormRow>
-          
-          <FormRow>
-            <form.AppField
-              name='image_file'
-              validators={{
-                onBlur: fishSchema.shape.image_file
-              }}
-              children={(field) => (
-                <field.FileFormField
-                  text='Dodaj zdjęcie ryby'
-                  multiple={false}
-                />
-              )}
-            />
-          </FormRow>
+            <Typography variant="body2">
+              {values.image && !values.image_file
+                ? 'Zachowano aktualne zdjęcie'
+                : ''}
+            </Typography>
 
-          <Button
-            type="button"
-            variant="outlined"
-            onClick={handleOpen}
-          >
-            Podgląd w aplikacji mobilnej
-          </Button>
-        </FormBase>
+            {(errors.image || errors.image_file) && (
+              <Alert severity="error">
+                {errors.image || errors.image_file}
+              </Alert>
+            )}
+          </Stack>
+        </section>
 
-        <form.Subscribe
-          selector={(state) => state.values}
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={() => setOpen(true)}
         >
-          {(values) => (
-            <FishPreviewModal
-              open={open}
-              handleClose={handleClose}
-              fish={values}
-              colors={lightColors}
-            />
-          )}
-        </form.Subscribe>
-      </>
-    )
-  },
-})
+          Podgląd w aplikacji mobilnej
+        </Button>
+      </FormBase>
+
+      <FishPreviewModal
+        open={open}
+        handleClose={() => setOpen(false)}
+        values={values}
+      />
+
+      <CustomAlert {...alert} />
+    </>
+  )
+}

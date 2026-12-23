@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-
+import { useSaveSuccess } from '../../../../Components/Alerts/SaveSuccessProvider'
 import { createEcoTip } from '../../../../Api/ecoTip/createEcoTip'
 import { createEcoTipTranslation } from '../../../../Api/ecoTip/createEcoTipTranslation'
 import { updateEcoTip } from '../../../../Api/ecoTip/updateEcoTip'
@@ -30,7 +30,8 @@ type SavedEcoTip = {
 export const useCreateEcoTipForm = () => {
   const queryClient = useQueryClient()
 
-  const { alert, showSuccess, showError } = useAlert()
+  const { alert, showError } = useAlert()
+  const { goToTable } = useSaveSuccess()
 
   const savedEcoTip = useRef<SavedEcoTip | null>(null)
 
@@ -118,9 +119,10 @@ export const useCreateEcoTipForm = () => {
         queryKey: ['ecoTips'],
       })
 
-      showSuccess('Porada ekologiczna została dodana.')
-
-      form.reset()
+      await goToTable(
+        '/ecoTip',
+        'Porada ekologiczna została dodana.',
+      )
     },
 
     onError: async (error: Error) => {

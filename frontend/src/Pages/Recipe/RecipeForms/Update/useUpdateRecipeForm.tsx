@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-query'
 
 import { createRecipeTranslation } from '../../../../Api/recipe/createRecipeTranslation'
-
+import { useSaveSuccess } from '../../../../Components/Alerts/SaveSuccessProvider'
 import { useAlert } from '../../../../Components/Alerts/useAlert'
 import { useRecipeForm } from '../../../../Components/RecipeForm/useRecipeForm'
 import { normalizeRecipeTranslation } from '../../../../Components/RecipeForm/recipeUtils'
@@ -17,8 +17,8 @@ import {
   type RecipeTranslationFormValues,
 } from '../../../../Components/RecipeForm/recipeFormTypes'
 import type { Recipe } from '../../../../Api/recipe/recipeSchema'
-import { fetchRecipeById } from '../../../../api/recipe/fetchRecipeById'
-import { updateRecipe } from '../../../../api/recipe/updateRecipe'
+import { fetchRecipeById } from '../../../../Api/recipe/fetchRecipeById'
+import { updateRecipe } from '../../../../Api/recipe/updateRecipe'
 
 type RecipeLanguage = 'pl' | 'en'
 
@@ -60,8 +60,8 @@ const getTranslationChanges = (
 
 export const useUpdateRecipeForm = (recipeId: number) => {
   const queryClient = useQueryClient()
-  const { alert, showSuccess, showError } = useAlert()
-
+  const { alert, showError } = useAlert()
+  const { goToTable } = useSaveSuccess()
   const originalValues = useRef<OriginalTranslations>({
     pl: null,
     en: null,
@@ -163,13 +163,16 @@ export const useUpdateRecipeForm = (recipeId: number) => {
       return plChanged || enChanged
     },
 
-    onSuccess: (hasChanges) => {
+    onSuccess: async (hasChanges) => {
       if (!hasChanges) {
         showError('Nie wprowadzono żadnych zmian.')
         return
       }
 
-      showSuccess('Przepis został zaktualizowany.')
+      await goToTable(
+        '/recipe',
+        'Przepis został zaktualizowany.',
+      )
     },
 
     onError: (error: Error) => {

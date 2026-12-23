@@ -1,3 +1,4 @@
+from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import FileResponse
 from sqlalchemy import or_, select
@@ -6,10 +7,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from typing import Literal
 from fastapi import File, Form, UploadFile
-from services.EducationMaterialUploadService import upload_material
+from services.EducationMaterialUploadService import upload_material, update_material
 from auth import get_current_user, get_current_user_optional
 from services import EducationMaterialsService
-from services.EducationMaterialUploadService import (update_material_thumbnail, upload_material)
 from enums.education import EducationLevel, EducationMaterialType
 from enums import Language
 from schemas.quiz import QuizSubmissionRequest
@@ -24,6 +24,10 @@ router = APIRouter(
   tags=["Education Materials"]
 )
 
+class MaterialPublicationStatus(BaseModel):
+    is_published: bool
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_education_material(
     file: UploadFile = File(...),
@@ -32,8 +36,8 @@ async def create_education_material(
     title_en: str = Form(..., max_length=255),
     description_en: str = Form(...),
     level: Literal["beginner", "advanced"] = Form("beginner"),
-    thumbnail: UploadFile | None = File(None),
-    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db, use_cache=False),
 ):
     return await upload_material(
         file=file,
@@ -42,14 +46,37 @@ async def create_education_material(
         title_en=title_en,
         description_en=description_en,
         level=level,
-        thumbnail=thumbnail,
+        db=db,
+    )
+
+@router.put("/{material_id}", status_code=status.HTTP_200_OK)
+async def update_education_material(
+    material_id: int,
+    title_pl: str = Form(..., max_length=255),
+    description_pl: str = Form(...),
+    title_en: str = Form(..., max_length=255),
+    description_en: str = Form(...),
+    level: Literal["beginner", "advanced"] = Form(...),
+    file: UploadFile | None = File(None),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db, use_cache=False),
+):
+    return await update_material(
+        material_id=material_id,
+        title_pl=title_pl,
+        description_pl=description_pl,
+        title_en=title_en,
+        description_en=description_en,
+        level=level,
+        file=file,
         db=db,
     )
 
 @router.delete("/{material_id}")
 async def delete_education_material(
     material_id: int,
-    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db, use_cache=False),
 ):
     return await EducationMaterialsService.delete_material_file(
         material_id=material_id,
@@ -91,6 +118,44 @@ async def get_favorite_education_materials(
 
   return favorites
 
+@router.get("/admin/files")
+async def get_admin_materials(
+    language: Language = Language.PL,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await EducationMaterialsService.get_admin_materials(
+        language=language,
+        db=db,
+    )
+
+
+@router.get("/admin/files/{material_id}")
+async def get_admin_material(
+    material_id: int,
+    language: Language,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await EducationMaterialsService.get_admin_material(
+        material_id=material_id,
+        language=language,
+        db=db,
+    )
+
+
+@router.patch("/{material_id}/publication")
+async def update_material_publication_status(
+    material_id: int,
+    data: MaterialPublicationStatus,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await EducationMaterialsService.update_material_publication_status(
+        material_id=material_id,
+        is_published=data.is_published,
+        db=db,
+    )
 
 @router.get("/{material_id}")
 async def get_education_material(
@@ -166,20 +231,3 @@ async def get_material(
 
 
   return FileResponse(file_path)
-
-@router.put("/{material_id}/thumbnail")
-async def set_thumbnail(
-    material_id: int,
-    thumbnail: UploadFile = File(...),
-    db: AsyncSession = Depends(get_db),
-):
-    return await update_material_thumbnail(material_id, thumbnail, db)
-
-
-@router.delete("/{material_id}/thumbnail")
-async def remove_thumbnail(
-    material_id: int,
-    db: AsyncSession = Depends(get_db),
-):
-    return await update_material_thumbnail(material_id, None, db)
-

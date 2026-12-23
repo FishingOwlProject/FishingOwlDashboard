@@ -1,36 +1,76 @@
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Box, Button, Stack } from '@mui/material'
-import { GridActionsCellItem, type GridColDef } from '@mui/x-data-grid'
+
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+
+import { useNavigate } from '@tanstack/react-router'
+
+import {
+  Alert,
+  Button,
+  Stack,
+} from '@mui/material'
+
+import {
+  GridActionsCellItem,
+  type GridColDef,
+} from '@mui/x-data-grid'
+
 import DeleteIcon from '@mui/icons-material/Delete'
-import ImageIcon from '@mui/icons-material/Image'
+import EditIcon from '@mui/icons-material/Edit'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
+import VisibilityIcon from '@mui/icons-material/Visibility'
 
 import { getApiUrl } from '../../Api/getApiUrl'
+
 import {
   deleteMaterialFile,
   fetchMaterialFiles,
   materialFilesQueryKey,
-  updateMaterialThumbnail,
+  updateMaterialPublicationStatus,
   type MaterialFile,
 } from '../../Api/material/materialFiles'
+
 import CustomAlert from '../../Components/Alerts/CustomAlert'
 import { useAlert } from '../../Components/Alerts/useAlert'
 import DataTable from '../../Components/DataTable/DataTable'
 import BaseModal from '../../Components/Modal/BaseModal'
 
+import MaterialTogglePublicationStatusModal from './MaterialTogglePublicationStatusModal/MaterialTogglePublicationStatusModal'
+
 const typeLabels: Record<string, string> = {
   pdf: 'PDF',
-  video: 'Wideo',
-  image: 'Zdjęcie',
+  video: 'MP4',
+}
+
+const levelLabels: Record<string, string> = {
+  beginner: 'Początkujący',
+  advanced: 'Zaawansowany',
+}
+
+const paginationModel = {
+  page: 0,
+  pageSize: 5,
 }
 
 export default function MaterialDataTable() {
   const queryClient = useQueryClient()
-  const { alert, showSuccess, showError } = useAlert()
-  const [selectedMaterial, setSelectedMaterial] = useState<MaterialFile | null>(null)
-  const [thumbnailMaterial, setThumbnailMaterial] = useState<MaterialFile | null>(null)
-  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null)
+  const navigate = useNavigate()
+
+  const {
+    alert,
+    showSuccess,
+    showError,
+  } = useAlert()
+
+  const [selectedMaterial, setSelectedMaterial] =
+    useState<MaterialFile | null>(null)
+
+  const [toggleMaterial, setToggleMaterial] =
+    useState<MaterialFile | null>(null)
 
   const materials = useQuery({
     queryKey: materialFilesQueryKey,
@@ -41,152 +81,268 @@ export default function MaterialDataTable() {
     setSelectedMaterial(null)
   }
 
-  function closeThumbnailModal() {
-    setThumbnailMaterial(null)
-    setThumbnailFile(null)
+  function closeToggleModal() {
+    setToggleMaterial(null)
   }
 
   const deletion = useMutation({
     mutationFn: deleteMaterialFile,
+
     onSuccess: async (result) => {
       closeDeleteModal()
-      await queryClient.invalidateQueries({ queryKey: materialFilesQueryKey })
+
+      await queryClient.invalidateQueries({
+        queryKey: materialFilesQueryKey,
+      })
 
       if (result.file_cleanup_failed) {
-        showError('Rekord usunięto, ale nie udało się usunąć pliku z dysku.')
-      } else {
-        showSuccess('Materiał został usunięty.')
-      }
-    },
-    onError: () => {
-      showError('Nie udało się usunąć materiału. Spróbuj ponownie.')
-    },
-  })
-
-  const thumbnailMutation = useMutation({
-    mutationFn: ({ id, file }: { id: number; file: File | null }) =>
-      updateMaterialThumbnail(id, file),
-
-    onSuccess: async (result, { file }) => {
-      closeThumbnailModal()
-      await queryClient.invalidateQueries({ queryKey: materialFilesQueryKey })
-
-      if (result.file_cleanup_failed) {
-        showError('Zmieniono miniaturę, ale stary plik pozostał na dysku.')
+        showError(
+          'Rekord usunięto, ale nie udało się usunąć pliku z dysku.',
+        )
       } else {
         showSuccess(
-          file ? 'Miniatura została zapisana.' : 'Miniatura została usunięta.',
+          'Materiał został usunięty.',
         )
       }
     },
 
-    onError: (error) => {
-      showError(error.message)
+    onError: () => {
+      closeDeleteModal()
+
+      showError(
+        'Nie udało się usunąć materiału. Spróbuj ponownie.',
+      )
     },
   })
+
+  const toggleMutation = useMutation({
+    mutationFn: (material: MaterialFile) =>
+      updateMaterialPublicationStatus(
+        material.id,
+        !material.is_published,
+      ),
+
+    onSuccess: async (result) => {
+      closeToggleModal()
+
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: materialFilesQueryKey,
+        }),
+
+        queryClient.invalidateQueries({
+          queryKey: ['material-editor', result.id],
+        }),
+      ])
+
+      showSuccess(
+        result.is_published
+          ? 'Materiał został opublikowany.'
+          : 'Publikacja materiału została wycofana.',
+      )
+    },
+
+    onError: () => {
+      closeToggleModal()
+
+      showError(
+        'Nie udało się zmienić statusu publikacji materiału.',
+      )
+    },
+  })
+
+  const isPending =
+    deletion.isPending || toggleMutation.isPending
 
   const columns: GridColDef<MaterialFile>[] = [
     {
       field: 'title',
       headerName: 'Tytuł',
-      minWidth: 200,
-    },
-    {
-      field: 'image_url',
-      headerName: 'Miniatura',
-      minWidth: 110,
+      minWidth: 180,
       flex: 1,
-      sortable: false,
-      renderCell: ({ row }) =>
-        row.image_url ? (
-          <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
-            <Box
-              component="img"
-              src={new URL(row.image_url, getApiUrl()).href}
-              alt={`Miniatura: ${row.title}`}
-              sx={{ width: 64, height: 36, objectFit: 'cover', borderRadius: 1 }}
-            />
-          </Box>
-        ) : null,
     },
+
+    {
+      field: 'is_published',
+      headerName: 'Publikacja',
+      minWidth: 110,
+      valueGetter: (value: boolean) =>
+        value ? 'Tak' : 'Nie',
+    },
+
     {
       field: 'type',
       headerName: 'Typ',
-      width: 120,
-      valueFormatter: (value: string) => typeLabels[value] ?? value,
+      minWidth: 90,
+      valueFormatter: (value: string) =>
+        typeLabels[value] ?? value,
     },
+
+    {
+      field: 'levels',
+      headerName: 'Poziom',
+      minWidth: 150,
+      valueGetter: (value: string[] | undefined) =>
+        value?.length
+          ? value
+              .map(
+                (level) =>
+                  levelLabels[level] ?? level,
+              )
+              .join(', ')
+          : 'Brak',
+    },
+
+    {
+      field: 'description',
+      headerName: 'Opis',
+      minWidth: 200,
+      flex: 2,
+      valueGetter: (value: string) =>
+        value
+          ?.replace(/\\+r\\+n|\\+n|\r?\n/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim() || 'Brak',
+    },
+
     {
       field: 'actions',
       headerName: 'Akcje',
       type: 'actions',
-      width: 150,
+      width: 190,
+
       getActions: ({ row }) => [
         <GridActionsCellItem
+          key="toggle"
+          icon={
+            <VisibilityIcon
+              sx={{
+                color: row.is_published
+                  ? 'success.main'
+                  : 'text.secondary',
+              }}
+            />
+          }
+          label="Zmień status publikacji"
+          disabled={isPending}
+          onClick={() => setToggleMaterial(row)}
+        />,
+
+        <GridActionsCellItem
+          key="edit"
+          icon={
+            <EditIcon
+              sx={{ color: 'primary.main' }}
+            />
+          }
+          label="Edytuj"
+          disabled={isPending}
+          onClick={() => {
+            void navigate({
+              to: '/material/$id/update',
+              params: {
+                id: String(row.id),
+              },
+            })
+          }}
+        />,
+
+        <GridActionsCellItem
           key="open"
-          icon={<OpenInNewIcon />}
+          icon={
+            <OpenInNewIcon
+              sx={{ color: 'primary.main' }}
+            />
+          }
           label="Otwórz plik"
+          disabled={isPending}
           onClick={() =>
             window.open(
-              new URL(row.file_url, getApiUrl()).href,
+              new URL(
+                row.file_url,
+                getApiUrl(),
+              ).href,
               '_blank',
               'noopener,noreferrer',
             )
           }
         />,
-        ...(row.type === 'pdf' || row.type === 'video'
-          ? [
-              <GridActionsCellItem
-                key="thumbnail"
-                icon={<ImageIcon />}
-                label="Zarządzaj miniaturą"
-                disabled={thumbnailMutation.isPending}
-                onClick={() => {
-                  setThumbnailFile(null)
-                  setThumbnailMaterial(row)
-                }}
-              />,
-            ]
-          : []),
+
         <GridActionsCellItem
           key="delete"
-          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label="Usuń materiał"
-          disabled={deletion.isPending}
-          onClick={() => setSelectedMaterial(row)}
+          icon={
+            <DeleteIcon
+              sx={{ color: 'error.main' }}
+            />
+          }
+          label="Usuń"
+          disabled={isPending}
+          onClick={() =>
+            setSelectedMaterial(row)
+          }
         />,
       ],
     },
   ]
 
+  if (materials.isError) {
+    return (
+      <Alert severity="error">
+        Nie udało się pobrać listy materiałów.
+      </Alert>
+    )
+  }
+
   return (
     <>
-      {materials.isError && (
-        <Alert severity="error">Nie udało się pobrać listy materiałów.</Alert>
-      )}
-
       <DataTable
         rows={materials.data ?? []}
         columns={columns}
         loading={materials.isPending}
-        paginationModel={{ page: 0, pageSize: 5 }}
+        paginationModel={paginationModel}
+        pageSizeOptions={[5, 10]}
         disableRowSelectionOnClick
+        sx={{ border: 0 }}
+      />
+
+      <MaterialTogglePublicationStatusModal
+        open={toggleMaterial !== null}
+        materialName={toggleMaterial?.title ?? ''}
+        isPublished={
+          toggleMaterial?.is_published ?? false
+        }
+        loading={toggleMutation.isPending}
+        onCancel={closeToggleModal}
+        onToggle={() => {
+          if (toggleMaterial && !isPending) {
+            toggleMutation.mutate(toggleMaterial)
+          }
+        }}
       />
 
       <BaseModal
         open={selectedMaterial !== null}
-        handleClose={deletion.isPending ? undefined : closeDeleteModal}
+        handleClose={
+          deletion.isPending
+            ? undefined
+            : closeDeleteModal
+        }
         headerText="Usuń materiał"
         bodyText={`Czy na pewno chcesz usunąć materiał „${selectedMaterial?.title ?? ''}”? Plik również zostanie usunięty.`}
         variant="error"
       >
-        <Stack spacing={2} direction="row" sx={{ pt: 3 }}>
+        <Stack
+          spacing={2}
+          direction="row"
+          sx={{ pt: 3 }}
+        >
           <Button
             variant="contained"
             color="error"
             loading={deletion.isPending}
             disabled={!selectedMaterial}
             onClick={() => {
-              if (selectedMaterial && !deletion.isPending) {
+              if (selectedMaterial && !isPending) {
                 deletion.mutate(selectedMaterial.id)
               }
             }}
@@ -194,75 +350,10 @@ export default function MaterialDataTable() {
             Usuń materiał
           </Button>
 
-          <Button onClick={closeDeleteModal} disabled={deletion.isPending} autoFocus>
-            Anuluj
-          </Button>
-        </Stack>
-      </BaseModal>
-
-      <BaseModal
-        open={thumbnailMaterial !== null}
-        handleClose={thumbnailMutation.isPending ? undefined : closeThumbnailModal}
-        headerText="Miniatura materiału"
-        bodyText={`Materiał „${thumbnailMaterial?.title ?? ''}”. Tutaj możesz ustawić lub usunąć jego miniaturę.`}
-      >
-        <Stack spacing={2} sx={{ pt: 2 }}>
-          <label htmlFor="thumbnail-file">Wybierz zdjęcie</label>
-
-          <Box
-            component="input"
-            id="thumbnail-file"
-            type="file"
-            accept=".jpg,.jpeg,.png,.webp"
-            disabled={thumbnailMutation.isPending}
-            onChange={(event) => setThumbnailFile(event.currentTarget.files?.[0] ?? null)}
-            sx={{
-              '&::file-selector-button': {
-                color: '#000',
-                backgroundColor: '#e0e0e0',
-                border: '1px solid #bdbdbd',
-                borderRadius: 1,
-                px: 1.5,
-                py: 0.75,
-                mr: 1.5,
-              },
-            }}
-          />
-
           <Button
-            variant="contained"
-            disabled={!thumbnailFile || thumbnailMutation.isPending}
-            onClick={() => {
-              if (thumbnailMaterial && thumbnailFile) {
-                thumbnailMutation.mutate({
-                  id: thumbnailMaterial.id,
-                  file: thumbnailFile,
-                })
-              }
-            }}
-          >
-            Zapisz miniaturę
-          </Button>
-
-          {thumbnailMaterial?.image_url && (
-            <Button
-              variant="outlined"
-              color="error"
-              disabled={thumbnailMutation.isPending}
-              onClick={() => {
-                thumbnailMutation.mutate({
-                  id: thumbnailMaterial.id,
-                  file: null,
-                })
-              }}
-            >
-              Usuń miniaturę
-            </Button>
-          )}
-
-          <Button
-            disabled={thumbnailMutation.isPending}
-            onClick={closeThumbnailModal}
+            onClick={closeDeleteModal}
+            disabled={deletion.isPending}
+            autoFocus
           >
             Anuluj
           </Button>

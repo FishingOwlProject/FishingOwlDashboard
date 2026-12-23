@@ -107,10 +107,11 @@ def serialize_material(
     if not translation:
         return None
 
-    #TODO Change image url so it contains the server response for the image
+
     result = {
         "id": material.id,
         "type": material.material_type,
+        "is_published": material.is_published,
         "title": translation.title,
         "description": translation.description,
         "image_url": material.image_url,
@@ -403,3 +404,103 @@ async def delete_material_file(material_id: int, db: AsyncSession) -> dict:
             file_cleanup_failed = True
 
     return {"id": material_id, "file_cleanup_failed": file_cleanup_failed}
+
+async def get_admin_materials(
+    language: Language,
+    db: AsyncSession,
+):
+    result = await db.scalars(
+        select(EducationMaterial)
+        .join(EducationMaterialTranslation)
+        .options(
+            selectinload(EducationMaterial.translations),
+            selectinload(EducationMaterial.levels),
+        )
+        .where(
+            EducationMaterial.material_type.in_(
+                ["pdf", "video"]
+            ),
+            EducationMaterialTranslation.language == language.value,
+        )
+        .order_by(EducationMaterial.id.desc())
+    )
+
+    materials = result.unique().all()
+
+    return [
+        serialize_material(
+            material=material,
+            language=language,
+        )
+        for material in materials
+    ]
+
+async def get_admin_material(
+    material_id: int,
+    language: Language,
+    db: AsyncSession,
+):
+    material = await db.scalar(
+        select(EducationMaterial)
+        .options(
+            selectinload(EducationMaterial.translations),
+            selectinload(EducationMaterial.levels),
+        )
+        .where(
+            EducationMaterial.id == material_id,
+            EducationMaterial.material_type.in_(
+                ["pdf", "video"]
+            ),
+        )
+    )
+
+    if material is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Nie znaleziono materiału.",
+        )
+
+    result = serialize_material(
+        material=material,
+        language=language,
+    )
+
+    if result is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Nie znaleziono tłumaczenia materiału.",
+        )
+
+    return result
+
+async def update_material_publication_status(
+    material_id: int,
+    is_published: bool,
+    db: AsyncSession,
+):
+    material = await db.scalar(
+        select(EducationMaterial)
+        .where(
+            EducationMaterial.id == material_id,
+            EducationMaterial.material_type.in_(
+                ["pdf", "video"]
+            ),
+        )
+        .with_for_update()
+    )
+
+    if material is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Nie znaleziono materiału.",
+        )
+
+    material.is_published = is_published
+    material.modified_at = get_current_time()
+
+    await db.commit()
+
+    return {
+        "id": material_id,
+        "is_published": is_published,
+    }
