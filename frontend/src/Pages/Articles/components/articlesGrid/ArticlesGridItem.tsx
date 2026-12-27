@@ -1,6 +1,6 @@
 import Grid from "@mui/material/Grid"
 import type { ArticleApiResponse } from "../../../../api/article/ArticleApiTypes"
-import { Box, IconButton, Paper, Stack, Typography } from "@mui/material"
+import { Box, Button, IconButton, Paper, Stack, Typography } from "@mui/material"
 import { Delete, Edit, Visibility } from "@mui/icons-material"
 import { ButtonLink } from "../../../../Components/Links/ButtonLink"
 
@@ -8,15 +8,22 @@ type ArticlesGridItemProps = {
   article: ArticleApiResponse
   openPublicationStatusModal: (article: { id: ArticleApiResponse["id"] }) => void
   openDeleteModal: (article: { id: ArticleApiResponse["id"] }) => void
+  openPreviewModal: ({ id }: { id: number }) => void
 }
 
 export default function ArticlesGridItem({
   article,
   openPublicationStatusModal,
   openDeleteModal,
+  openPreviewModal
 }: ArticlesGridItemProps) {
   return (
-    <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+   <Grid 
+      size={{ xs: 12, md: 6, xl: 4 }} 
+      sx={{ 
+        height: '37ch',
+      }}
+    >
       <Paper
         elevation={0}
         sx={{
@@ -86,7 +93,7 @@ export default function ArticlesGridItem({
           </IconButton>
         </Stack>
 
-        <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box sx={{ flex: 1, minWidth: 0, gap: 10, display: 'flex', flexDirection: 'column' }}>
           <Typography
             variant="h5"
             component="h2"
@@ -102,6 +109,18 @@ export default function ArticlesGridItem({
           >
             {article.title}
           </Typography>
+          
+          <Button
+            onClick={() => openPreviewModal({ id: article.id })}
+            variant="outlined"
+            color="inherit"
+            sx={{
+              alignSelf: 'flex-start',
+              mt: 'auto'
+            }}
+          >
+            Zobacz podgląd
+          </Button>
         </Box>
       </Paper>
     </Grid>

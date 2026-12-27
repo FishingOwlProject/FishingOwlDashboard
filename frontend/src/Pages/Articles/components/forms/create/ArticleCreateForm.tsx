@@ -73,7 +73,7 @@ export default function ArticleCreateForm() {
                   }}
                 >
                   <MenuItem value="pl">Polski</MenuItem>
-                  <MenuItem value="en">English</MenuItem>
+                  <MenuItem value="en">Angielski</MenuItem>
                 </TextField>
               )}
             </form.Field>
