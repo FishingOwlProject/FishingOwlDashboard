@@ -5,7 +5,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.staticfiles import StaticFiles
 
-from auth import hash_password
 from services.EducationMaterialsService import MATERIALS_ROOT
 from routes.fish import router as fish_router
 from routes.eco_tips import router as eco_tips_router
@@ -16,6 +15,8 @@ from routes.protected_catches import router as protected_catches_router
 from routes.fishing_methods import router as fishing_methods_router
 from routes.fishing_techniques import router as fishing_techniques_router
 from routes.fishing_rigs import router as fishing_rigs_router
+from routes.article_tags import router as article_tags_router
+from routes.articles import router as articles_router
 
 app = FastAPI()
 
@@ -87,6 +88,9 @@ app.include_router(protected_catches_router)
 app.include_router(fishing_methods_router)
 app.include_router(fishing_techniques_router)
 app.include_router(fishing_rigs_router)
+app.include_router(article_tags_router)
+app.include_router(articles_router)
+
 
 MATERIALS_ROOT.mkdir(parents=True, exist_ok=True)
 app.mount("/materials", StaticFiles(directory=MATERIALS_ROOT), name="materials")

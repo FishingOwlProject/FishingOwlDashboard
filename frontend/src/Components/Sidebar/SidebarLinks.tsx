@@ -7,6 +7,7 @@ import FishingMethodIcon from '@mui/icons-material/AutoStories'
 import SidebarLink from './SidebarLink';
 import Person2Icon from '@mui/icons-material/Person2';
 import FrontHandIcon from '@mui/icons-material/FrontHand';
+import ArticleIcon from '@mui/icons-material/Article';
 import { useAuth } from '../../auth/auth';
 
 export default function SidebarLinks() {
@@ -52,6 +53,11 @@ export default function SidebarLinks() {
                 to="/protectedCatch" 
                 text="Obchodzenie się z rybami chronionymi" 
                 icon={FrontHandIcon} 
+              />
+              <SidebarLink 
+                to="/articles" 
+                text="Artykuły" 
+                icon={ArticleIcon} 
               />
             </>
           : null

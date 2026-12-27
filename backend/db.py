@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy import DateTime, Integer
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, declarative_base, mapped_column
+from sqlalchemy import func
 from dotenv import load_dotenv
 import os
 
@@ -27,11 +28,13 @@ class Base(DeclarativeBase):
   created_at: Mapped[datetime] = mapped_column(
     DateTime(timezone=True),
     nullable=False,
+    server_default=func.now()
   )
 
   modified_at: Mapped[datetime | None] = mapped_column(
-      DateTime(timezone=True),
+    DateTime(timezone=True),
     nullable=True,
+    onupdate=func.now()
   )
 
 async def get_db():

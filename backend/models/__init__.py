@@ -15,3 +15,9 @@ from.fishingMethod import (
     FishingRig,
     FishingRigTranslation,
 )
+
+from .article import (
+  ArticleTagArticle,
+  ArticleTag,
+  Article
+)
