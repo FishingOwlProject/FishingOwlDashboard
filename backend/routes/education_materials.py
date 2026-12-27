@@ -1,28 +1,38 @@
-from pydantic import BaseModel
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import FileResponse
-from sqlalchemy import or_, select
-from sqlalchemy.orm import selectinload
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from typing import Literal
-from fastapi import File, Form, UploadFile
-from services.EducationMaterialUploadService import upload_material, update_material
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Query,
+    status,
+    File,
+    Form,
+    UploadFile,
+)
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from auth import get_current_user, get_current_user_optional
-from services import EducationMaterialsService
-from enums.education import EducationLevel, EducationMaterialType
-from enums import Language
-from schemas.quiz import QuizSubmissionRequest
 from db import get_db
-
-
+from enums import Language
+from enums.education import EducationLevel, EducationMaterialType
 from models import User
-  
+from services import EducationMaterialsService
+from services.EducationMaterialUploadService import (
+    upload_material,
+    update_material,
+)
+from schemas.education_quiz import EducationQuizInput
+
 
 router = APIRouter(
-  prefix="/api/v1/education-materials",
-  tags=["Education Materials"]
+    prefix="/api/v1/education-materials",
+    tags=["Education Materials"],
 )
+
 
 class MaterialPublicationStatus(BaseModel):
     is_published: bool
@@ -49,6 +59,7 @@ async def create_education_material(
         db=db,
     )
 
+
 @router.put("/{material_id}", status_code=status.HTTP_200_OK)
 async def update_education_material(
     material_id: int,
@@ -72,6 +83,28 @@ async def update_education_material(
         db=db,
     )
 
+@router.post("/quiz", status_code=status.HTTP_201_CREATED)
+async def create_education_quiz(
+    data: EducationQuizInput,
+    db: AsyncSession = Depends(get_db),
+):
+    return await EducationMaterialsService.create_education_quiz(
+        data=data,
+        db=db,
+    )
+
+@router.put("/{material_id}/quiz")
+async def update_education_quiz(
+    material_id: int,
+    data: EducationQuizInput,
+    db: AsyncSession = Depends(get_db),
+):
+    return await EducationMaterialsService.update_education_quiz(
+        material_id=material_id,
+        data=data,
+        db=db,
+    )
+
 @router.delete("/{material_id}")
 async def delete_education_material(
     material_id: int,
@@ -88,35 +121,35 @@ async def get_education_materials(
     language: Language,
     material_type: EducationMaterialType,
     level: EducationLevel | None = EducationLevel.ALL,
-    query: str | None = Query(default=None, min_length=1, max_length=100),
+    query: str | None = Query(
+        default=None,
+        min_length=1,
+        max_length=100,
+    ),
     current_user: User | None = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
-    materials = await EducationMaterialsService.get_education_materials(
-      language=language,
-      material_type=material_type,
-      level=level,
-      query=query,
-      current_user=current_user,
-      db=db,
+    return await EducationMaterialsService.get_education_materials(
+        language=language,
+        material_type=material_type,
+        level=level,
+        query=query,
+        current_user=current_user,
+        db=db,
     )
-
-    return materials
-
 
 @router.get("/favorites")
 async def get_favorite_education_materials(
-  language: Language,
-  current_user: User = Depends(get_current_user),
-  db: AsyncSession = Depends(get_db)
+    language: Language,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
-  favorites = await EducationMaterialsService.get_favorite_education_materials(
-    db=db,
-    current_user=current_user,
-    language=language
-   )
+    return await EducationMaterialsService.get_favorite_education_materials(
+        db=db,
+        current_user=current_user,
+        language=language,
+    )
 
-  return favorites
 
 @router.get("/admin/files")
 async def get_admin_materials(
@@ -143,7 +176,6 @@ async def get_admin_material(
         db=db,
     )
 
-
 @router.patch("/{material_id}/publication")
 async def update_material_publication_status(
     material_id: int,
@@ -157,77 +189,65 @@ async def update_material_publication_status(
         db=db,
     )
 
+
+@router.get("/file/{filename}")
+async def get_material(
+    filename: str,
+    db: AsyncSession = Depends(get_db),
+):
+    file_path = await EducationMaterialsService.get_material(
+        filename=filename,
+        db=db,
+    )
+
+    if file_path is None or not file_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Material file not found",
+        )
+
+    return FileResponse(file_path)
+
+
 @router.get("/{material_id}")
 async def get_education_material(
-  material_id: int,
-  language: Language,
-  current_user: User | None = Depends(get_current_user_optional),
-  db: AsyncSession = Depends(get_db)
+    material_id: int,
+    language: Language,
+    current_user: User | None = Depends(get_current_user_optional),
+    db: AsyncSession = Depends(get_db),
 ):
-  material = await EducationMaterialsService.get_education_material(
-    language=language,
-    current_user=current_user,
-    db=db,
-    material_id=material_id
-  )
+    return await EducationMaterialsService.get_education_material(
+        language=language,
+        current_user=current_user,
+        db=db,
+        material_id=material_id,
+    )
 
-  return material
-    
 
-@router.put("/{material_id}/favorite", status_code=status.HTTP_201_CREATED)
+@router.put(
+    "/{material_id}/favorite",
+    status_code=status.HTTP_201_CREATED,
+)
 async def add_favorite_education_material(
-  material_id: int,
-  current_user: User = Depends(get_current_user),
-  db: AsyncSession = Depends(get_db)
+    material_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
-  response = await EducationMaterialsService.add_favorite_education_material(
-      material_id=material_id,
-      current_user=current_user,
-      db=db,
-  ) 
-
-  return response
+    return await EducationMaterialsService.add_favorite_education_material(
+        material_id=material_id,
+        current_user=current_user,
+        db=db,
+    )
 
 
 @router.delete("/{material_id}/favorite")
 async def remove_favorite_education_material(
-  material_id: int,
-  current_user: User = Depends(get_current_user),
-  db: AsyncSession = Depends(get_db)
+    material_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
-    response = await EducationMaterialsService.remove_favorite_education_material(
-      current_user=current_user,
-      material_id=material_id,
-      db=db
+    return await EducationMaterialsService.remove_favorite_education_material(
+        current_user=current_user,
+        material_id=material_id,
+        db=db,
     )
-
-    return response
-
-
-@router.post("/{material_id}/quiz/submit")
-async def submit_quiz_answers(
-  material_id: int, 
-  submission: QuizSubmissionRequest,
-  db: AsyncSession = Depends(get_db)
-):
-  response = await EducationMaterialsService.submit_quiz_answers(
-    material_id=material_id,
-    db=db,
-    submission=submission
-  )
-
-  return response
-
-
-@router.get("/file/{filename}")
-async def get_material(
-  filename: str,
-  db: AsyncSession = Depends(get_db)
-):
-  file_path = await EducationMaterialsService.get_material(
-    filename=filename,
-    db=db
-  )
-
-
-  return FileResponse(file_path)

@@ -13,16 +13,19 @@ from utils import get_current_time
 from db import get_db
 
 from sqlalchemy import func
+from schemas.education_quiz import EducationQuizInput
 
 from models import (
-  EducationMaterial,
-  EducationMaterialLevel,
-  EducationMaterialTranslation,
-  EducationQuiz,
-  EducationQuizOption,
-  EducationQuizQuestion,
-  FavoriteEducationMaterial,
-  User,
+    EducationMaterial,
+    EducationMaterialLevel,
+    EducationMaterialTranslation,
+    EducationQuiz,
+    EducationQuizQuestion,
+    EducationQuizQuestionTranslation,
+    EducationQuizOption,
+    EducationQuizOptionTranslation,
+    FavoriteEducationMaterial,
+    User,
 )
 
 MATERIALS_ROOT = Path(__file__).resolve().parents[2] / "materials"
@@ -43,11 +46,17 @@ def get_material_options():
   )
 
 
-def find_translation(
-    translations, 
-    language: Language
-):
-  return next((translation for translation in translations if translation.language == language), None)
+def find_translation(translations, language: Language):
+    language_value = getattr(language, "value", language)
+
+    return next(
+        (
+            translation
+            for translation in translations
+            if translation.language == language_value
+        ),
+        None,
+    )
 
 
 def get_file_name(path: str | None) -> str | None:
@@ -130,26 +139,24 @@ def serialize_material(
 
 
 async def get_favorite_ids(
-  db: AsyncSession, 
-  user_id: int | None, 
-  material_ids: list[int]
+    db: AsyncSession,
+    user_id: int | None,
+    material_ids: list[int],
 ):
     if not user_id or not material_ids:
         return set()
 
-    favorites = (
-      await db.scalars(FavoriteEducationMaterial)
-      .filter(FavoriteEducationMaterial.user_id == user_id)
-      .filter(FavoriteEducationMaterial.material_id.in_(material_ids))
-      .all()
+    result = await db.scalars(
+        select(FavoriteEducationMaterial).where(
+            FavoriteEducationMaterial.user_id == user_id,
+            FavoriteEducationMaterial.material_id.in_(material_ids),
+        )
     )
 
-    return [
-      {
+    return {
         favorite.material_id
-        for favorite in favorites
-      }
-    ]
+        for favorite in result.all()
+    }
 
 
 async def get_material_or_404(  
@@ -241,28 +248,41 @@ async def get_education_materials(
 
 
 async def get_favorite_education_materials(
-  language: Language,
-  current_user: User,
-  db: AsyncSession
+    language: Language,
+    current_user: User,
+    db: AsyncSession,
 ):
-  materials = (
-      await db.scalars(EducationMaterial)
-      .join(FavoriteEducationMaterial)
-      .join(EducationMaterialTranslation)
-      .filter(FavoriteEducationMaterial.user_id == current_user.id)
-      .filter(EducationMaterial.is_published.is_(True))
-      .filter(EducationMaterialTranslation.language == language)
-      .options(*get_material_options())
-      .order_by(FavoriteEducationMaterial.created_at.desc())
-      .all()
-  )
-  
-  return [
-      serialize_material(
-          material, 
-          language, 
-          is_favorite=True
-      ) for material in materials
+    language_value = getattr(language, "value", language)
+
+    stmt = (
+        select(EducationMaterial)
+        .join(
+            FavoriteEducationMaterial,
+            FavoriteEducationMaterial.material_id == EducationMaterial.id,
+        )
+        .join(
+            EducationMaterialTranslation,
+            EducationMaterialTranslation.material_id == EducationMaterial.id,
+        )
+        .where(
+            FavoriteEducationMaterial.user_id == current_user.id,
+            EducationMaterial.is_published.is_(True),
+            EducationMaterialTranslation.language == language_value,
+        )
+        .options(*get_material_options())
+        .order_by(FavoriteEducationMaterial.created_at.desc())
+    )
+
+    result = await db.scalars(stmt)
+    materials = result.unique().all()
+
+    return [
+        serialize_material(
+            material,
+            language,
+            is_favorite=True,
+        )
+        for material in materials
     ]
 
 
@@ -284,49 +304,67 @@ async def get_education_material(
 
 
 async def add_favorite_education_material(
-  material_id: int,
-  current_user: User ,
-  db: AsyncSession
+    material_id: int,
+    current_user: User,
+    db: AsyncSession,
 ):
-    now = get_current_time()
+    material_exists = await db.scalar(
+        select(EducationMaterial.id).where(
+            EducationMaterial.id == material_id,
+            EducationMaterial.is_published.is_(True),
+        )
+    )
 
-    async with db.begin():
-      existing_favorite = (
-          await db.scalars(
-              select(FavoriteEducationMaterial)
-          )
-          .filter(FavoriteEducationMaterial.user_id == current_user.id)
-          .filter(FavoriteEducationMaterial.material_id == material_id)
-          .first()
-      )
+    if material_exists is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Education material not found",
+        )
 
-      if not existing_favorite:
-          db.add(FavoriteEducationMaterial(
-              user_id=current_user.id,
-              material_id=material_id,
-              created_at=now,
-          ))
-    
-    return {"material_id": material_id, "is_favorite": True}
+    existing_favorite = await db.scalar(
+        select(FavoriteEducationMaterial).where(
+            FavoriteEducationMaterial.user_id == current_user.id,
+            FavoriteEducationMaterial.material_id == material_id,
+        )
+    )
+
+    if existing_favorite is None:
+        db.add(
+            FavoriteEducationMaterial(
+                user_id=current_user.id,
+                material_id=material_id,
+                created_at=get_current_time(),
+            )
+        )
+
+        await db.commit()
+
+    return {
+        "material_id": material_id,
+        "is_favorite": True,
+    }
     
 
 async def remove_favorite_education_material(
     material_id: int,
     current_user: User,
-    db: AsyncSession
+    db: AsyncSession,
 ):
-  async with db.begin():
-    favorite = (
-        await db.scalar(FavoriteEducationMaterial)
-        .filter(FavoriteEducationMaterial.user_id == current_user.id)
-        .filter(FavoriteEducationMaterial.material_id == material_id)
-        .first()
+    favorite = await db.scalar(
+        select(FavoriteEducationMaterial).where(
+            FavoriteEducationMaterial.user_id == current_user.id,
+            FavoriteEducationMaterial.material_id == material_id,
+        )
     )
 
-    if favorite:
+    if favorite is not None:
         await db.delete(favorite)
-  
-  return {"material_id": material_id, "is_favorite": False}
+        await db.commit()
+
+    return {
+        "material_id": material_id,
+        "is_favorite": False,
+    }
 
 
 async def get_material(
@@ -356,7 +394,6 @@ async def delete_material_file(material_id: int, db: AsyncSession) -> dict:
             delete(EducationMaterial)
             .where(
                 EducationMaterial.id == material_id,
-                EducationMaterial.file_url.is_not(None),
             )
             .returning(EducationMaterial.file_url, EducationMaterial.image_url)
         )
@@ -365,7 +402,7 @@ async def delete_material_file(material_id: int, db: AsyncSession) -> dict:
         if deleted is None:
             raise HTTPException(
                 status_code=404,
-                detail="Nie znaleziono materiału z plikiem.",
+                detail="Nie znaleziono materiału.",
             )
 
         urls = {deleted.file_url, deleted.image_url} - {None}
@@ -504,3 +541,288 @@ async def update_material_publication_status(
         "id": material_id,
         "is_published": is_published,
     }
+
+
+
+def validate_education_quiz_data(data: EducationQuizInput):
+   
+
+    if len(data.levels) != len(set(data.levels)):
+        raise HTTPException(
+            status_code=422,
+            detail="Poziomy trudności nie mogą się powtarzać.",
+        )
+
+
+    required_texts = [
+        data.title_pl,
+        data.description_pl,
+        data.title_en,
+        data.description_en,
+    ]
+
+    for text in required_texts:
+        if not text.strip():
+            raise HTTPException(
+                status_code=422,
+                detail="Pola tekstowe nie mogą być puste.",
+            )
+
+    for question in data.questions:
+        if not question.content_pl.strip() or not question.content_en.strip():
+            raise HTTPException(
+                status_code=422,
+                detail="Treść pytania nie może być pusta.",
+            )
+
+        correct_options = sum(
+            1 for option in question.options if option.is_correct
+        )
+
+        if correct_options != 1:
+            raise HTTPException(
+                status_code=422,
+                detail="Każde pytanie musi mieć dokładnie jedną poprawną odpowiedź.",
+            )
+
+        for option in question.options:
+            if not option.content_pl.strip() or not option.content_en.strip():
+                raise HTTPException(
+                    status_code=422,
+                    detail="Treść odpowiedzi nie może być pusta.",
+                )
+
+
+def build_education_quiz_questions(data: EducationQuizInput, created_at):
+    """
+    Buduje pytania, tłumaczenia i odpowiedzi quizu.
+    """
+
+    questions = []
+
+    for question_position, question_data in enumerate(data.questions, start=1):
+
+        options = []
+
+        for option_position, option_data in enumerate(
+            question_data.options,
+            start=1,
+        ):
+            option = EducationQuizOption(
+                position=option_position,
+                is_correct=option_data.is_correct,
+                created_at=created_at,
+                translations=[
+                    EducationQuizOptionTranslation(
+                        language="pl",
+                        content=option_data.content_pl.strip(),
+                        created_at=created_at,
+                    ),
+                    EducationQuizOptionTranslation(
+                        language="en",
+                        content=option_data.content_en.strip(),
+                        created_at=created_at,
+                    ),
+                ],
+            )
+
+            options.append(option)
+
+        question = EducationQuizQuestion(
+            position=question_position,
+            created_at=created_at,
+            translations=[
+                EducationQuizQuestionTranslation(
+                    language="pl",
+                    content=question_data.content_pl.strip(),
+                    created_at=created_at,
+                ),
+                EducationQuizQuestionTranslation(
+                    language="en",
+                    content=question_data.content_en.strip(),
+                    created_at=created_at,
+                ),
+            ],
+            options=options,
+        )
+
+        questions.append(question)
+
+    return questions
+
+
+async def create_education_quiz(
+    data: EducationQuizInput,
+    db: AsyncSession,
+):
+    """
+    Tworzy nowy materiał edukacyjny typu quiz
+    wraz z pytaniami i odpowiedziami.
+    """
+
+    validate_education_quiz_data(data)
+
+    created_at = get_current_time()
+
+    async with db.begin():
+
+        material = EducationMaterial(
+            material_type="quiz",
+            image_url=None,
+            file_url=None,
+            duration_minutes=None,
+            is_published=True,
+            created_at=created_at,
+            translations=[
+                EducationMaterialTranslation(
+                    language="pl",
+                    title=data.title_pl.strip(),
+                    description=data.description_pl.strip(),
+                    content=data.description_pl.strip(),
+                    created_at=created_at,
+                ),
+                EducationMaterialTranslation(
+                    language="en",
+                    title=data.title_en.strip(),
+                    description=data.description_en.strip(),
+                    content=data.description_en.strip(),
+                    created_at=created_at,
+                ),
+            ],
+            levels=[
+                EducationMaterialLevel(
+                    level=level,
+                    created_at=created_at,
+                )
+                for level in data.levels
+            ],
+        )
+
+        quiz = EducationQuiz(
+            passing_score=data.passing_score,
+            created_at=created_at,
+            questions=build_education_quiz_questions(
+                data,
+                created_at,
+            ),
+        )
+
+        material.quiz = quiz
+
+        db.add(material)
+
+        await db.flush()
+
+        response = serialize_material(
+            material,
+            "pl",
+            include_quiz=True,
+        )
+
+    return response
+
+
+async def update_education_quiz(
+    material_id: int,
+    data: EducationQuizInput,
+    db: AsyncSession,
+):
+
+    validate_education_quiz_data(data)
+
+    updated_at = get_current_time()
+
+    async with db.begin():
+
+        stmt = (
+            select(EducationMaterial)
+            .options(*get_material_options())
+            .where(
+                EducationMaterial.id == material_id,
+                EducationMaterial.material_type == "quiz",
+            )
+            .with_for_update()
+        )
+
+        material = await db.scalar(stmt)
+
+        if material is None or material.quiz is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Nie znaleziono quizu.",
+            )
+
+        translations_data = {
+            "pl": {
+                "title": data.title_pl.strip(),
+                "description": data.description_pl.strip(),
+            },
+            "en": {
+                "title": data.title_en.strip(),
+                "description": data.description_en.strip(),
+            },
+        }
+
+        for language, translation_data in translations_data.items():
+
+            translation = find_translation(
+                material.translations,
+                language,
+            )
+
+            if translation is None:
+                translation = EducationMaterialTranslation(
+                    language=language,
+                    title=translation_data["title"],
+                    description=translation_data["description"],
+                    content=translation_data["description"],
+                    created_at=updated_at,
+                )
+
+                material.translations.append(translation)
+
+            else:
+                translation.title = translation_data["title"]
+                translation.description = translation_data["description"]
+                translation.content = translation_data["description"]
+
+        await db.flush()
+
+        await db.execute(
+            delete(EducationMaterialLevel).where(
+                EducationMaterialLevel.material_id == material_id
+            )
+        )
+
+        material.levels = [
+            EducationMaterialLevel(
+                level=level,
+                created_at=updated_at,
+            )
+            for level in data.levels
+        ]
+
+        await db.flush()
+
+
+        material.quiz.passing_score = data.passing_score
+
+        for existing_question in list(material.quiz.questions):
+            await db.delete(existing_question)
+
+        await db.flush()
+
+        material.quiz.questions = build_education_quiz_questions(
+            data,
+            updated_at,
+        )
+
+        await db.flush()
+
+        response = serialize_material(
+            material,
+            "pl",
+            include_quiz=True,
+        )
+
+    return response
