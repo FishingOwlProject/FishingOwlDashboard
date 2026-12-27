@@ -9,6 +9,7 @@ type TextFormFieldProps = {
   multiline?: boolean
   minRows?: number
   maxRows?: number
+  type?: 'text' | 'password'
 }
 
 export default function TextFormField({
@@ -18,6 +19,7 @@ export default function TextFormField({
   multiline,
   minRows,
   maxRows,
+  type = 'text',
 }: TextFormFieldProps) {
   const field = useFieldContext<string>()
 
@@ -30,7 +32,7 @@ export default function TextFormField({
         required={required}
         id={id ?? field.name}
         label={label}
-        type="text"
+        type={type}
         multiline={multiline}
         maxRows={maxRows}
         minRows={minRows}
