@@ -72,13 +72,6 @@ export default function PreviewModal({
           }
         </Button>
       </Stack>
-      {/* Renders children based on the provided language */}
-      {
-        previewLanguage === 'en'
-          ? EnChildren
-          : PlChildren
-      }
-
       {/* Renders no preview when there's no child */}
       {
         (

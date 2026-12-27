@@ -8,10 +8,14 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import StarOutlineIcon from '@mui/icons-material/StarBorder'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 
-import BaseModal from '../../Components/Modal/BaseModal'
+import PreviewModal from '../../Components/PreviewModal/PreviewModal'
+import { usePrevieTheme } from '../../hooks/usePreviewTheme'
+import {
+  usePreviewLanguage,
+  type PreviewLanguage,
+} from '../../hooks/usePreviewLanguage'
 
-import { lightColors, darkColors } from '../../types/PreviewAppColors'
-
+import type { PreviewAppColors } from '../../types/PreviewAppColors'
 import type { MaterialType } from '../../Api/material/materialFiles'
 
 export function getMaterialType(
@@ -54,20 +58,17 @@ type MaterialPreviewModalProps = {
   existingType?: MaterialType
 }
 
-export default function MaterialPreviewModal({
+function MaterialPreviewContent({
   data,
-  onClose,
   existingType,
-}: MaterialPreviewModalProps) {
-  const [language, setLanguage] =
-    useState<'pl' | 'en'>('pl')
-
+  language,
+  colors,
+}: Omit<MaterialPreviewModalProps, 'onClose'> & {
+  language: PreviewLanguage
+  colors: PreviewAppColors
+}) {
   const [view, setView] =
     useState<'card' | 'details'>('card')
-
-  const [darkMode, setDarkMode] = useState(false)
-
-  const colors = darkMode ? darkColors : lightColors
 
   const copy = labels[language]
 
@@ -112,9 +113,7 @@ export default function MaterialPreviewModal({
       }}
     >
       {type ? (
-        <TypeIcon
-          sx={{ fontSize: isCard ? 34 : 48 }}
-        />
+        <TypeIcon sx={{ fontSize: isCard ? 34 : 48 }} />
       ) : (
         <Typography sx={{ p: 2 }}>
           {copy.unknown}
@@ -124,12 +123,7 @@ export default function MaterialPreviewModal({
   )
 
   return (
-    <BaseModal
-      open
-      handleClose={onClose}
-      headerText="Podgląd materiału"
-      bodyText="Sprawdź wygląd materiału przed zapisaniem."
-    >
+    <>
       <Stack
         direction="row"
         sx={{
@@ -152,49 +146,6 @@ export default function MaterialPreviewModal({
           onClick={() => setView('details')}
         >
           Szczegóły
-        </Button>
-      </Stack>
-
-      <Stack
-        direction="row"
-        sx={{
-          mt: 2,
-          gap: 1,
-          flexWrap: 'wrap',
-        }}
-      >
-        <Button
-          type="button"
-          variant={
-            language === 'pl'
-              ? 'contained'
-              : 'outlined'
-          }
-          onClick={() => setLanguage('pl')}
-        >
-          Polski
-        </Button>
-
-        <Button
-          type="button"
-          variant={
-            language === 'en'
-              ? 'contained'
-              : 'outlined'
-          }
-          onClick={() => setLanguage('en')}
-        >
-          Angielski
-        </Button>
-
-        <Button
-          type="button"
-          variant="outlined"
-          onClick={() =>
-            setDarkMode((previous) => !previous)
-          }
-        >
-          {darkMode ? 'Jasny motyw' : 'Ciemny motyw'}
         </Button>
       </Stack>
 
@@ -273,7 +224,9 @@ export default function MaterialPreviewModal({
               <Stack
                 direction="row"
                 spacing={1.5}
-                sx={{ justifyContent: 'space-between' }}
+                sx={{
+                  justifyContent: 'space-between',
+                }}
               >
                 <Typography
                   sx={{
@@ -329,6 +282,39 @@ export default function MaterialPreviewModal({
           </Stack>
         )}
       </Box>
-    </BaseModal>
+    </>
+  )
+}
+
+export default function MaterialPreviewModal({
+  data,
+  onClose,
+  existingType,
+}: MaterialPreviewModalProps) {
+  const { colors, themeMode, toggleTheme } = usePrevieTheme()
+  const { previewLanguage, setPreviewLanguage } = usePreviewLanguage()
+
+  const renderPreview = (language: PreviewLanguage) => (
+    <MaterialPreviewContent
+      data={data}
+      existingType={existingType}
+      language={language}
+      colors={colors}
+    />
+  )
+
+  return (
+    <PreviewModal
+      open
+      handleClose={onClose}
+      headerText="Podgląd materiału"
+      bodyText="Sprawdź wygląd materiału przed zapisaniem."
+      previewLanguage={previewLanguage}
+      previewTheme={themeMode}
+      togglePreviewTheme={toggleTheme}
+      setLanguage={setPreviewLanguage}
+      PlChildren={renderPreview('pl')}
+      EnChildren={renderPreview('en')}
+    />
   )
 }

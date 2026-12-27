@@ -1,7 +1,13 @@
-import { useState } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 
-import BaseModal from '../Modal/BaseModal'
+import PreviewModal from '../PreviewModal/PreviewModal'
+import { usePrevieTheme } from '../../hooks/usePreviewTheme'
+import {
+  usePreviewLanguage,
+  type PreviewLanguage,
+} from '../../hooks/usePreviewLanguage'
+
+import type { PreviewAppColors } from '../../types/PreviewAppColors'
 import type { EcoTipFormValues } from './ecoTipFormTypes'
 import { normalizeNewlines } from './ecoTipUtils'
 
@@ -11,24 +17,145 @@ type EcoTipPreviewModalProps = {
   values: EcoTipFormValues
 }
 
-const lightColors = {
-  background: '#f0f4f8',
-  card: '#ffffff',
-  primarySoft: '#e7f4fb',
-  border: '#d9e2ec',
-  title: '#1a365d',
-  description: '#627d98',
-  primary: '#0e87cc',
-}
+function EcoTipPreviewContent({
+  language,
+  colors,
+  values,
+}: {
+  language: PreviewLanguage
+  colors: PreviewAppColors
+  values: EcoTipFormValues
+}) {
+  const ecoTip = values[language]
+  const description = normalizeNewlines(ecoTip.description)
 
-const darkColors = {
-  background: '#10202d',
-  card: '#172d3d',
-  primarySoft: '#153d58',
-  border: '#3b5a6e',
-  title: '#edf6fb',
-  description: '#b1c4d2',
-  primary: '#3ca9e8',
+  return (
+    <Box
+      sx={{
+        backgroundColor: colors.background.app,
+        borderRadius: '28px',
+        padding: '18px',
+        maxWidth: 390,
+        width: '100%',
+        boxSizing: 'border-box',
+        mx: 'auto',
+        mt: 2,
+        minHeight: 420,
+        maxHeight: '55vh',
+        overflowY: 'auto',
+      }}
+    >
+      <Typography
+        sx={{
+          color: colors.text.main,
+          fontSize: '24px',
+          fontWeight: 800,
+          mb: 3,
+        }}
+      >
+        {language === 'pl'
+          ? 'Porady ekologiczne'
+          : 'Eco tips'}
+      </Typography>
+
+      <Box
+        sx={{
+          backgroundColor: colors.background.card,
+          border: `1px solid ${colors.border.subtle}`,
+          borderRadius: '20px',
+          padding: '18px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '14px',
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+          }}
+        >
+          <Box
+            sx={{
+              width: 38,
+              height: 38,
+              flexShrink: 0,
+              borderRadius: '13px',
+              backgroundColor: colors.background.primarySoft,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <Typography
+              sx={{
+                color: colors.primary,
+                fontSize: '16px',
+                fontWeight: 800,
+              }}
+            >
+              1
+            </Typography>
+          </Box>
+
+          <Typography
+            sx={{
+              flex: 1,
+              color: colors.text.main,
+              fontSize: '18px',
+              fontWeight: 800,
+              lineHeight: '24px',
+              overflowWrap: 'anywhere',
+            }}
+          >
+            {ecoTip.title.trim() ||
+              (language === 'pl' ? 'Brak tytułu' : 'No title')}
+          </Typography>
+        </Box>
+
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '4px',
+          }}
+        >
+          {description.trim() ? (
+            description.split('\n').map((line, index) =>
+              line.trim() ? (
+                <Typography
+                  key={index}
+                  sx={{
+                    color: colors.text.muted,
+                    fontSize: '15px',
+                    lineHeight: '23px',
+                    overflowWrap: 'anywhere',
+                    whiteSpace: 'pre-wrap',
+                  }}
+                >
+                  {line}
+                </Typography>
+              ) : (
+                <Box key={index} sx={{ height: '8px' }} />
+              ),
+            )
+          ) : (
+            <Typography
+              sx={{
+                color: colors.text.muted,
+                fontSize: '15px',
+              }}
+            >
+              {language === 'pl'
+                ? 'Brak opisu'
+                : 'No description'}
+            </Typography>
+          )}
+        </Box>
+      </Box>
+    </Box>
+  )
 }
 
 export default function EcoTipPreviewModal({
@@ -36,176 +163,16 @@ export default function EcoTipPreviewModal({
   handleClose,
   values,
 }: EcoTipPreviewModalProps) {
-  const [language, setLanguage] = useState<'pl' | 'en'>('pl')
-  const [darkMode, setDarkMode] = useState(false)
+  const { colors, themeMode, toggleTheme } = usePrevieTheme()
+  const { previewLanguage, setPreviewLanguage } = usePreviewLanguage()
 
-  const colors = darkMode ? darkColors : lightColors
-  const ecoTip = values[language]
-
-  const description = normalizeNewlines(ecoTip.description)
-
-  return (
-    <BaseModal
-      open={open}
-      handleClose={handleClose}
-      headerText="Podgląd w aplikacji mobilnej"
-      bodyText=""
-      maxWidth={520}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          gap: 1,
-          mb: 2,
-        }}
-      >
-        <Button
-          variant={language === 'pl' ? 'contained' : 'outlined'}
-          onClick={() => setLanguage('pl')}
-        >
-          PL
-        </Button>
-
-        <Button
-          variant={language === 'en' ? 'contained' : 'outlined'}
-          onClick={() => setLanguage('en')}
-        >
-          EN
-        </Button>
-
-        <Button
-          variant="outlined"
-          onClick={() => setDarkMode((previous) => !previous)}
-        >
-          {darkMode ? 'Jasny motyw' : 'Ciemny motyw'}
-        </Button>
-      </Box>
-
-      <Box
-        sx={{
-          backgroundColor: colors.background,
-          borderRadius: '28px',
-          padding: '18px',
-          maxWidth: 390,
-          width: '100%',
-          boxSizing: 'border-box',
-          mx: 'auto',
-          minHeight: 420,
-          maxHeight: '55vh',
-          overflowY: 'auto',
-        }}
-      >
-        <Typography
-          sx={{
-            color: colors.title,
-            fontSize: '24px',
-            fontWeight: 800,
-            mb: 3,
-          }}
-        >
-          {language === 'pl'
-            ? 'Porady ekologiczne'
-            : 'Eco tips'}
-        </Typography>
-
-        <Box
-          sx={{
-            backgroundColor: colors.card,
-            border: `1px solid ${colors.border}`,
-            borderRadius: '20px',
-            padding: '18px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '14px',
-          }}
-        >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-            }}
-          >
-            <Box
-              sx={{
-                width: 38,
-                height: 38,
-                flexShrink: 0,
-                borderRadius: '13px',
-                backgroundColor: colors.primarySoft,
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <Typography
-                sx={{
-                  color: colors.primary,
-                  fontSize: '16px',
-                  fontWeight: 800,
-                }}
-              >
-                1
-              </Typography>
-            </Box>
-
-            <Typography
-              sx={{
-                flex: 1,
-                color: colors.title,
-                fontSize: '18px',
-                fontWeight: 800,
-                lineHeight: '24px',
-                overflowWrap: 'anywhere',
-              }}
-            >
-              {ecoTip.title.trim() ||
-                (language === 'pl' ? 'Brak tytułu' : 'No title')}
-            </Typography>
-          </Box>
-
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '4px',
-            }}
-          >
-            {description.trim() ? (
-              description.split('\n').map((line, index) =>
-                line.trim() ? (
-                  <Typography
-                    key={index}
-                    sx={{
-                      color: colors.description,
-                      fontSize: '15px',
-                      lineHeight: '23px',
-                      overflowWrap: 'anywhere',
-                      whiteSpace: 'pre-wrap',
-                    }}
-                  >
-                    {line}
-                  </Typography>
-                ) : (
-                  <Box key={index} sx={{ height: '8px' }} />
-                )
-              )
-            ) : (
-              <Typography
-                sx={{
-                  color: colors.description,
-                  fontSize: '15px',
-                }}
-              >
-                {language === 'pl'
-                  ? 'Brak opisu'
-                  : 'No description'}
-              </Typography>
-            )}
-          </Box>
-        </Box>
-      </Box>
+  const renderPreview = (language: PreviewLanguage) => (
+    <>
+      <EcoTipPreviewContent
+        language={language}
+        colors={colors}
+        values={values}
+      />
 
       <Box
         sx={{
@@ -221,6 +188,22 @@ export default function EcoTipPreviewModal({
           Zamknij
         </Button>
       </Box>
-    </BaseModal>
+    </>
+  )
+
+  return (
+    <PreviewModal
+      open={open}
+      handleClose={handleClose}
+      maxWidth={520}
+      headerText="Podgląd porady ekologicznej"
+      bodyText="Tak będzie wyglądać porada w aplikacji mobilnej."
+      previewLanguage={previewLanguage}
+      previewTheme={themeMode}
+      togglePreviewTheme={toggleTheme}
+      setLanguage={setPreviewLanguage}
+      PlChildren={renderPreview('pl')}
+      EnChildren={renderPreview('en')}
+    />
   )
 }

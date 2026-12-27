@@ -3,15 +3,18 @@ import { Box, Button, Checkbox, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { normalizeNewlines } from './recipeUtils'
 
-import { lightColors, darkColors } from '../../types/PreviewAppColors'
-import BaseModal from '../Modal/BaseModal'
+import PreviewModal from '../PreviewModal/PreviewModal'
+import { usePrevieTheme } from '../../hooks/usePreviewTheme'
+import {
+  usePreviewLanguage,
+  type PreviewLanguage,
+} from '../../hooks/usePreviewLanguage'
+import type { PreviewAppColors } from '../../types/PreviewAppColors'
 import {
   recipeSectionFields,
   type RecipeFormValues,
   type RecipeTranslationFormValues,
 } from './recipeFormTypes'
-
-type RecipeLanguage = 'pl' | 'en'
 
 type PreviewSection = {
   title: string
@@ -31,7 +34,7 @@ const headings = {
 
 function getPreviewSections(
   recipe: RecipeTranslationFormValues,
-  language: RecipeLanguage,
+  language: PreviewLanguage,
 ): PreviewSection[] {
   return recipeSectionFields
     .map((field, index) => {
@@ -53,14 +56,13 @@ function RecipePreviewScreen({
   recipe,
   language,
   onBack,
-  darkMode,
+  colors,
 }: {
   recipe: RecipeTranslationFormValues
-  language: RecipeLanguage
+  language: PreviewLanguage
   onBack: () => void
-  darkMode: boolean
+  colors: PreviewAppColors
 }) {
-  const colors = darkMode ? darkColors : lightColors
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const sections = getPreviewSections(recipe, language)
 
@@ -80,25 +82,41 @@ function RecipePreviewScreen({
         type="button"
         onClick={onBack}
         startIcon={<ChevronLeftIcon />}
-        sx={{ color: colors.primary, textTransform: 'none', px: 0 }}
+        sx={{
+          color: colors.primary,
+          textTransform: 'none',
+          px: 0,
+        }}
       >
         {language === 'pl' ? 'Wróć' : 'Back'}
       </Button>
 
-      <Typography sx={{ my: 2, fontSize: 28, fontWeight: 700 }}>
+      <Typography
+        sx={{
+          my: 2,
+          fontSize: 28,
+          fontWeight: 700,
+        }}
+      >
         {recipe.name || (language === 'pl' ? 'Nazwa przepisu' : 'Recipe name')}
       </Typography>
 
       {sections.length === 0 && (
         <Typography sx={{ color: colors.text.muted }}>
-          {language === 'pl' ? 'Wpisz treść przepisu.' : 'Enter the recipe content.'}
+          {language === 'pl'
+            ? 'Wpisz treść przepisu.'
+            : 'Enter the recipe content.'}
         </Typography>
       )}
 
       {sections.map((section, sectionIndex) => {
         const title = section.title.toLowerCase()
-        const isIngredients = title === 'składniki' || title === 'ingredients'
-        const isPreparation = title === 'przygotowanie' || title === 'preparation'
+
+        const isIngredients =
+          title === 'składniki' || title === 'ingredients'
+
+        const isPreparation =
+          title === 'przygotowanie' || title === 'preparation'
 
         return (
           <Box
@@ -133,7 +151,11 @@ function RecipePreviewScreen({
                   key={key}
                   component={isIngredients ? 'label' : 'div'}
                   direction="row"
-                  sx={{ alignItems: 'flex-start', gap: '11px', mb: '12px' }}
+                  sx={{
+                    alignItems: 'flex-start',
+                    gap: '11px',
+                    mb: '12px',
+                  }}
                 >
                   {isIngredients ? (
                     <Checkbox
@@ -147,7 +169,9 @@ function RecipePreviewScreen({
                       sx={{
                         p: 0,
                         color: colors.border.subtle,
-                        '&.Mui-checked': { color: colors.primary },
+                        '&.Mui-checked': {
+                          color: colors.primary,
+                        },
                       }}
                     />
                   ) : isPreparation ? (
@@ -187,8 +211,12 @@ function RecipePreviewScreen({
                       fontSize: 16,
                       lineHeight: '23px',
                       overflowWrap: 'anywhere',
-                      color: isChecked ? colors.text.muted : colors.text.main,
-                      textDecoration: isChecked ? 'line-through' : 'none',
+                      color: isChecked
+                        ? colors.text.muted
+                        : colors.text.main,
+                      textDecoration: isChecked
+                        ? 'line-through'
+                        : 'none',
                     }}
                   >
                     {line}
@@ -208,59 +236,31 @@ export default function RecipePreviewModal({
   handleClose,
   values,
 }: RecipePreviewModalProps) {
-  const [language, setLanguage] = useState<RecipeLanguage>('pl')
-  const [darkMode, setDarkMode] = useState(false)
+  const { colors, themeMode, toggleTheme } = usePrevieTheme()
+  const { previewLanguage, setPreviewLanguage } = usePreviewLanguage()
+
+  const renderPreview = (language: PreviewLanguage) => (
+    <RecipePreviewScreen
+      key={language}
+      recipe={values[language]}
+      language={language}
+      onBack={handleClose}
+      colors={colors}
+    />
+  )
 
   return (
-    <BaseModal
+    <PreviewModal
       open={open}
       handleClose={handleClose}
       headerText="Podgląd przepisu"
       bodyText="Tak będzie wyglądać przepis w aplikacji mobilnej."
-    >
-      <Stack
-        direction="row"
-        sx={{
-          mt: 2,
-          gap: 1,
-          flexWrap: 'wrap',
-        }}
-      >
-        <Button
-          type="button"
-          variant={language === 'pl' ? 'contained' : 'outlined'}
-          aria-pressed={language === 'pl'}
-          onClick={() => setLanguage('pl')}
-        >
-          Polski
-        </Button>
-
-        <Button
-          type="button"
-          variant={language === 'en' ? 'contained' : 'outlined'}
-          aria-pressed={language === 'en'}
-          onClick={() => setLanguage('en')}
-        >
-          Angielski
-        </Button>
-        <Button
-          type="button"
-          variant="outlined"
-          onClick={() => setDarkMode((previous) => !previous)}
-        >
-          {darkMode ? 'Jasny motyw' : 'Ciemny motyw'}
-        </Button>
-      </Stack>
-
-      {open && (
-        <RecipePreviewScreen
-          key={language}
-          recipe={values[language]}
-          language={language}
-          onBack={handleClose}
-          darkMode={darkMode}
-        />
-      )}
-    </BaseModal>
+      previewLanguage={previewLanguage}
+      previewTheme={themeMode}
+      togglePreviewTheme={toggleTheme}
+      setLanguage={setPreviewLanguage}
+      PlChildren={renderPreview('pl')}
+      EnChildren={renderPreview('en')}
+    />
   )
 }
