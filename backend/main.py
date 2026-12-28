@@ -17,7 +17,11 @@ from routes.fishing_techniques import router as fishing_techniques_router
 from routes.fishing_rigs import router as fishing_rigs_router
 from routes.article_tags import router as article_tags_router
 from routes.articles import router as articles_router
+from routes.weather import router as wheater_router
+
 from fastapi.openapi.docs import get_swagger_ui_html
+
+
 app = FastAPI(docs_url=None)
 
 app.mount(
@@ -116,6 +120,7 @@ app.include_router(fishing_techniques_router)
 app.include_router(fishing_rigs_router)
 app.include_router(article_tags_router)
 app.include_router(articles_router)
+app.include_router(wheater_router)
 
 
 MATERIALS_ROOT.mkdir(parents=True, exist_ok=True)
