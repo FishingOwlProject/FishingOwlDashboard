@@ -7,6 +7,7 @@ import {
   fields,
   hasText,
   languages,
+  toLength,
   type FishFormValues,
   type SavedFish,
   type SavedVersions,
@@ -17,17 +18,19 @@ const url = getApiUrl() + '/api/v1/fish'
 async function readFish(
   response: Response,
 ): Promise<SavedFish> {
-  const data = await response.json()
+  const data = await response.json().catch(() => null)
 
   if (!response.ok) {
     throw new Error(
       data?.details?.[0]?.message ??
+        data?.detail?.[0]?.msg ??
+        data?.detail ??
         'Nie udało się zapisać danych ryby.',
     )
   }
 
   if (
-    !Number.isInteger(data.id) ||
+    !Number.isInteger(data?.id) ||
     typeof data.isPublished !== 'boolean'
   ) {
     throw new Error(
@@ -78,12 +81,11 @@ export async function saveVersions(
 
   let id = base?.id
 
-  const min = Number(values.minProtectionLength)
-  const max = Number(values.maxProtectionLength)
-
   let sharedChanged =
-    min !== (base?.minProtectionLength ?? 0) ||
-    max !== (base?.maxProtectionLength ?? 0) ||
+    values.latinName.trim() !== base?.latinName ||
+    values.isInvasive !== base?.isInvasive ||
+    toLength(values.minProtectionLength) !== base?.minProtectionLength ||
+    toLength(values.maxProtectionLength) !== base?.maxProtectionLength ||
     (!!values.image_file && values.image_file !== uploaded)
 
   const order = [
@@ -130,13 +132,10 @@ export async function saveVersions(
           },
           body: JSON.stringify({
             name: fish.name,
+            family: fish.family,
+            habitatType: fish.habitatType,
             description: fish.description,
-            appearance: fish.appearance,
-            preferences: fish.preferences,
-            feeding_places: fish.feedingPlaces,
-            handling: fish.handling,
             language: lang,
-            is_published: false,
           }),
         },
       )
@@ -177,6 +176,8 @@ export async function saveVersions(
         versions[key] = {
           ...existing,
           image: record.image,
+          latinName: record.latinName,
+          isInvasive: record.isInvasive,
           minProtectionLength: record.minProtectionLength,
           maxProtectionLength: record.maxProtectionLength,
         }

@@ -1,4 +1,8 @@
-import { fishSchema, type Fish } from '../../Api/fish/fishSchema'
+import {
+  fishSchema,
+  type Fish,
+  type FishResponse,
+} from '../../Api/fish/fishSchema'
 
 export const languages = ['pl', 'en'] as const
 
@@ -6,11 +10,9 @@ export type FishLanguage = typeof languages[number]
 
 export const labels = {
   name: 'Nazwa',
+  family: 'Rodzina',
+  habitatType: 'Siedlisko',
   description: 'Opis',
-  appearance: 'Wygląd',
-  preferences: 'Preferencje',
-  feedingPlaces: 'Miejsca żerowania',
-  handling: 'Postępowanie z rybą',
 }
 
 export type Field = keyof typeof labels
@@ -20,29 +22,26 @@ export const fields = Object.keys(labels) as Field[]
 export type Translation = Pick<Fish, Field>
 
 export type FishFormValues = Record<FishLanguage, Translation> & {
+  latinName: string
+  isInvasive: boolean
   minProtectionLength: string
   maxProtectionLength: string
   image: string
   image_file: File | null
 }
 
-export type SavedFish = Fish & {
-  id: number
-  isPublished: boolean
-}
+export type SavedFish = FishResponse
 
 export type SavedVersions = Partial<
   Record<FishLanguage, SavedFish>
 >
 
-function translation(fish?: Fish): Translation {
+function translation(fish?: SavedFish): Translation {
   return {
     name: fish?.name ?? '',
+    family: fish?.family ?? '',
+    habitatType: fish?.habitatType ?? '',
     description: fish?.description ?? '',
-    appearance: fish?.appearance ?? '',
-    preferences: fish?.preferences ?? '',
-    feedingPlaces: fish?.feedingPlaces ?? '',
-    handling: fish?.handling ?? '',
   }
 }
 
@@ -56,6 +55,8 @@ export function initialValues(
     en: translation(saved.en),
     image: fish?.image ?? '',
     image_file: null,
+    latinName: fish?.latinName ?? '',
+    isInvasive: fish?.isInvasive ?? false,
     minProtectionLength: String(
       fish?.minProtectionLength ?? '',
     ),
@@ -71,6 +72,11 @@ export function hasText(text: Translation) {
   )
 }
 
+/** An empty input means "no limit" (null), not 0. */
+export function toLength(value: string): number | null {
+  return value.trim() === '' ? null : Number(value)
+}
+
 export function asFish(
   values: FishFormValues,
   language: FishLanguage,
@@ -78,8 +84,11 @@ export function asFish(
   return {
     ...values[language],
     language,
-    minProtectionLength: Number(values.minProtectionLength),
-    maxProtectionLength: Number(values.maxProtectionLength),
+    latinName: values.latinName,
+    isInvasive: values.isInvasive,
+    isPublished: false,
+    minProtectionLength: toLength(values.minProtectionLength),
+    maxProtectionLength: toLength(values.maxProtectionLength),
     image_file: values.image_file,
     image: values.image,
   }
@@ -115,10 +124,7 @@ export function validate(
         ? lang + '.' + field
         : field
 
-      errors[key] =
-        field === 'preferences'
-          ? 'Preferencje muszą mieć przynajmniej 8 znaków.'
-          : issue.message
+      errors[key] = issue.message
     }
   }
 
