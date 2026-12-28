@@ -1,22 +1,16 @@
-from pydantic import BaseModel, ConfigDict
-from pydantic.alias_generators import to_camel
+from schemas.CamelMode import CamelModel
 
 
-class FishResponse(BaseModel):
-    model_config = ConfigDict(
-        alias_generator=to_camel,
-        populate_by_name=True,
-        from_attributes=True,
-    )
+class FishResponse(CamelModel):
     id: int
-    name: str
+    latin_name: str
+    is_invasive: bool
     min_protection_length: float | None
     max_protection_length: float | None
-    description: str
-    appearance: str
-    feeding_places: str
-    preferences: str
-    handling: str
-    is_published: bool | None = None
-    language: str | None = None
     image: str
+    language: str
+    name: str
+    family: str
+    habitat_type: str
+    description: str
+    is_published: bool

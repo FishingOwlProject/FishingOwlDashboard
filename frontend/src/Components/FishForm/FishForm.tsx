@@ -1,17 +1,26 @@
 import { useState } from 'react'
-
-import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material'
-
+ 
+import {
+  Alert,
+  Box,
+  Button,
+  Checkbox,
+  FormControlLabel,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material'
+ 
 import FormBase from '../Form/FormBase'
 import FormRow from '../Form/FormRow'
 import CustomAlert from '../Alerts/CustomAlert'
-
+ 
 import { fields, labels, languages, type SavedVersions } from './fishFormTypes'
-
+ 
 import { useFishForm } from './useFishForm'
-
+ 
 import FishPreviewModal from '../../Pages/Fish/components/Preview/FishPreviewModal'
-
+ 
 const fileInputSx = {
   '&::file-selector-button': {
     color: '#000',
@@ -24,11 +33,11 @@ const fileInputSx = {
     cursor: 'pointer',
   },
 }
-
+ 
 type FishFormProps = {
   initial?: SavedVersions
 }
-
+ 
 export function FishForm({
   initial = {},
 }: FishFormProps) {
@@ -41,9 +50,9 @@ export function FishForm({
     loading,
     fileKey,
   } = useFishForm(initial)
-
+ 
   const [open, setOpen] = useState(false)
-
+ 
   return (
     <>
       <FormBase
@@ -61,7 +70,7 @@ export function FishForm({
             {errors.form}
           </Alert>
         )}
-
+ 
         {languages.map((lang) => (
           <section key={lang}>
             <h3>
@@ -69,34 +78,34 @@ export function FishForm({
                 ? 'Wersja polska'
                 : 'Wersja angielska'}
             </h3>
-
+ 
             <Stack spacing={2}>
               {fields.map((field) => {
                 const error = errors[lang + '.' + field]
-
+ 
                 const suffix =
                   lang === 'pl'
                     ? 'po polsku'
                     : 'po angielsku'
-
+ 
                 return (
                   <TextField
                     key={field}
                     fullWidth
                     label={labels[field] + ' ' + suffix}
                     disabled={loading}
-                    multiline={field !== 'name'}
+                    multiline={field === 'description'}
                     minRows={
-                      field === 'name'
-                        ? undefined
-                        : 4
+                      field === 'description'
+                        ? 4
+                        : undefined
                     }
                     error={!!error}
                     helperText={error}
                     value={values[lang][field]}
                     onChange={(event) => {
                       const text = event.target.value
-
+ 
                       setValues((previous) => ({
                         ...previous,
                         [lang]: {
@@ -111,10 +120,47 @@ export function FishForm({
             </Stack>
           </section>
         ))}
-
+ 
         <section>
           <h3>Wspólne dla obu wersji</h3>
-
+ 
+          <Stack spacing={1} sx={{ mb: 2 }}>
+            <TextField
+              fullWidth
+              label="Nazwa łacińska"
+              value={values.latinName}
+              disabled={loading}
+              error={!!errors.latinName}
+              helperText={errors.latinName}
+              onChange={(event) => {
+                const latinName = event.target.value
+ 
+                setValues((previous) => ({
+                  ...previous,
+                  latinName,
+                }))
+              }}
+            />
+ 
+            <FormControlLabel
+              label="Gatunek inwazyjny"
+              disabled={loading}
+              control={
+                <Checkbox
+                  checked={values.isInvasive}
+                  onChange={(event) => {
+                    const isInvasive = event.target.checked
+ 
+                    setValues((previous) => ({
+                      ...previous,
+                      isInvasive,
+                    }))
+                  }}
+                />
+              }
+            />
+          </Stack>
+ 
           <FormRow>
             {(
               [
@@ -149,12 +195,12 @@ export function FishForm({
               />
             ))}
           </FormRow>
-
+ 
           <Stack spacing={1} sx={{ mt: 3 }}>
             <label htmlFor="fish-image">
               Zdjęcie ryby
             </label>
-
+ 
             <Box
               component="input"
               key={fileKey}
@@ -167,20 +213,20 @@ export function FishForm({
               onChange={(event) => {
                 const input =
                   event.currentTarget as HTMLInputElement
-
+ 
                 setValues((previous) => ({
                   ...previous,
                   image_file: input.files?.[0] ?? null,
                 }))
               }}
             />
-
+ 
             <Typography variant="body2">
               {values.image && !values.image_file
                 ? 'Zachowano aktualne zdjęcie'
                 : ''}
             </Typography>
-
+ 
             {(errors.image || errors.image_file) && (
               <Alert severity="error">
                 {errors.image || errors.image_file}
@@ -188,7 +234,7 @@ export function FishForm({
             )}
           </Stack>
         </section>
-
+ 
         <Button
           type="button"
           variant="outlined"
@@ -197,13 +243,13 @@ export function FishForm({
           Podgląd w aplikacji mobilnej
         </Button>
       </FormBase>
-
+ 
       <FishPreviewModal
         open={open}
         handleClose={() => setOpen(false)}
         values={values}
       />
-
+ 
       <CustomAlert {...alert} />
     </>
   )
