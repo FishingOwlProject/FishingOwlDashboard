@@ -2,3 +2,5 @@ from .FishCreateRequest import FishCreateRequest
 from .FishResponse import FishResponse
 from .FishUpdateRequest import FishUpdateRequest
 from .FishTranslationCreateRequest import FishTranslationCreateRequest
+from .FishBaseFields import FishBaseFields
+from .FishTranslationFields import FishTranslationFields

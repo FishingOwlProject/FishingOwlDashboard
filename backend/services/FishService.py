@@ -1,496 +1,355 @@
-from pathlib import Path
-import uuid
-
 import asyncio
+import uuid
+from pathlib import Path
 
 import aiofiles
 from fastapi import HTTPException, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
-
-from models.fish import Fish, FishTranslation
-from schemas.fish import FishCreateRequest, FishResponse, FishTranslationCreateRequest, FishUpdateRequest
-from enums import ExclusiveLanguage, Language, PublicationStatus
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import and_, func, select, update, delete
-from utils import get_current_time
-
 from PIL import Image, UnidentifiedImageError
+from sqlalchemy import Select, delete, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from enums import ExclusiveLanguage, Language, PublicationStatus
+from models.fish import Fish, FishTranslation
+from schemas.fish import (
+    FishCreateRequest,
+    FishResponse,
+    FishTranslationCreateRequest,
+    FishUpdateRequest,
+)
 from utils import get_current_time
 
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "materials" / "fish"
-UPLOAD_DIR.mkdir(exist_ok=True)
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 MAX_IMAGE_SIZE_MB = 8
 MAX_IMAGE_SIZE = MAX_IMAGE_SIZE_MB * 1024 * 1024
+CHUNK_SIZE = 1024 * 1024
 
-ALLOWED_IMAGE_FORMATS = {
-    "JPEG": ".jpg",
-    "PNG": ".png",
-    "WEBP": ".webp",
-}
+ALLOWED_IMAGE_FORMATS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
 
 
-def validate_image_format(file_path: Path) -> str:
+
+def _validate_image_format(file_path: Path) -> str:
     try:
         with Image.open(file_path) as img:
             img.verify()
+            image_format = img.format
+    except (OSError, SyntaxError, UnidentifiedImageError, Image.DecompressionBombError) as error:
+        raise ValueError("Invalid image file") from error
 
-            if img.format not in ALLOWED_IMAGE_FORMATS:
-                raise ValueError("Unsupported image format")
+    if image_format not in ALLOWED_IMAGE_FORMATS:
+        raise ValueError("Unsupported image format")
 
-            return ALLOWED_IMAGE_FORMATS[img.format]
-
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        raise ValueError("Invalid image file")
-
-
-async def remove_old_image(image: str):
-    image_name = image.split('/fish/')[1]
-    print(image_name)
-    image_path = Path(UPLOAD_DIR / image_name)
-
-    if image_path.exists():
-        await asyncio.to_thread(image_path.unlink)
+    return ALLOWED_IMAGE_FORMATS[image_format]
 
 
-async def handle_image(image: UploadFile) -> str:
+async def _remove_image(image: str | None) -> None:
+    if not image:
+        return
+    await asyncio.to_thread((UPLOAD_DIR / Path(image).name).unlink, missing_ok=True)
+
+
+async def _save_image(image: UploadFile) -> str:
+    too_large = HTTPException(
+        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+        detail=f"Image size cannot exceed {MAX_IMAGE_SIZE_MB} MB.",
+    )
     filename = str(uuid.uuid4())
     temp_path = UPLOAD_DIR / f"{filename}.upload"
 
-    # Early size check (if available)
-    if image.size is not None and image.size > MAX_IMAGE_SIZE:
-        raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="Image size cannot exceed 5 MB."
-        )
-
-    total_size = 0
-
     try:
+        if image.size is not None and image.size > MAX_IMAGE_SIZE:
+            raise too_large
+
+        total_size = 0
         async with aiofiles.open(temp_path, "wb") as buffer:
-            while chunk := await image.read(1024 * 1024):
+            while chunk := await image.read(CHUNK_SIZE):
                 total_size += len(chunk)
-
                 if total_size > MAX_IMAGE_SIZE:
-                    raise HTTPException(
-                        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                        detail="Image size cannot exceed 5 MB."
-                    )
-
+                    raise too_large
                 await buffer.write(chunk)
 
         try:
-            extension = await run_in_threadpool(
-                validate_image_format,
-                temp_path
-            )
-
-        except ValueError:
+            extension = await run_in_threadpool(_validate_image_format, temp_path)
+        except ValueError as error:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid or unsupported image format."
-            )
+                detail="Invalid or unsupported image format.",
+            ) from error
 
-        final_path = UPLOAD_DIR / f"{filename}{extension}"
-        temp_path.rename(final_path)
-
-        return str(f"/fish/{filename}{extension}")
-
-    except Exception:
-        await asyncio.to_thread(temp_path.unlink(missing_ok=True))
-        raise
-
+        temp_path.rename(UPLOAD_DIR / f"{filename}{extension}")
+        return f"/fish/{filename}{extension}"
     finally:
+        await asyncio.to_thread(temp_path.unlink, missing_ok=True)
         await image.close()
 
 
-def transform_fish_to_response(
-    fish: Fish,
-    translation: FishTranslation,
-):
+def _to_response(fish: Fish, translation: FishTranslation) -> FishResponse:
     return FishResponse(
         id=fish.id,
+        latin_name=fish.latin_name,
+        is_invasive=fish.is_invasive,
         min_protection_length=fish.min_protection_length,
         max_protection_length=fish.max_protection_length,
-        name=translation.name,
-        description=translation.description,
-        appearance=translation.appearance,
-        feeding_places=translation.feeding_places,
-        preferences=translation.preferences,
-        handling=translation.handling,
-        is_published=translation.is_published,
+        image=fish.image,
         language=translation.language,
-        image=fish.image
+        name=translation.name,
+        family=translation.family,
+        habitat_type=translation.habitat_type,
+        description=translation.description,
+        is_published=translation.is_published,
     )
 
 
-async def raise_error_if_fish_translation_exists(
-    name: str,
-    language: ExclusiveLanguage,
-    db: AsyncSession,
-) -> None:
-    stmt = (
-        select(FishTranslation)
-        .where(
-            and_(
-                func.lower(FishTranslation.name) == func.lower(name),
-                func.lower(FishTranslation.language) == func.lower(language)
-            )
-        )
+def _fish_query(language: Language, publication_status: PublicationStatus) -> Select:
+    stmt = select(Fish, FishTranslation).join(
+        FishTranslation, Fish.id == FishTranslation.fish_id
     )
 
-    fish_exists = await db.scalar(stmt)
+    if language != Language.ALL:
+        stmt = stmt.where(FishTranslation.language == language.value)
 
-    if fish_exists:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"Name error, Fish with name {name} already exists"
-        )
-
-
-def base_fish_select_statement():
-    stmt = (
-        select(Fish, FishTranslation)
-        .join(
-            FishTranslation,
-            Fish.id == FishTranslation.fish_id
-        )
-    )
+    if publication_status != PublicationStatus.ALL:
+        is_published = publication_status == PublicationStatus.PUBLISHED
+        stmt = stmt.where(FishTranslation.is_published == is_published)
 
     return stmt
 
 
+async def _fetch_list(stmt: Select, db: AsyncSession) -> list[FishResponse]:
+    async with db.begin():
+        rows = (await db.execute(stmt.order_by(FishTranslation.name))).all()
+        return [_to_response(fish, translation) for fish, translation in rows]
+
+
+def _conflict(detail: str) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
+
+
+def _not_found(detail: str) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+
+
+async def _ensure_latin_name_is_free(
+    latin_name: str, db: AsyncSession, exclude_id: int | None = None
+) -> None:
+    stmt = select(Fish.id).where(func.lower(Fish.latin_name) == latin_name.lower())
+    if exclude_id is not None:
+        stmt = stmt.where(Fish.id != exclude_id)
+
+    if await db.scalar(stmt.limit(1)) is not None:
+        raise _conflict(f"Fish with Latin name {latin_name} already exists")
+
+
+async def _ensure_name_is_free(
+    name: str, language: str, db: AsyncSession, exclude_fish_id: int | None = None
+) -> None:
+    stmt = select(FishTranslation.id).where(
+        func.lower(FishTranslation.name) == name.lower(),
+        FishTranslation.language == language,
+    )
+    if exclude_fish_id is not None:
+        stmt = stmt.where(FishTranslation.fish_id != exclude_fish_id)
+
+    if await db.scalar(stmt.limit(1)) is not None:
+        raise _conflict(f"Fish with name {name} already exists")
+
+
 async def get_all_fish(
+    language: Language, publication_status: PublicationStatus, db: AsyncSession
+) -> list[FishResponse]:
+    return await _fetch_list(_fish_query(language, publication_status), db)
+
+
+async def search_fish(
+    query: str,
     language: Language,
     publication_status: PublicationStatus,
     db: AsyncSession,
 ) -> list[FishResponse]:
-    stmt = base_fish_select_statement()
-
-    if language != Language.ALL:
-        stmt = (
-            stmt.where(
-                FishTranslation.language == language.value
-            )
-        )
-
-    if publication_status != PublicationStatus.ALL:
-        stmt = (
-            stmt.where(
-                FishTranslation.is_published == (
-                    publication_status == PublicationStatus.PUBLISHED
-                )
-            )
-        )
-
-    async with db.begin():
-        result = await db.execute(stmt)
-        rows = result.all()
-
-    return [
-        transform_fish_to_response(fish, translation)
-        for fish, translation in rows
-    ]
+    stmt = _fish_query(language, publication_status).where(
+        FishTranslation.name.istartswith(query, autoescape=True)
+    )
+    return await _fetch_list(stmt, db)
 
 
 async def get_fish_by_id_and_language(
-    id: int,
+    fish_id: int,
     language: ExclusiveLanguage,
     publication_status: PublicationStatus,
-    db: AsyncSession
+    db: AsyncSession,
 ) -> FishResponse | None:
-    stmt = base_fish_select_statement()
-    
-    stmt = (
-        stmt
-        .where(
-            and_(
-                Fish.id == id,
-                FishTranslation.language == language
-            )
-        )
+    stmt = _fish_query(Language.ALL, publication_status).where(
+        Fish.id == fish_id, FishTranslation.language == language.value
     )
-
-    if publication_status != PublicationStatus.ALL:
-        stmt = (
-            stmt.where(
-                FishTranslation.is_published == (
-                    publication_status == PublicationStatus.PUBLISHED
-                )
-            )
-        )
-
-    async with db.begin():
-        result = await db.execute(stmt)
-        row = result.one_or_none()
-
-    if row is None:
-        return None
-
-    fish, translation = row
-
-    return transform_fish_to_response(fish, translation)
-
-
-async def get_fish_by_query_language_and_publication(
-    queryName: str,
-    language: Language,
-    publication_status: PublicationStatus,
-    db: AsyncSession
-) -> list[FishResponse]:
-    stmt = base_fish_select_statement()
-    
-    stmt = (
-        stmt
-        .filter(
-            func.lower(FishTranslation.name)
-            .ilike(f'{queryName}%')
-        )
-    )
-
-    if language != Language.ALL:
-        stmt = (
-            stmt.where(
-                FishTranslation.language == language.value
-            )
-        )
-    
-    if publication_status != PublicationStatus.ALL:
-        stmt = stmt.filter(
-            FishTranslation.is_published == (
-                publication_status == PublicationStatus.PUBLISHED
-            )
-        )
-    
-    async with db.begin():
-        result = await db.execute(stmt)
-        rows = result.all()
-
-    if len(rows) == 0:
-        return []
-            
-    return [
-        transform_fish_to_response(fish, translation)
-        for fish, translation in rows
-    ]
+    items = await _fetch_list(stmt, db)
+    return items[0] if items else None
 
 
 async def create_fish(
-    fish: FishCreateRequest,
-    image: UploadFile,
-    db: AsyncSession,
+    data: FishCreateRequest, image: UploadFile, db: AsyncSession
 ) -> FishResponse:
+    image_path = await _save_image(image)
+    now = get_current_time()
 
-    time = get_current_time()
+    try:
+        async with db.begin():
+            await _ensure_latin_name_is_free(data.latin_name, db)
+            await _ensure_name_is_free(data.name, data.language.value, db)
 
-    file_path = await handle_image(image)
+            translation = FishTranslation(
+                language=data.language.value,
+                name=data.name,
+                family=data.family,
+                habitat_type=data.habitat_type,
+                description=data.description,
+                is_published=data.is_published,
+                created_at=now,
+                modified_at=now,
+            )
+            fish = Fish(
+                latin_name=data.latin_name,
+                is_invasive=data.is_invasive,
+                min_protection_length=data.min_protection_length,
+                max_protection_length=data.max_protection_length,
+                image=image_path,
+                created_at=now,
+                modified_at=now,
+                fish_translations=[translation],
+            )
+            db.add(fish)
+            await db.flush()
+            response = _to_response(fish, translation)
+    except Exception:
+        await _remove_image(image_path)
+        raise
 
-    async with db.begin():
-
-        await raise_error_if_fish_translation_exists(
-            name=fish.name,
-            language=fish.language,
-            db=db,
-        )
-
-        new_fish = Fish(
-            min_protection_length=fish.min_protection_length,
-            max_protection_length=fish.max_protection_length,
-            image=file_path,
-            created_at=time,
-            modified_at=time,
-        )
-
-        fish_translation = FishTranslation(
-            name=fish.name,
-            description=fish.description,
-            appearance=fish.appearance,
-            feeding_places=fish.feeding_places,
-            preferences=fish.preferences,
-            handling=fish.handling,
-            language=fish.language.value,
-            is_published=fish.is_published,
-            created_at=time,
-            modified_at=time,
-        )
-
-        new_fish.fish_translations.append(fish_translation)
-
-        db.add(new_fish)
-
-        await db.flush()
-
-    return transform_fish_to_response(
-        new_fish,
-        fish_translation,
-    )
+    return response
 
 
 async def create_fish_translation(
-    fish_id: int,
-    translation: FishTranslationCreateRequest,
-    db: AsyncSession,
-) -> FishResponse | None:
-
-    time = get_current_time()
+    fish_id: int, data: FishTranslationCreateRequest, db: AsyncSession
+) -> FishResponse:
+    language = data.language.value
+    now = get_current_time()
 
     async with db.begin():
-
         fish = await db.get(Fish, fish_id)
-
         if fish is None:
-            return None
+            raise _not_found("Fish not found")
 
-        stmt = (
-            select(FishTranslation.id)
-            .where(
+        existing = await db.scalar(
+            select(FishTranslation.id).where(
                 FishTranslation.fish_id == fish_id,
-                FishTranslation.language == translation.language.value,
+                FishTranslation.language == language,
             )
         )
+        if existing is not None:
+            raise _conflict(f"Fish already has a {language.upper()} translation")
 
-        translation_exists = await db.scalar(stmt)
+        await _ensure_name_is_free(data.name, language, db)
 
-        if translation_exists is not None:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=(
-                    f"Translation exists error, "
-                    f"Fish already has a "
-                    f"{translation.language.value.upper()} translation"
-                ),
-            )
-
-        new_translation = FishTranslation(
-            fish_id=fish.id,
-            name=translation.name,
-            description=translation.description,
-            appearance=translation.appearance,
-            feeding_places=translation.feeding_places,
-            preferences=translation.preferences,
-            handling=translation.handling,
-            language=translation.language.value,
+        translation = FishTranslation(
+            fish_id=fish_id,
+            language=language,
+            name=data.name,
+            family=data.family,
+            habitat_type=data.habitat_type,
+            description=data.description,
             is_published=False,
-            created_at=time,
-            modified_at=time,
+            created_at=now,
+            modified_at=now,
         )
-
-        db.add(new_translation)
+        db.add(translation)
         await db.flush()
-
-    return transform_fish_to_response(
-        fish,
-        new_translation,
-    )
+        return _to_response(fish, translation)
 
 
 async def update_fish(
-    id: int,
-    fish_update: FishUpdateRequest,
+    fish_id: int,
+    data: FishUpdateRequest,
     image: UploadFile | None,
     db: AsyncSession,
 ) -> FishResponse:
-
+    new_image = await _save_image(image) if image else None
     now = get_current_time()
 
-    file_path = await handle_image(image) if image else None
+    try:
+        async with db.begin():
+            fish = await db.get(Fish, fish_id)
+            if fish is None:
+                raise _not_found("Fish not found")
 
-    async with db.begin():
+            translation = await db.scalar(
+                select(FishTranslation).where(
+                    FishTranslation.fish_id == fish_id,
+                    FishTranslation.language == data.language.value,
+                )
+            )
+            if translation is None:
+                raise _not_found("Fish translation not found")
 
-        fish = await db.get(Fish, id)
-
-        if fish is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Fish not found",
+            await _ensure_latin_name_is_free(data.latin_name, db, exclude_id=fish_id)
+            await _ensure_name_is_free(
+                data.name, data.language.value, db, exclude_fish_id=fish_id
             )
 
-        if file_path is not None:
-            await remove_old_image(fish.image)
+            old_image = fish.image
+            fish.latin_name = data.latin_name
+            fish.is_invasive = data.is_invasive
+            fish.min_protection_length = data.min_protection_length
+            fish.max_protection_length = data.max_protection_length
+            fish.image = new_image or old_image
+            fish.modified_at = now
 
-        if file_path is None:
-            file_path = fish.image 
-        
-        await db.execute(
-            update(Fish)
-            .where(Fish.id == id)
-            .values(
-                min_protection_length=fish_update.min_protection_length,
-                max_protection_length=fish_update.max_protection_length,
-                image=file_path,
-                modified_at=now,
-            )
-        )
+            translation.name = data.name
+            translation.family = data.family
+            translation.habitat_type = data.habitat_type
+            translation.description = data.description
+            translation.is_published = data.is_published
+            translation.modified_at = now
 
-        result = await db.execute(
-            update(FishTranslation)
-            .where(
-                FishTranslation.fish_id == id,
-                FishTranslation.language == fish_update.language.value,
-            )
-            .values(
-                name=fish_update.name,
-                description=fish_update.description,
-                appearance=fish_update.appearance,
-                feeding_places=fish_update.feeding_places,
-                preferences=fish_update.preferences,
-                handling=fish_update.handling,
-                is_published=fish_update.is_published,
-                modified_at=now,
-            )
-        )
+            await db.flush()
+            response = _to_response(fish, translation)
+    except Exception:
+        await _remove_image(new_image)
+        raise
 
-        if result.rowcount == 0:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Fish translation not found",
-            )
+    if new_image:
+        await _remove_image(old_image)
 
-    return await get_fish_by_id_and_language(
-        id,
-        fish_update.language,
-        PublicationStatus.ALL,
-        db,
-    )
+    return response
 
 
 async def toggle_fish_publication(
-    id: int,
-    language: ExclusiveLanguage,
-    db: AsyncSession
-):
-    now = get_current_time()
-    
+    fish_id: int, language: ExclusiveLanguage, db: AsyncSession
+) -> None:
     async with db.begin():
-        stmt = (
+        result = await db.execute(
             update(FishTranslation)
             .where(
-                and_(
-                    FishTranslation.fish_id == id,
-                    FishTranslation.language == language
-                )
+                FishTranslation.fish_id == fish_id,
+                FishTranslation.language == language.value,
             )
             .values(
                 is_published=~FishTranslation.is_published,
-                modified_at=now
+                modified_at=get_current_time(),
             )
         )
-        
-        await db.execute(stmt)
+        if result.rowcount == 0:
+            raise _not_found("Fish translation not found")
 
 
-async def delete_fish(
-    id: int,
-    db: AsyncSession
-):
+async def delete_fish(fish_id: int, db: AsyncSession) -> None:
+    """Note: rows in other tables that reference this fish still block the delete."""
     async with db.begin():
-        await db.execute(
-            delete(FishTranslation)
-            .where(FishTranslation.fish_id == id)
-        )
+        fish = await db.get(Fish, fish_id)
+        if fish is None:
+            raise _not_found("Fish not found")
 
-        await db.execute(
-            delete(Fish)
-            .where(Fish.id == id)
-        )
+        image = fish.image
+        await db.execute(delete(FishTranslation).where(FishTranslation.fish_id == fish_id))
+        await db.execute(delete(Fish).where(Fish.id == fish_id))
+
+    await _remove_image(image)
