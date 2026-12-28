@@ -16,7 +16,7 @@ import {
 } from '../../hooks/usePreviewLanguage'
 
 import type { PreviewAppColors } from '../../types/PreviewAppColors'
-import type { MaterialType } from '../../Api/material/materialFiles'
+import type { MaterialType } from '../../api/material/materialFiles'
 
 export function getMaterialType(
   file: File | null,

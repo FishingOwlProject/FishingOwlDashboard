@@ -1,4 +1,4 @@
-import { getApiUrl } from "../getApiUrl"
+import { getApiUrl } from "../../Api/getApiUrl"
 
 export type ToggleArticlePublicationStatusArguments = {
   id: number

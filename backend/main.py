@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.staticfiles import StaticFiles
@@ -17,8 +17,16 @@ from routes.fishing_techniques import router as fishing_techniques_router
 from routes.fishing_rigs import router as fishing_rigs_router
 from routes.article_tags import router as article_tags_router
 from routes.articles import router as articles_router
+from fastapi.openapi.docs import get_swagger_ui_html
+app = FastAPI(docs_url=None)
 
-app = FastAPI()
+app.mount(
+    "/static",
+    StaticFiles(directory="static"),
+    name="static",
+)
+
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -33,6 +41,24 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/docs", include_in_schema=False)
+async def custom_swagger_ui():
+    response = get_swagger_ui_html(
+        openapi_url=app.openapi_url,
+        title="API Documentation",
+    )
+
+    html = response.body.decode("utf-8")
+
+    html = html.replace(
+        "</head>",
+        '<link rel="stylesheet" href="/static/swagger-dark.css">\n</head>',
+    )
+
+    return HTMLResponse(
+        content=html,
+        status_code=response.status_code,
+    )
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(

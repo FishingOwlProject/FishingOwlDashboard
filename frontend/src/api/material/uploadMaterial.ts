@@ -1,5 +1,5 @@
-import { getApiUrl } from '../getApiUrl'
-import type { MaterialType } from './materialFiles'
+import { getApiUrl } from '../../Api/getApiUrl'
+import type { MaterialType } from '../../api/material/materialFiles'
 
 
 type UploadedMaterial = {

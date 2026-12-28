@@ -32,7 +32,7 @@ import {
   materialFilesQueryKey,
   updateMaterialPublicationStatus,
   type MaterialFile,
-} from '../../Api/material/materialFiles'
+} from '../../api/material/materialFiles'
 
 import CustomAlert from '../../Components/Alerts/CustomAlert'
 import { useAlert } from '../../Components/Alerts/useAlert'

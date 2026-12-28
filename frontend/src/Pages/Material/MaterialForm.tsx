@@ -12,8 +12,8 @@ import {
 
 import { useQueryClient } from '@tanstack/react-query'
 import { useSaveSuccess } from '../../Components/Alerts/SaveSuccessProvider'
-import { materialFilesQueryKey, type MaterialVersions } from '../../Api/material/materialFiles'
-import { uploadMaterial, updateMaterial } from '../../Api/material/uploadMaterial'
+import { materialFilesQueryKey, type MaterialVersions } from '../../api/material/materialFiles'
+import { uploadMaterial, updateMaterial } from '../../api/material/uploadMaterial'
 
 import FormBase from '../../Components/Form/FormBase'
 import FormRow from '../../Components/Form/FormRow'
