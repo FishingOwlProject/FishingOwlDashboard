@@ -11,7 +11,7 @@ export default function CreateEcoTipPage() {
           fontWeight: 400,
         }}
       >
-        Dodaj poradę ekologiczną
+        Dodaj poradę
       </Typography>
 
       <CreateEcoTipForm />

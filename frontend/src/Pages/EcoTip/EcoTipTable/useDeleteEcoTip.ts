@@ -18,11 +18,11 @@ export const useDeleteEcoTip = () => {
         queryKey: ['ecoTips'],
       })
 
-      showSuccess('Porada ekologiczna została usunięta.')
+      showSuccess('Porada została usunięta.')
     },
 
     onError: () => {
-      showError('Nie udało się usunąć porady ekologicznej.')
+      showError('Nie udało się usunąć porady.')
     },
   })
 

@@ -4,9 +4,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { useSaveSuccess } from '../../../../Components/Alerts/SaveSuccessProvider'
-import { fishingMethodApi } from '../../../../Api/fishingMethod/fishingMethodApi'
-import { fishingTechniqueApi } from '../../../../Api/fishingTechnique/fishingTechniqueApi'
-import { fishingRigApi } from '../../../../Api/fishingRig/fishingRigApi'
+import { fishingMethodApi } from '../../../../api/fishingMethod/fishingMethodApi'
+import { fishingTechniqueApi } from '../../../../api/fishingTechnique/fishingTechniqueApi'
 
 import { useAlert } from '../../../../Components/Alerts/useAlert'
 
@@ -25,7 +24,6 @@ import type {
 import {
   fishingMethodsQueryKey,
   fishingTechniquesQueryKey,
-  fishingRigsQueryKey,
 } from '../../FishingTable/useFetchFishingData'
 
 const successMessages = {
@@ -37,7 +35,6 @@ const successMessages = {
 const apiMap = {
   method: fishingMethodApi,
   technique: fishingTechniqueApi,
-  rig: fishingRigApi,
 }
 
 const languages = ['pl', 'en'] as const
@@ -62,9 +59,6 @@ export const useUpdateFishingMethodForm = (
       }),
       queryClient.invalidateQueries({
         queryKey: fishingTechniquesQueryKey,
-      }),
-      queryClient.invalidateQueries({
-        queryKey: fishingRigsQueryKey,
       }),
     ])
   }
@@ -99,18 +93,6 @@ export const useUpdateFishingMethodForm = (
           typeof existingEntry.fishingMethodId === 'number'
             ? existingEntry.fishingMethodId
             : null,
-
-        fishingMethodIds:
-          'fishingMethodIds' in existingEntry &&
-          Array.isArray(existingEntry.fishingMethodIds)
-            ? existingEntry.fishingMethodIds
-            : [],
-
-        fishingTechniqueIds:
-          'fishingTechniqueIds' in existingEntry &&
-          Array.isArray(existingEntry.fishingTechniqueIds)
-            ? existingEntry.fishingTechniqueIds
-            : [],
       }
     },
 
@@ -202,44 +184,12 @@ export const useUpdateFishingMethodForm = (
                 : {}),
             })
             break
-
-          case 'rig':
-            await fishingRigApi.update(id, {
-              ...basePayload,
-              ...(updateRelations
-                ? {
-                    fishingMethodIds:
-                      values.fishingMethodIds,
-                    fishingTechniqueIds:
-                      values.fishingTechniqueIds,
-                  }
-                : {}),
-            })
-            break
         }
       }
 
-      const sameIds = (
-        first: number[],
-        second: number[],
-      ) =>
-        first.length === second.length &&
-        first.every((id) => second.includes(id))
-
       const relationsChanged =
-        type === 'technique'
-          ? values.fishingMethodId !==
-            initialValues.fishingMethodId
-          : type === 'rig'
-            ? !sameIds(
-                values.fishingMethodIds,
-                initialValues.fishingMethodIds,
-              ) ||
-              !sameIds(
-                values.fishingTechniqueIds,
-                initialValues.fishingTechniqueIds,
-              )
-            : false
+        type === 'technique' &&
+        values.fishingMethodId !== initialValues.fishingMethodId
 
       let relationsSaved = !relationsChanged
 
@@ -269,9 +219,6 @@ export const useUpdateFishingMethodForm = (
                   ...previous,
                   [language]: values[language],
                   fishingMethodId: values.fishingMethodId,
-                  fishingMethodIds: values.fishingMethodIds,
-                  fishingTechniqueIds:
-                    values.fishingTechniqueIds,
                 }
               : previous,
         )
@@ -323,28 +270,6 @@ export const useUpdateFishingMethodForm = (
         error.message.startsWith('Nie można wyczyścić')
       ) {
         showError(error.message)
-        return
-      }
-
-      if (
-        error.message.includes(
-          'Cannot assign a fishing technique',
-        )
-      ) {
-        showError(
-          'Wybrana metoda posiada już przypisane zestawy.',
-        )
-        return
-      }
-
-      if (
-        error.message.includes(
-          'Cannot assign a rig directly',
-        )
-      ) {
-        showError(
-          'Nie można przypisać zestawu do metody posiadającej podmetody.',
-        )
         return
       }
 

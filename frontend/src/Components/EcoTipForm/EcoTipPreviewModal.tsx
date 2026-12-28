@@ -54,8 +54,8 @@ function EcoTipPreviewContent({
         }}
       >
         {language === 'pl'
-          ? 'Porady ekologiczne'
-          : 'Eco tips'}
+          ? 'Jak zachować się nad wodą'
+          : 'Waterside Etiquette'}
       </Typography>
 
       <Box
@@ -196,7 +196,7 @@ export default function EcoTipPreviewModal({
       open={open}
       handleClose={handleClose}
       maxWidth={520}
-      headerText="Podgląd porady ekologicznej"
+      headerText="Podgląd porady"
       bodyText="Tak będzie wyglądać porada w aplikacji mobilnej."
       previewLanguage={previewLanguage}
       previewTheme={themeMode}

@@ -8,13 +8,11 @@ from fastapi.staticfiles import StaticFiles
 from services.EducationMaterialsService import MATERIALS_ROOT
 from routes.fish import router as fish_router
 from routes.eco_tips import router as eco_tips_router
-from routes.recipes import router as recipes_router
 from routes.users import router as users_router
 from routes.education_materials import router as education_materials_router
 from routes.protected_catches import router as protected_catches_router
 from routes.fishing_methods import router as fishing_methods_router
 from routes.fishing_techniques import router as fishing_techniques_router
-from routes.fishing_rigs import router as fishing_rigs_router
 from routes.article_tags import router as article_tags_router
 from routes.articles import router as articles_router
 from fastapi.openapi.docs import get_swagger_ui_html
@@ -107,13 +105,11 @@ app.mount(
 
 app.include_router(fish_router)
 app.include_router(eco_tips_router)
-app.include_router(recipes_router)
 app.include_router(users_router)
 app.include_router(education_materials_router)
 app.include_router(protected_catches_router)
 app.include_router(fishing_methods_router)
 app.include_router(fishing_techniques_router)
-app.include_router(fishing_rigs_router)
 app.include_router(article_tags_router)
 app.include_router(articles_router)
 

@@ -16,7 +16,6 @@ type FishingDeleteModalProps = {
 const deleteLabels = {
   method: 'metodę połowu',
   technique: 'podmetodę połowu',
-  rig: 'zestaw',
 }
 
 export default function FishingDeleteModal({

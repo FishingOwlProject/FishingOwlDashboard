@@ -10,7 +10,6 @@ from models import (
     FishingTechnique,
     FishingTechniqueTranslation,
 )
-from models.fishingMethod import fishing_method_rigs
 from schemas.fishing_method import (
     FishingTechniqueCreate,
     FishingTechniqueUpdateRequest,
@@ -46,24 +45,6 @@ async def validate_fishing_method(
         db,
         for_update=True,
     )
-
-    result = await db.execute(
-        select(fishing_method_rigs.c.fishing_rig_id)
-        .where(
-            fishing_method_rigs.c.fishing_method_id
-            == fishing_method_id
-        )
-        .limit(1)
-    )
-
-    if result.scalar_one_or_none() is not None:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=(
-                'Cannot assign a fishing technique to a method '
-                'that already has directly assigned rigs.'
-            ),
-        )
 
 
 async def get_fishing_technique_model(

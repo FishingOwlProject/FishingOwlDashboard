@@ -168,7 +168,7 @@ export const useUpdateEcoTipForm = (
 
       await goToTable(
         '/ecoTip',
-        'Porada ekologiczna została zaktualizowana.',
+        'Porada została zaktualizowana.',
       )
     },
 

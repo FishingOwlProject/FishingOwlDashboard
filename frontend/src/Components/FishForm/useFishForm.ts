@@ -38,15 +38,10 @@ export function useFishForm(initial: SavedVersions) {
   const editing = Boolean(initial.pl || initial.en)
 
   async function refresh() {
-    await Promise.all([
-      client.invalidateQueries({
-        queryKey: ['fish'],
-      }),
-      client.invalidateQueries({
-        queryKey: ['recipe-fish-options'],
-      }),
-    ])
-  }
+  await client.invalidateQueries({
+    queryKey: ['fish'],
+  })
+}
 
   const mutation = useMutation({
     retry: false,

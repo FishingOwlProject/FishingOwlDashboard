@@ -12,7 +12,6 @@ type UpdateFishingMethodPageProps = {
 const pageTitles = {
   method: 'Edycja metody połowu',
   technique: 'Edycja podmetody połowu',
-  rig: 'Edycja zestawu',
 }
 
 export default function UpdateFishingMethodPage({

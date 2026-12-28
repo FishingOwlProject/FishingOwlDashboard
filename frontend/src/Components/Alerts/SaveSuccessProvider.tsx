@@ -6,7 +6,6 @@ import CustomAlert from './CustomAlert'
 
 type TableRoute =
   | '/fish'
-  | '/recipe'
   | '/ecoTip'
   | '/fishingMethod'
   | '/material'

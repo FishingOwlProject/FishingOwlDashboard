@@ -13,7 +13,7 @@ from services import EcoTipsService
 
 router = APIRouter(
     prefix="/api/v1/ecoTips",
-    tags=["Eco Tips"],
+    tags=["Waterside Etiquette"],
 )
 
 @router.get(

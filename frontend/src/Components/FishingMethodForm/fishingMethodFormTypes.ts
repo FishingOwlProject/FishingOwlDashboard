@@ -9,8 +9,6 @@ export type FishingMethodFormValues = {
   pl: FishingTranslationFormValues
   en: FishingTranslationFormValues
   fishingMethodId: number | null
-  fishingMethodIds: number[]
-  fishingTechniqueIds: number[]
 }
 
 export type FishingMethodFormProps = {
@@ -32,6 +30,4 @@ export const defaultFishingMethodFormValues: FishingMethodFormValues = {
     content: '',
   },
   fishingMethodId: null,
-  fishingMethodIds: [],
-  fishingTechniqueIds: [],
 }
