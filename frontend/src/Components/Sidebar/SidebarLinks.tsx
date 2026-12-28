@@ -9,6 +9,7 @@ import Person2Icon from '@mui/icons-material/Person2';
 import FrontHandIcon from '@mui/icons-material/FrontHand';
 import ArticleIcon from '@mui/icons-material/Article';
 import { useAuth } from '../../auth/auth';
+import QuizIcon from '@mui/icons-material/Quiz'
 
 export default function SidebarLinks() {
   const { isAuthenticated } = useAuth()
@@ -47,6 +48,12 @@ export default function SidebarLinks() {
                 to="/material" 
                 text="Materiały" 
                 icon={FolderIcon} 
+              />
+
+              <SidebarLink 
+                to="/quiz" 
+                text="Quizy" 
+                icon={QuizIcon} 
               />
 
               <SidebarLink 

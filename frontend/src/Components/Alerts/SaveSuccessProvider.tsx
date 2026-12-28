@@ -10,6 +10,7 @@ type TableRoute =
   | '/ecoTip'
   | '/fishingMethod'
   | '/material'
+  | '/quiz'
 
 type SaveSuccessContextType = {
   goToTable: (

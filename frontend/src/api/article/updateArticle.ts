@@ -1,4 +1,4 @@
-import { getApiUrl } from "../getApiUrl"
+import { getApiUrl } from "../../Api/getApiUrl"
 import type { ArticleApiResponse, ArticleUpdateRequest } from "./ArticleApiTypes"
 
 export const updateArticle = async (
