@@ -162,6 +162,28 @@ async def get_admin_materials(
         db=db,
     )
 
+@router.get("/admin/quizzes")
+async def get_admin_quizzes(
+    language: Language = Language.PL,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await EducationMaterialsService.get_admin_quizzes(
+        language=language,
+        db=db,
+    )
+
+@router.get("/admin/quizzes/{material_id}")
+async def get_admin_quiz(
+    material_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await EducationMaterialsService.get_admin_quiz(
+        material_id=material_id,
+        db=db,
+    )
+
 
 @router.get("/admin/files/{material_id}")
 async def get_admin_material(

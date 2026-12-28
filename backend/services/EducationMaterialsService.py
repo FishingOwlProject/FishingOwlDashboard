@@ -510,6 +510,35 @@ async def get_admin_material(
 
     return result
 
+async def get_admin_quizzes(
+    language: Language,
+    db: AsyncSession,
+):
+    result = await db.scalars(
+        select(EducationMaterial)
+        .join(EducationMaterialTranslation)
+        .options(
+            selectinload(EducationMaterial.translations),
+            selectinload(EducationMaterial.levels),
+            selectinload(EducationMaterial.quiz),
+        )
+        .where(
+            EducationMaterial.material_type == "quiz",
+            EducationMaterialTranslation.language == language.value,
+        )
+        .order_by(EducationMaterial.id.desc())
+    )
+
+    materials = result.unique().all()
+
+    return [
+        serialize_material(
+            material=material,
+            language=language,
+        )
+        for material in materials
+    ]
+
 async def update_material_publication_status(
     material_id: int,
     is_published: bool,
@@ -520,7 +549,7 @@ async def update_material_publication_status(
         .where(
             EducationMaterial.id == material_id,
             EducationMaterial.material_type.in_(
-                ["pdf", "video"]
+                ["pdf", "video", "quiz"]
             ),
         )
         .with_for_update()
@@ -594,9 +623,6 @@ def validate_education_quiz_data(data: EducationQuizInput):
 
 
 def build_education_quiz_questions(data: EducationQuizInput, created_at):
-    """
-    Buduje pytania, tłumaczenia i odpowiedzi quizu.
-    """
 
     questions = []
 
@@ -655,10 +681,6 @@ async def create_education_quiz(
     data: EducationQuizInput,
     db: AsyncSession,
 ):
-    """
-    Tworzy nowy materiał edukacyjny typu quiz
-    wraz z pytaniami i odpowiedziami.
-    """
 
     validate_education_quiz_data(data)
 
@@ -826,3 +848,109 @@ async def update_education_quiz(
         )
 
     return response
+
+async def get_admin_quiz(
+    material_id: int,
+    db: AsyncSession,
+):
+    material = await db.scalar(
+        select(EducationMaterial)
+        .options(*get_material_options())
+        .where(
+            EducationMaterial.id == material_id,
+            EducationMaterial.material_type == "quiz",
+        )
+    )
+
+    if material is None or material.quiz is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Nie znaleziono quizu.",
+        )
+
+    translation_pl = find_translation(
+        material.translations,
+        "pl",
+    )
+
+    translation_en = find_translation(
+        material.translations,
+        "en",
+    )
+
+    if translation_pl is None or translation_en is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Nie znaleziono tłumaczeń quizu.",
+        )
+
+    questions = []
+
+    for question in sorted(
+        material.quiz.questions,
+        key=lambda item: item.position,
+    ):
+        question_pl = find_translation(
+            question.translations,
+            "pl",
+        )
+
+        question_en = find_translation(
+            question.translations,
+            "en",
+        )
+
+        if question_pl is None or question_en is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Nie znaleziono tłumaczenia pytania.",
+            )
+
+        options = []
+
+        for option in sorted(
+            question.options,
+            key=lambda item: item.position,
+        ):
+            option_pl = find_translation(
+                option.translations,
+                "pl",
+            )
+
+            option_en = find_translation(
+                option.translations,
+                "en",
+            )
+
+            if option_pl is None or option_en is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Nie znaleziono tłumaczenia odpowiedzi.",
+                )
+
+            options.append({
+                "id": option.id,
+                "content_pl": option_pl.content,
+                "content_en": option_en.content,
+                "is_correct": option.is_correct,
+            })
+
+        questions.append({
+            "id": question.id,
+            "content_pl": question_pl.content,
+            "content_en": question_en.content,
+            "options": options,
+        })
+
+    return {
+        "id": material.id,
+        "title_pl": translation_pl.title,
+        "description_pl": translation_pl.description,
+        "title_en": translation_en.title,
+        "description_en": translation_en.description,
+        "levels": [
+            item.level for item in material.levels
+        ],
+        "passing_score": material.quiz.passing_score,
+        "questions": questions,
+    }
