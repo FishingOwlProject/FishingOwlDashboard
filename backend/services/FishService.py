@@ -45,10 +45,9 @@ def _validate_image_format(file_path: Path) -> str:
 
 
 async def _remove_image(image: str | None) -> None:
-    if not image:
+    if not image or image.startswith("/fish/defaults/"):
         return
     await asyncio.to_thread((UPLOAD_DIR / Path(image).name).unlink, missing_ok=True)
-
 
 async def _save_image(image: UploadFile) -> str:
     too_large = HTTPException(

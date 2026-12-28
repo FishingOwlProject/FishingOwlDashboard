@@ -28,6 +28,7 @@ export const getFishPreviewStyles = (
     width: '100%',
     height: '100%',
     objectFit: 'cover',
+    objectPosition: 'left center',
     display: 'block',
   },
 
