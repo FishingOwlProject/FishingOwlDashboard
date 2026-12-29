@@ -42,7 +42,7 @@ async def get_water_etiquettes(
 async def get_water_etiquette_by_id(
     water_etiquette_id: int,
     language: ExclusiveLanguage,
-    publication_status: PublicationStatus = PublicationStatus.ALL,
+    publication_status: PublicationStatus = PublicationStatus.PUBLISHED,
     db: AsyncSession = Depends(get_db),
 ):
     return await WaterEtiquetteService.get_water_etiquette_by_id_and_language(
