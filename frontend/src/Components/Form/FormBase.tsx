@@ -11,7 +11,7 @@ type FormProps = {
   buttonText?: string
   useMultipartFormData: boolean
   error?: boolean
-  cancelTo?: '/ecoTip'
+  cancelTo?: '/waterEtiquette'
 } & (
   | {
       form: { handleSubmit: () => void }

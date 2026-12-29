@@ -1,6 +1,6 @@
 FROM node:22-slim
 
-WORKDIR /fishedu/frontend
+WORKDIR /fishingowl/frontend
 
 COPY package*.json .
 

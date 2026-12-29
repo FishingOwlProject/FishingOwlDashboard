@@ -40,7 +40,7 @@ export default function TopBar() {
             variant="h6"
             sx={{ fontWeight: 700, letterSpacing: 0.2 }}
           >
-            FishEdu
+            FishingOwl
           </Typography>
 
           <Typography variant="body2" color="text.secondary">

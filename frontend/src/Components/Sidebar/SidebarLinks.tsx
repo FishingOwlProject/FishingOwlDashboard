@@ -5,7 +5,6 @@ import WaterIcon from '@mui/icons-material/Water'
 import FishingMethodIcon from '@mui/icons-material/AutoStories'
 import SidebarLink from './SidebarLink';
 import Person2Icon from '@mui/icons-material/Person2';
-import FrontHandIcon from '@mui/icons-material/FrontHand';
 import ArticleIcon from '@mui/icons-material/Article';
 import { useAuth } from '../../auth/auth';
 import QuizIcon from '@mui/icons-material/Quiz'
@@ -32,7 +31,7 @@ export default function SidebarLinks() {
               />
 
               <SidebarLink
-                to='/ecoTip'
+                to='/waterEtiquette'
                 text='Jak zachować się nad wodą'
                 icon={WaterIcon}
               />
@@ -49,11 +48,6 @@ export default function SidebarLinks() {
                 icon={QuizIcon} 
               />
 
-              <SidebarLink 
-                to="/protectedCatch" 
-                text="Obchodzenie się z rybami chronionymi" 
-                icon={FrontHandIcon} 
-              />
               <SidebarLink 
                 to="/articles" 
                 text="Artykuły" 

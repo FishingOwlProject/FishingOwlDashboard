@@ -7,10 +7,9 @@ from fastapi.staticfiles import StaticFiles
 
 from services.EducationMaterialsService import MATERIALS_ROOT
 from routes.fish import router as fish_router
-from routes.eco_tips import router as eco_tips_router
+from routes.water_etiquette import router as eco_tips_router
 from routes.users import router as users_router
 from routes.education_materials import router as education_materials_router
-from routes.protected_catches import router as protected_catches_router
 from routes.fishing_methods import router as fishing_methods_router
 from routes.fishing_techniques import router as fishing_techniques_router
 from routes.article_tags import router as article_tags_router
@@ -111,7 +110,6 @@ app.include_router(fish_router)
 app.include_router(eco_tips_router)
 app.include_router(users_router)
 app.include_router(education_materials_router)
-app.include_router(protected_catches_router)
 app.include_router(fishing_methods_router)
 app.include_router(fishing_techniques_router)
 app.include_router(article_tags_router)
