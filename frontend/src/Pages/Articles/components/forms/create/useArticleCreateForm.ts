@@ -1,24 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useForm } from '@tanstack/react-form'
 import { useNavigate } from '@tanstack/react-router'
 
 import { useAlert } from '../../../../../Components/Alerts/useAlert'
 
 import { createArticle } from '../../../../../api/article/createArticle'
-import { articleCreateSchema, type ArticleCreateFormValues } from '../../../../../api/article/ArticleSchemas'
-
-const emptyDocument = {
-  type: 'doc' as const,
-  content: [],
-}
-
-const initialValues: ArticleCreateFormValues = {
-  title: '',
-  language: 'pl',
-  content: emptyDocument,
-  isPublished: false,
-  tags: [],
-}
+import { articleCreateSchema } from '../../../../../api/article/ArticleSchemas'
+import type { ArticleCreateFormValues } from '../../../../../api/article/ArticleSchemas'
 
 export const useArticleCreateForm = () => {
   const queryClient = useQueryClient()
@@ -31,18 +18,18 @@ export const useArticleCreateForm = () => {
 
     onSuccess: async () => {
       await Promise.all([
-          await queryClient.invalidateQueries({
-            queryKey: ['articles'],
-          }),
-          
-          queryClient.invalidateQueries({
-            queryKey: ['articleTags'],
-          }),
+        queryClient.invalidateQueries({
+          queryKey: ['articles'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['articleTags'],
+        }),
       ])
-       await navigate({
-         to: '/articles',
-       })
-     },
+
+      await navigate({
+        to: '/articles',
+      })
+    },
 
     onError: () => {
       showError(
@@ -51,21 +38,20 @@ export const useArticleCreateForm = () => {
     },
   })
 
-  const form = useForm({
-    defaultValues: initialValues,
+  const submitArticle = async (values: ArticleCreateFormValues) => {
+    const result = articleCreateSchema.safeParse(values)
 
-    validators: {
-      onSubmit: articleCreateSchema,
-    },
+    if (!result.success) {
+      showError(result.error.issues[0]?.message ?? 'Sprawdź poprawność formularza.')
+      return
+    }
 
-    onSubmit: async ({ value }) => {
-      await mutation.mutateAsync(value)
-    },
-  })
+    await mutation.mutateAsync(result.data)
+  }
 
   return {
-    form,
     mutation,
     alert,
+    submitArticle,
   }
 }

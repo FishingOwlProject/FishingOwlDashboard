@@ -1,9 +1,9 @@
+
 import {
   AppBar,
   Avatar,
   Box,
   Button,
-  colors,
   Toolbar,
   Typography,
 } from '@mui/material'
@@ -18,23 +18,28 @@ export default function TopBar() {
       sx={{
         bgcolor: 'background.paper',
         color: 'text.primary',
-        borderBottom: 1,
+        borderBottom: '1px solid',
         borderColor: 'divider',
         pl: {
-          sm: '240px',
+          xs: 0,
+          sm: '260px',
         },
       }}
     >
       <Toolbar
         sx={{
-          pl: {
-            xs: 8,
+          minHeight: 76,
+          px: {
+            xs: 2,
             sm: 3,
           },
         }}
       >
         <Box sx={{ flexGrow: 1 }}>
-          <Typography variant="h6">
+          <Typography
+            variant="h6"
+            sx={{ fontWeight: 700, letterSpacing: 0.2 }}
+          >
             FishEdu
           </Typography>
 
@@ -44,11 +49,20 @@ export default function TopBar() {
         </Box>
 
         {isLoggedIn ? (
-          <Avatar sx={{ bgcolor: colors.lightBlue[700] }}>
+          <Avatar
+            sx={{
+              width: 38,
+              height: 38,
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
+              fontSize: 14,
+              fontWeight: 600,
+            }}
+          >
             AV
           </Avatar>
         ) : (
-          <Button color="inherit">
+          <Button color="primary" variant="contained">
             Zaloguj się
           </Button>
         )}

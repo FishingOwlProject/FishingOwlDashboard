@@ -1,23 +1,23 @@
 import { useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSaveSuccess } from '../../../../Components/Alerts/SaveSuccessProvider'
-import { updateEcoTip } from '../../../../Api/ecoTip/updateEcoTip'
-import { createEcoTipTranslation } from '../../../../Api/ecoTip/createEcoTipTranslation'
-import type { EcoTip } from '../../../../Api/ecoTip/ecoTipSchema'
+import { updateEcoTip } from '../../../../api/waterEtiquete/updateWaterEtiquete'
+import { createEcoTipTranslation } from '../../../../api/waterEtiquete/createWaterEtiqueteTranslation'
+import type { EcoTip } from '../../../../api/waterEtiquete/WaterEtiqueteSchema'
 
 import { useAlert } from '../../../../Components/Alerts/useAlert'
-import { useEcoTipForm } from '../../../../Components/EcoTipForm/useEcoTipForm'
+import { useEcoTipForm } from '../../../../Components/WaterEtiqueteForm/WaterEtiqueteForm'
 
 import {
   normalizeEcoTipTranslation,
   hasTranslationContent,
   validateEcoTipTranslation,
-} from '../../../../Components/EcoTipForm/ecoTipUtils'
+} from '../../../../Components/WaterEtiqueteForm/WaterEtiqueteUtils'
 
 import type {
   EcoTipFormValues,
   EcoTipTranslationFormValues,
-} from '../../../../Components/EcoTipForm/ecoTipFormTypes'
+} from '../../../../Components/WaterEtiqueteForm/WaterEtiqueteFormTypes'
 
 type EcoTipLanguage = 'pl' | 'en'
 

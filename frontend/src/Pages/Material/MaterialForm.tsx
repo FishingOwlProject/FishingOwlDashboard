@@ -1,37 +1,75 @@
+
 import { useState, type FormEvent } from 'react'
 
 import {
   Alert,
   Box,
   Button,
-  MenuItem,
-  Stack,
+  Checkbox,
+  FormControlLabel,
   TextField,
   Typography,
 } from '@mui/material'
 
 import { useQueryClient } from '@tanstack/react-query'
 import { useSaveSuccess } from '../../Components/Alerts/SaveSuccessProvider'
-import { materialFilesQueryKey, type MaterialVersions } from '../../api/material/materialFiles'
-import { uploadMaterial, updateMaterial } from '../../api/material/uploadMaterial'
+import {
+  materialFilesQueryKey,
+  type MaterialVersions,
+} from '../../api/material/materialFiles'
+import {
+  uploadMaterial,
+  updateMaterial,
+} from '../../api/material/uploadMaterial'
 
 import FormBase from '../../Components/Form/FormBase'
-import FormRow from '../../Components/Form/FormRow'
+import MaterialPreviewModal, {
+  getMaterialType,
+} from './MaterialPreviewModal'
 
-import MaterialPreviewModal, { getMaterialType } from './MaterialPreviewModal'
+const sectionSx = {
+  p: { xs: 2, sm: 2.5, lg: 3 },
+  border: '1px solid',
+  borderColor: 'divider',
+  borderRadius: 3,
+  bgcolor: 'background.paper',
+  boxShadow: '0 2px 12px rgba(0,0,0,0.025)',
+  minWidth: 0,
+}
+
+const sectionHeaderSx = {
+  mb: 2.5,
+}
 
 const fileInputSx = {
+  width: '100%',
+  color: 'text.primary',
+  fontSize: '0.875rem',
   '&::file-selector-button': {
-    color: '#000',
-    backgroundColor: '#e0e0e0',
-    border: '1px solid #bdbdbd',
-    borderRadius: 1,
+    color: 'text.primary',
+    backgroundColor: 'action.hover',
+    border: '1px solid',
+    borderColor: 'divider',
+    borderRadius: 1.5,
     px: 1.5,
-    py: 0.75,
+    py: 0.9,
     mr: 1.5,
     cursor: 'pointer',
   },
 }
+
+const levelCards = [
+  {
+    value: 'beginner',
+    title: 'Początkujący',
+    description: 'Podstawowa wiedza i proste zagadnienia.',
+  },
+  {
+    value: 'advanced',
+    title: 'Zaawansowany',
+    description: 'Trudniejsze zagadnienia i bardziej szczegółowa wiedza.',
+  },
+] as const
 
 type MaterialFormProps = {
   initial?: MaterialVersions
@@ -47,241 +85,386 @@ export default function MaterialForm({
 
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+  const [previewData, setPreviewData] = useState<FormData | null>(null)
 
-  const [previewData, setPreviewData] =
-    useState<FormData | null>(null)
+  const [level, setLevel] = useState(
+    initial?.pl.levels[0] ?? 'beginner',
+  )
 
-    const savedType = initial?.pl.type
+  const savedType = initial?.pl.type
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
- ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     if (pending) return
 
-  const data = new FormData(event.currentTarget)
+    const data = new FormData(event.currentTarget)
+    const file = data.get('file')
 
-  const file = data.get('file')
+    setError('')
 
-  setError('')
-
-  if (
-    file instanceof File &&
-    file.name &&
-    !getMaterialType(file)
-  ) {
-    setError(
-      'Dozwolone są wyłącznie pliki PDF i MP4.',
-    )
-    return
-  }
-
-  if (
-    !editing &&
-    (!(file instanceof File) || !file.name)
-  ) {
-    setError('Wybierz plik materiału.')
-    return
-  }
-
-  setPending(true)
-
-  try {
-    const result = initial
-      ? await updateMaterial(initial.pl.id, data)
-      : await uploadMaterial(data)
-
-    await queryClient.invalidateQueries({
-      queryKey: materialFilesQueryKey,
-    })
-
-    if (initial) {
-      await queryClient.invalidateQueries({
-        queryKey: ['material-editor', initial.pl.id],
-        refetchType: 'none',
-      })
-    }
-
-    if (result.file_cleanup_failed) {
-      await goToTable(
-        '/material',
-        'Materiał zapisano, ale nie udało się usunąć poprzedniego pliku z dysku.',
-        'warning',
-      )
-
+    if (
+      file instanceof File &&
+      file.name &&
+      !getMaterialType(file)
+    ) {
+      setError('Dozwolone są wyłącznie pliki PDF i MP4.')
       return
     }
 
-    await goToTable(
-      '/material',
-      editing
-        ? 'Materiał został zaktualizowany.'
-        : 'Materiał został dodany.',
-    )
-  } catch (cause) {
-    setError(
-      cause instanceof Error
-        ? cause.message
-        : 'Nie udało się zapisać materiału.',
-    )
-  } finally {
-    setPending(false)
+    if (
+      !editing &&
+      (!(file instanceof File) || !file.name)
+    ) {
+      setError('Wybierz plik materiału.')
+      return
+    }
+
+    setPending(true)
+
+    try {
+      const result = initial
+        ? await updateMaterial(initial.pl.id, data)
+        : await uploadMaterial(data)
+
+      await queryClient.invalidateQueries({
+        queryKey: materialFilesQueryKey,
+      })
+
+      if (initial) {
+        await queryClient.invalidateQueries({
+          queryKey: ['material-editor', initial.pl.id],
+          refetchType: 'none',
+        })
+      }
+
+      if (result.file_cleanup_failed) {
+        await goToTable(
+          '/material',
+          'Materiał zapisano, ale nie udało się usunąć poprzedniego pliku z dysku.',
+          'warning',
+        )
+        return
+      }
+
+      await goToTable(
+        '/material',
+        editing
+          ? 'Materiał został zaktualizowany.'
+          : 'Materiał został dodany.',
+      )
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Nie udało się zapisać materiału.',
+      )
+    } finally {
+      setPending(false)
+    }
   }
-}
 
   return (
-    <>
-      {error && (
-        <Alert severity="error">
-          {error}
-        </Alert>
-      )}
-
-
-      <FormBase
-        onSubmit={handleSubmit}
-        loading={pending}
-        buttonText={
-          editing
-            ? 'Zapisz zmiany'
-            : 'Dodaj materiał'
-        }
-        useMultipartFormData
+    <FormBase
+      onSubmit={handleSubmit}
+      loading={pending}
+      buttonText={editing ? 'Zapisz zmiany' : 'Dodaj materiał'}
+      useMultipartFormData
+    >
+      <Box
+        sx={{
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 3,
+          pb: 2,
+        }}
       >
-        <h3>Wersja polska</h3>
-
-        <FormRow>
-          <TextField
-            name="title_pl"
-            label="Tytuł po polsku"
-            variant="filled"
-            defaultValue={initial?.pl.title ?? ''}
-            disabled={pending}
-            slotProps={{
-              htmlInput: { maxLength: 255 },
-            }}
-            required
-          />
-        </FormRow>
-
-        <FormRow>
-          <TextField
-            name="description_pl"
-            label="Opis po polsku"
-            variant="filled"
-            defaultValue={
-              initial?.pl.description ?? ''
-            }
-            disabled={pending}
-            multiline
-            minRows={6}
-            required
-          />
-        </FormRow>
-
-        <h3>Wersja angielska</h3>
-
-        <FormRow>
-          <TextField
-            name="title_en"
-            label="Tytuł po angielsku"
-            variant="filled"
-            defaultValue={initial?.en.title ?? ''}
-            disabled={pending}
-            slotProps={{
-              htmlInput: { maxLength: 255 },
-            }}
-            required
-          />
-        </FormRow>
-
-        <FormRow>
-          <TextField
-            name="description_en"
-            label="Opis po angielsku"
-            variant="filled"
-            defaultValue={
-              initial?.en.description ?? ''
-            }
-            disabled={pending}
-            multiline
-            minRows={6}
-            required
-          />
-        </FormRow>
-
-        <FormRow>
-          <TextField
-            select
-            name="level"
-            label="Poziom"
-            defaultValue={
-              initial?.pl.levels[0] ?? 'beginner'
-            }
-            disabled={pending}
-          >
-            <MenuItem value="beginner">
-              Początkujący
-            </MenuItem>
-
-            <MenuItem value="advanced">
-              Zaawansowany
-            </MenuItem>
-          </TextField>
-        </FormRow>
-
-        <Stack spacing={1}>
-          <label htmlFor="material-file">
-            {editing
-              ? 'Zmień plik PDF lub MP4 (opcjonalnie)'
-              : 'Plik PDF lub MP4'}
-          </label>
-
-          <Box
-            component="input"
-            id="material-file"
-            name="file"
-            type="file"
-            accept=".pdf,.mp4"
-            required={!editing}
-            disabled={pending}
-            sx={fileInputSx}
-          />
-
-          {editing && (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-            >
-              Aktualny typ materiału:{' '}
-              {savedType === 'pdf' ? 'PDF' : 'MP4'}.
-              Jeśli nie wybierzesz nowego pliku,
-              obecny zostanie zachowany.
-            </Typography>
-          )}
-
+        <Box>
           <Typography
-            variant="body2"
-            color="text.secondary"
+            variant="h4"
+            sx={{
+              fontWeight: 800,
+              letterSpacing: '-0.8px',
+              mb: 0.75,
+            }}
           >
-            PDF do 20 MB, MP4 do 1000 MB.
+            {editing ? 'Edytuj materiał' : 'Nowy materiał'}
           </Typography>
-        </Stack>
 
-        <Button
-          type="button"
-          variant="outlined"
-          disabled={pending}
-          onClick={(event) => {
-            const form = event.currentTarget.form
+          <Typography color="text.secondary" variant="body2">
+            Uzupełnij informacje o materiale, przygotuj opisy w obu
+            językach i dodaj plik do aplikacji mobilnej.
+          </Typography>
+        </Box>
 
-            if (form) {
-              setPreviewData(new FormData(form))
-            }
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'minmax(0, 1fr)',
+              md: 'minmax(0, 1.5fr) minmax(0, 0.9fr)',
+            },
+            gap: { xs: 2, lg: 3 },
+            alignItems: 'start',
+            width: '100%',
           }}
         >
-          Podgląd w aplikacji mobilnej
-        </Button>
-      </FormBase>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 2.5,
+              minWidth: 0,
+            }}
+          >
+            <Box sx={sectionSx}>
+              <Box sx={sectionHeaderSx}>
+                <Typography variant="h6" sx={{ fontWeight: 750 }}>
+                  Wersja polska
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Podstawowe informacje o materiale w języku polskim.
+                </Typography>
+              </Box>
+
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <TextField
+                  fullWidth
+                  name="title_pl"
+                  label="Tytuł po polsku"
+                  variant="filled"
+                  defaultValue={initial?.pl.title ?? ''}
+                  disabled={pending}
+                  slotProps={{
+                    htmlInput: { maxLength: 255 },
+                  }}
+                  required
+                />
+
+                <TextField
+                  fullWidth
+                  name="description_pl"
+                  label="Opis po polsku"
+                  variant="filled"
+                  defaultValue={initial?.pl.description ?? ''}
+                  disabled={pending}
+                  multiline
+                  minRows={6}
+                  required
+                />
+              </Box>
+            </Box>
+
+            <Box sx={sectionSx}>
+              <Box sx={sectionHeaderSx}>
+                <Typography variant="h6" sx={{ fontWeight: 750 }}>
+                  Wersja angielska
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Przygotuj angielskie tłumaczenie materiału.
+                </Typography>
+              </Box>
+
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <TextField
+                  fullWidth
+                  name="title_en"
+                  label="Tytuł po angielsku"
+                  variant="filled"
+                  defaultValue={initial?.en.title ?? ''}
+                  disabled={pending}
+                  slotProps={{
+                    htmlInput: { maxLength: 255 },
+                  }}
+                  required
+                />
+
+                <TextField
+                  fullWidth
+                  name="description_en"
+                  label="Opis po angielsku"
+                  variant="filled"
+                  defaultValue={initial?.en.description ?? ''}
+                  disabled={pending}
+                  multiline
+                  minRows={6}
+                  required
+                />
+              </Box>
+            </Box>
+          </Box>
+
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 2.5,
+              minWidth: 0,
+            }}
+          >
+            <Box sx={sectionSx}>
+              <Box sx={sectionHeaderSx}>
+                <Typography variant="h6" sx={{ fontWeight: 750 }}>
+                  Ustawienia materiału
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Określ poziom trudności materiału.
+                </Typography>
+              </Box>
+
+              <Box>
+                <Typography sx={{ fontWeight: 700, mb: 0.5 }}>
+                  Poziom trudności
+                </Typography>
+
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                  Wybierz poziom odpowiedni dla materiału.
+                </Typography>
+
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: '1fr',
+                      sm: 'repeat(2, minmax(0, 1fr))',
+                    },
+                    gap: 1.5,
+                  }}
+                >
+                  {levelCards.map((item) => {
+                    const selected = level === item.value
+
+                    return (
+                      <Box
+                        key={item.value}
+                        sx={{
+                          border: '1px solid',
+                          borderColor: selected ? 'primary.main' : 'divider',
+                          borderRadius: 2,
+                          bgcolor: selected ? 'action.selected' : 'background.default',
+                          transition: 'border-color 0.2s ease',
+                          minWidth: 0,
+                        }}
+                      >
+                        <FormControlLabel
+                          disabled={pending}
+                          control={
+                            <Checkbox
+                              checked={selected}
+                              onChange={() => setLevel(item.value)}
+                              sx={{
+                                ml: 0.5,
+                                color: 'text.secondary',
+                                '&.Mui-checked': {
+                                  color: 'primary.main',
+                                },
+                              }}
+                            />
+                          }
+                          label={
+                            <Box sx={{ py: 1.5, pr: 1 }}>
+                              <Typography sx={{ fontWeight: 700 }}>
+                                {item.title}
+                              </Typography>
+
+                              <Typography variant="caption" color="text.secondary">
+                                {item.description}
+                              </Typography>
+                            </Box>
+                          }
+                          sx={{
+                            m: 0,
+                            width: '100%',
+                            alignItems: 'flex-start',
+                            '& .MuiCheckbox-root': {
+                              mt: 1.25,
+                            },
+                            '& .MuiFormControlLabel-label': {
+                              flex: 1,
+                            },
+                          }}
+                        />
+                      </Box>
+                    )
+                  })}
+                </Box>
+
+                <input type="hidden" name="level" value={level} />
+              </Box>
+            </Box>
+
+            <Box sx={sectionSx}>
+              <Box sx={sectionHeaderSx}>
+                <Typography variant="h6" sx={{ fontWeight: 750 }}>
+                  Plik materiału
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Dodaj dokument PDF lub nagranie MP4.
+                </Typography>
+              </Box>
+
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <Box>
+                  <Typography
+                    component="label"
+                    htmlFor="material-file"
+                    variant="body2"
+                    sx={{ display: 'block', mb: 1, fontWeight: 600 }}
+                  >
+                    {editing
+                      ? 'Zmień plik PDF lub MP4 (opcjonalnie)'
+                      : 'Wybierz plik PDF lub MP4'}
+                  </Typography>
+
+                  <Box
+                    component="input"
+                    id="material-file"
+                    name="file"
+                    type="file"
+                    accept=".pdf,.mp4"
+                    required={!editing}
+                    disabled={pending}
+                    sx={fileInputSx}
+                  />
+                </Box>
+
+                {editing && (
+                  <Alert severity="info" sx={{ borderRadius: 2 }}>
+                    Aktualny typ materiału:{' '}
+                    {savedType === 'pdf' ? 'PDF' : 'MP4'}. Jeśli nie
+                    wybierzesz nowego pliku, obecny zostanie zachowany.
+                  </Alert>
+                )}
+
+                <Typography variant="body2" color="text.secondary">
+                  PDF do 20 MB, MP4 do 1000 MB.
+                </Typography>
+
+                <Button
+                  type="button"
+                  variant="outlined"
+                  size="large"
+                  disabled={pending}
+                  onClick={(event) => {
+                    const form = event.currentTarget.form
+
+                    if (form) {
+                      setPreviewData(new FormData(form))
+                    }
+                  }}
+                >
+                  Podgląd w aplikacji mobilnej
+                </Button>
+              </Box>
+            </Box>
+          </Box>
+        </Box>
+
+        {error && (
+          <Alert severity="error" sx={{ borderRadius: 2 }}>
+            {error}
+          </Alert>
+        )}
+      </Box>
 
       {previewData && (
         <MaterialPreviewModal
@@ -290,7 +473,6 @@ export default function MaterialForm({
           onClose={() => setPreviewData(null)}
         />
       )}
-
-    </>
+    </FormBase>
   )
 }

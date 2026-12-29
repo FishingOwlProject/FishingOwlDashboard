@@ -1,19 +1,26 @@
-import { GridActionsCellItem, type GridColDef } from '@mui/x-data-grid'
+
+import {
+  GridActionsCellItem,
+  type GridColDef,
+} from '@mui/x-data-grid'
+
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import VisibilityIcon from '@mui/icons-material/Visibility'
+
 import type { SelectedFish } from '../../hooks/useSelectedFish'
-import type { FishResponse } from '../../../../Api/fish/fishSchema'
- 
+import type { FishResponse } from '../../../../api/fish/fishSchema'
+
+
 const paginationModel = {
   page: 0,
   pageSize: 5,
 }
- 
+
 const getRowId = (row: FishResponse) => {
   return `${row.id}-${row.language}`
 }
- 
+
 export const useFishTableConfig = (
   onDelete: (fish: SelectedFish) => void,
   onToggle: (fish: SelectedFish) => void,
@@ -44,14 +51,15 @@ export const useFishTableConfig = (
       field: 'language',
       headerName: 'Język',
       width: 90,
-      valueGetter: (value: string) =>
-        value.toUpperCase(),
+      valueGetter: (value: string) => value.toUpperCase(),
     },
     {
       field: 'actions',
       headerName: 'Akcje',
       type: 'actions',
-      width: 150,
+      width: 130,
+      align: 'center',
+      headerAlign: 'center',
       getActions: (params) => [
         <GridActionsCellItem
           key="toggle"
@@ -74,7 +82,7 @@ export const useFishTableConfig = (
             })
           }
         />,
- 
+
         <GridActionsCellItem
           key="edit"
           icon={<EditIcon sx={{ color: 'primary.main' }} />}
@@ -87,7 +95,7 @@ export const useFishTableConfig = (
             )
           }
         />,
- 
+
         <GridActionsCellItem
           key="delete"
           icon={<DeleteIcon sx={{ color: 'error.main' }} />}
@@ -104,11 +112,10 @@ export const useFishTableConfig = (
       ],
     },
   ]
- 
+
   return {
     paginationModel,
     columns,
     getRowId,
   }
 }
- 

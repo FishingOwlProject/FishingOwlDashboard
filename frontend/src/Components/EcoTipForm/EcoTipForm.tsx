@@ -1,4 +1,10 @@
-import { Button } from '@mui/material'
+
+import {
+  Box,
+  Button,
+  Paper,
+  Typography,
+} from '@mui/material'
 
 import FormBase from '../Form/FormBase'
 import FormRow from '../Form/FormRow'
@@ -12,16 +18,28 @@ const languages = [
   {
     code: 'pl',
     heading: 'Wersja polska',
+    description: 'Treść porady w języku polskim.',
     titleLabel: 'Tytuł po polsku',
     descriptionLabel: 'Opis po polsku',
   },
   {
     code: 'en',
     heading: 'Wersja angielska',
+    description: 'Treść porady w języku angielskim.',
     titleLabel: 'Tytuł po angielsku',
     descriptionLabel: 'Opis po angielsku',
   },
 ] as const
+
+const sectionSx = {
+  p: { xs: 2, sm: 2.5, lg: 3 },
+  border: '1px solid',
+  borderColor: 'divider',
+  borderRadius: 3,
+  bgcolor: 'background.paper',
+  boxShadow: '0 2px 12px rgba(0,0,0,0.025)',
+  minWidth: 0,
+}
 
 export const EcoTipForm = withForm({
   defaultValues: defaultEcoTipValues,
@@ -50,48 +68,128 @@ export const EcoTipForm = withForm({
           buttonText={buttonText}
           useMultipartFormData={false}
         >
-          {languages.map(({
-            code,
-            heading,
-            titleLabel,
-            descriptionLabel,
-          }) => (
-            <section key={code}>
-              <h3>{heading}</h3>
-
-              <FormRow>
-                <form.AppField name={`${code}.title`}>
-                  {(field) => (
-                    <field.TextFormField
-                      label={titleLabel}
-                    />
-                  )}
-                </form.AppField>
-              </FormRow>
-
-              <div style={{ marginTop: 16 }}>
-                <FormRow>
-                  <form.AppField name={`${code}.description`}>
-                    {(field) => (
-                      <field.TextFormField
-                        label={descriptionLabel}
-                        multiline
-                        minRows={6}
-                      />
-                    )}
-                  </form.AppField>
-                </FormRow>
-              </div>
-            </section>
-          ))}
-
-          <Button
-            type="button"
-            variant="outlined"
-            onClick={handleOpen}
+          <Box
+            sx={{
+              width: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 3,
+              pb: 2,
+            }}
           >
-            Podgląd w aplikacji mobilnej
-          </Button>
+            <Box>
+              <Typography
+                variant="h4"
+                sx={{
+                  fontWeight: 800,
+                  letterSpacing: '-0.8px',
+                  mb: 0.75,
+                }}
+              >
+                Nowa porada
+              </Typography>
+
+              <Typography variant="body2" color="text.secondary">
+                Uzupełnij treść porady w języku polskim i angielskim.
+              </Typography>
+            </Box>
+
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: {
+                  xs: 'minmax(0, 1fr)',
+                  md: 'repeat(2, minmax(0, 1fr))',
+                },
+                gap: { xs: 2, lg: 3 },
+                alignItems: 'start',
+              }}
+            >
+              {languages.map(({
+                code,
+                heading,
+                description,
+                titleLabel,
+                descriptionLabel,
+              }) => (
+                <Paper
+                  key={code}
+                  elevation={0}
+                  sx={sectionSx}
+                >
+                  <Box sx={{ mb: 2.5 }}>
+                    <Typography
+                      variant="h6"
+                      sx={{ fontWeight: 750, mb: 0.5 }}
+                    >
+                      {heading}
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      {description}
+                    </Typography>
+                  </Box>
+
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 2.5,
+                    }}
+                  >
+                    <FormRow>
+                      <form.AppField name={`${code}.title`}>
+                        {(field) => (
+                          <field.TextFormField
+                            label={titleLabel}
+                          />
+                        )}
+                      </form.AppField>
+                    </FormRow>
+
+                    <FormRow>
+                      <form.AppField name={`${code}.description`}>
+                        {(field) => (
+                          <field.TextFormField
+                            label={descriptionLabel}
+                            multiline
+                            minRows={8}
+                          />
+                        )}
+                      </form.AppField>
+                    </FormRow>
+                  </Box>
+                </Paper>
+              ))}
+            </Box>
+
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                pt: 1,
+              }}
+            >
+              <Button
+                type="button"
+                variant="outlined"
+                size="large"
+                onClick={handleOpen}
+                disabled={loading}
+                sx={{
+                  borderRadius: 2,
+                  px: 3,
+                  py: 1.1,
+                  fontWeight: 650,
+                }}
+              >
+                Podgląd w aplikacji mobilnej
+              </Button>
+            </Box>
+          </Box>
         </FormBase>
 
         <form.Subscribe selector={(state) => state.values}>
