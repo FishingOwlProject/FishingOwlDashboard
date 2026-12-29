@@ -8,7 +8,7 @@ export default function EcoTipPage() {
   return (
     <>
       <Typography variant="h1">
-        Zarządzanie poradami ekologicznymi
+        Jak zachować się nad wodą
       </Typography>
 
       <ButtonLink

@@ -121,7 +121,7 @@ export const useCreateEcoTipForm = () => {
 
       await goToTable(
         '/ecoTip',
-        'Porada ekologiczna została dodana.',
+        'Porada została dodana.',
       )
     },
 
@@ -149,7 +149,7 @@ export const useCreateEcoTipForm = () => {
         return
       }
 
-      showError('Nie udało się dodać porady ekologicznej.')
+      showError('Nie udało się dodać porady.')
     },
   })
 

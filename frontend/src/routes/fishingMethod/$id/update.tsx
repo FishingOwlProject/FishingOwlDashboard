@@ -19,8 +19,7 @@ export const Route = createFileRoute(
   ): FishingUpdateSearch => {
     if (
       search.type !== 'method' &&
-      search.type !== 'technique' &&
-      search.type !== 'rig'
+      search.type !== 'technique'
     ) {
       throw new Error('Nieprawidłowy typ wpisu.')
     }

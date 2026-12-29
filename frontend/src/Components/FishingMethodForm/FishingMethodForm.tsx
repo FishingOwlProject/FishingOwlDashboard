@@ -51,8 +51,6 @@ export default function FishingMethodForm({
 
   const {
     methodsForTechniques,
-    methodsForRigs,
-    techniquesForRigs,
     isLoading,
     isError,
   } = useFishingMethodFormOptions()
@@ -97,7 +95,7 @@ export default function FishingMethodForm({
     type === 'technique' &&
     values.fishingMethodId === null
 
-  const requiresOptions = type !== 'method'
+  const requiresOptions = type === 'technique'
 
   const optionsUnavailable =
     requiresOptions && (isLoading || isError)
@@ -215,96 +213,6 @@ export default function FishingMethodForm({
                 />
               )}
             />
-          )}
-
-          {type === 'rig' && (
-            <>
-              <Autocomplete
-                multiple
-                fullWidth
-                disableCloseOnSelect
-                filterSelectedOptions
-                sx={{
-                  '& .MuiAutocomplete-clearIndicator': {
-                    color: 'error.main',
-                  },
-                }}
-                options={methodsForRigs}
-                loading={isLoading}
-                loadingText="Ładowanie..."
-                disabled={isPending || optionsUnavailable}
-                noOptionsText="Brak dostępnych metod połowu"
-                getOptionLabel={(option) => option.title}
-                isOptionEqualToValue={(option, value) =>
-                  option.id === value.id
-                }
-                value={methodsForRigs.filter(
-                  (method) =>
-                    values.fishingMethodIds.includes(
-                      method.id,
-                    ),
-                )}
-                onChange={(_, selectedMethods) =>
-                  setValues((previous) => ({
-                    ...previous,
-                    fishingMethodIds:
-                      selectedMethods.map(
-                        (method) => method.id,
-                      ),
-                  }))
-                }
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Metody połowu"
-                    helperText="Możesz wybrać kilka metod połowu."
-                  />
-                )}
-              />
-
-              <Autocomplete
-                multiple
-                fullWidth
-                disableCloseOnSelect
-                filterSelectedOptions
-                sx={{
-                  '& .MuiAutocomplete-clearIndicator': {
-                    color: 'error.main',
-                  },
-                }}
-                options={techniquesForRigs}
-                loading={isLoading}
-                loadingText="Ładowanie..."
-                disabled={isPending || optionsUnavailable}
-                noOptionsText="Brak dostępnych podmetod połowu"
-                getOptionLabel={(option) => option.title}
-                isOptionEqualToValue={(option, value) =>
-                  option.id === value.id
-                }
-                value={techniquesForRigs.filter(
-                  (technique) =>
-                    values.fishingTechniqueIds.includes(
-                      technique.id,
-                    ),
-                )}
-                onChange={(_, selectedTechniques) =>
-                  setValues((previous) => ({
-                    ...previous,
-                    fishingTechniqueIds:
-                      selectedTechniques.map(
-                        (technique) => technique.id,
-                      ),
-                  }))
-                }
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Podmetody połowu"
-                    helperText="Możesz wybrać kilka podmetod połowu."
-                  />
-                )}
-              />
-            </>
           )}
 
           {submitted && noTranslationError && (

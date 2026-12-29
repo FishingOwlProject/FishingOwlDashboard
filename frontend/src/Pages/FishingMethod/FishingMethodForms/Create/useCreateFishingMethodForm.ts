@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSaveSuccess } from '../../../../Components/Alerts/SaveSuccessProvider'
-import { fishingMethodApi } from '../../../../Api/fishingMethod/fishingMethodApi'
-import { fishingTechniqueApi } from '../../../../Api/fishingTechnique/fishingTechniqueApi'
-import { fishingRigApi } from '../../../../Api/fishingRig/fishingRigApi'
+import { fishingMethodApi } from '../../../../api/fishingMethod/fishingMethodApi'
+import { fishingTechniqueApi } from '../../../../api/fishingTechnique/fishingTechniqueApi'
 
 import { useAlert } from '../../../../Components/Alerts/useAlert'
 
@@ -22,13 +21,11 @@ import type {
 import {
   fishingMethodsQueryKey,
   fishingTechniquesQueryKey,
-  fishingRigsQueryKey,
 } from '../../FishingTable/useFetchFishingData'
 
 const successMessages = {
   method: 'Metoda połowu została dodana.',
   technique: 'Podmetoda połowu została dodana.',
-  rig: 'Zestaw został dodany.',
 }
 
 type SavedFishingEntry = {
@@ -55,9 +52,6 @@ export const useCreateFishingMethodForm = (
       }),
       queryClient.invalidateQueries({
         queryKey: fishingTechniquesQueryKey,
-      }),
-      queryClient.invalidateQueries({
-        queryKey: fishingRigsQueryKey,
       }),
     ])
   }
@@ -124,17 +118,6 @@ export const useCreateFishingMethodForm = (
             createdId = created.id
             break
           }
-
-          case 'rig': {
-            const created = await fishingRigApi.create({
-              ...basePayload,
-              fishingMethodIds: values.fishingMethodIds,
-              fishingTechniqueIds: values.fishingTechniqueIds,
-            })
-
-            createdId = created.id
-            break
-          }
         }
 
         savedEntry.current = {
@@ -170,14 +153,6 @@ export const useCreateFishingMethodForm = (
               fishingMethodId: values.fishingMethodId!,
             })
             break
-
-          case 'rig':
-            await fishingRigApi.update(saved.id, {
-              ...updatePayload,
-              fishingMethodIds: values.fishingMethodIds,
-              fishingTechniqueIds: values.fishingTechniqueIds,
-            })
-            break
         }
       }
 
@@ -204,13 +179,6 @@ export const useCreateFishingMethodForm = (
 
           case 'technique':
             await fishingTechniqueApi.createTranslation(
-              saved.id,
-              translationPayload,
-            )
-            break
-
-          case 'rig':
-            await fishingRigApi.createTranslation(
               saved.id,
               translationPayload,
             )
@@ -244,28 +212,6 @@ export const useCreateFishingMethodForm = (
         error.message.startsWith('Pierwsze tłumaczenie')
       ) {
         showError(error.message)
-        return
-      }
-
-      if (
-        error.message.includes(
-          'Cannot assign a fishing technique',
-        )
-      ) {
-        showError(
-          'Wybrana metoda posiada już przypisane zestawy.',
-        )
-        return
-      }
-
-      if (
-        error.message.includes(
-          'Cannot assign a rig directly',
-        )
-      ) {
-        showError(
-          'Nie można przypisać zestawu do metody posiadającej podmetody.',
-        )
         return
       }
 

@@ -58,7 +58,7 @@ async def get_protected_catch_by_id(
 
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Recipe not found",
+            detail="Protected catch not found",
         )
 
     return catch
@@ -79,7 +79,7 @@ async def create_protected_catch(
     "/{catch_section_id}",
     status_code=status.HTTP_200_OK,
 )
-async def update_recipe(
+async def update_protected_catch(
     catch_section_id: int,
     catch: ProtectedCatchUpdate,
     db: AsyncSession = Depends(get_db),

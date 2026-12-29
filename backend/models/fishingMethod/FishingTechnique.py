@@ -4,12 +4,10 @@ from sqlalchemy import ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from db import Base
-from .associations import fishing_technique_rigs
 
 if TYPE_CHECKING:
     from .FishingMethod import FishingMethod
     from .FishingTechniqueTranslation import FishingTechniqueTranslation
-    from .FishingRig import FishingRig
 
 
 class FishingTechnique(Base):
@@ -30,11 +28,4 @@ class FishingTechnique(Base):
     fishing_method: Mapped['FishingMethod'] = relationship(
         'FishingMethod',
         back_populates='techniques',
-    )
-
-    rigs: Mapped[list['FishingRig']] = relationship(
-        'FishingRig',
-        secondary=fishing_technique_rigs,
-        back_populates='techniques',
-        passive_deletes=True,
     )

@@ -27,14 +27,11 @@ import { Route as ProtectedCatchLanguageRouteImport } from './routes/protectedCa
 import { Route as ProtectedCatchCreateRouteImport } from './routes/protectedCatch/create'
 import { Route as QuizIndexRouteImport } from './routes/quiz/index'
 import { Route as QuizCreateRouteImport } from './routes/quiz/create'
-import { Route as RecipeIndexRouteImport } from './routes/recipe/index'
-import { Route as RecipeCreateRouteImport } from './routes/recipe/create'
 import { Route as ArticlesIdEditRouteImport } from './routes/articles/$id.edit'
 import { Route as EcoTipIdUpdateRouteImport } from './routes/ecoTip/$id/update'
 import { Route as FishingMethodIdUpdateRouteImport } from './routes/fishingMethod/$id/update'
 import { Route as MaterialIdUpdateRouteImport } from './routes/material/$id/update'
 import { Route as QuizIdUpdateRouteImport } from './routes/quiz/$id/update'
-import { Route as RecipeIdUpdateRouteImport } from './routes/recipe/$id/update'
 import { Route as FishIdLanguageUpdateRouteImport } from './routes/fish/$id/$language/update'
 
 const IndexRoute = IndexRouteImport.update({
@@ -127,16 +124,6 @@ const QuizCreateRoute = QuizCreateRouteImport.update({
   path: '/quiz/create',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RecipeIndexRoute = RecipeIndexRouteImport.update({
-  id: '/recipe/',
-  path: '/recipe/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RecipeCreateRoute = RecipeCreateRouteImport.update({
-  id: '/recipe/create',
-  path: '/recipe/create',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ArticlesIdEditRoute = ArticlesIdEditRouteImport.update({
   id: '/articles/$id/edit',
   path: '/articles/$id/edit',
@@ -162,11 +149,6 @@ const QuizIdUpdateRoute = QuizIdUpdateRouteImport.update({
   path: '/quiz/$id/update',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RecipeIdUpdateRoute = RecipeIdUpdateRouteImport.update({
-  id: '/recipe/$id/update',
-  path: '/recipe/$id/update',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const FishIdLanguageUpdateRoute = FishIdLanguageUpdateRouteImport.update({
   id: '/fish/$id/$language/update',
   path: '/fish/$id/$language/update',
@@ -185,7 +167,6 @@ export interface FileRoutesByFullPath {
   '/protectedCatch/$language': typeof ProtectedCatchLanguageRoute
   '/protectedCatch/create': typeof ProtectedCatchCreateRoute
   '/quiz/create': typeof QuizCreateRoute
-  '/recipe/create': typeof RecipeCreateRoute
   '/articles/': typeof ArticlesIndexRoute
   '/ecoTip/': typeof EcoTipIndexRoute
   '/fish/': typeof FishIndexRoute
@@ -193,13 +174,11 @@ export interface FileRoutesByFullPath {
   '/material/': typeof MaterialIndexRoute
   '/protectedCatch/': typeof ProtectedCatchIndexRoute
   '/quiz/': typeof QuizIndexRoute
-  '/recipe/': typeof RecipeIndexRoute
   '/articles/$id/edit': typeof ArticlesIdEditRoute
   '/ecoTip/$id/update': typeof EcoTipIdUpdateRoute
   '/fishingMethod/$id/update': typeof FishingMethodIdUpdateRoute
   '/material/$id/update': typeof MaterialIdUpdateRoute
   '/quiz/$id/update': typeof QuizIdUpdateRoute
-  '/recipe/$id/update': typeof RecipeIdUpdateRoute
   '/fish/$id/$language/update': typeof FishIdLanguageUpdateRoute
 }
 export interface FileRoutesByTo {
@@ -214,7 +193,6 @@ export interface FileRoutesByTo {
   '/protectedCatch/$language': typeof ProtectedCatchLanguageRoute
   '/protectedCatch/create': typeof ProtectedCatchCreateRoute
   '/quiz/create': typeof QuizCreateRoute
-  '/recipe/create': typeof RecipeCreateRoute
   '/articles': typeof ArticlesIndexRoute
   '/ecoTip': typeof EcoTipIndexRoute
   '/fish': typeof FishIndexRoute
@@ -222,13 +200,11 @@ export interface FileRoutesByTo {
   '/material': typeof MaterialIndexRoute
   '/protectedCatch': typeof ProtectedCatchIndexRoute
   '/quiz': typeof QuizIndexRoute
-  '/recipe': typeof RecipeIndexRoute
   '/articles/$id/edit': typeof ArticlesIdEditRoute
   '/ecoTip/$id/update': typeof EcoTipIdUpdateRoute
   '/fishingMethod/$id/update': typeof FishingMethodIdUpdateRoute
   '/material/$id/update': typeof MaterialIdUpdateRoute
   '/quiz/$id/update': typeof QuizIdUpdateRoute
-  '/recipe/$id/update': typeof RecipeIdUpdateRoute
   '/fish/$id/$language/update': typeof FishIdLanguageUpdateRoute
 }
 export interface FileRoutesById {
@@ -244,7 +220,6 @@ export interface FileRoutesById {
   '/protectedCatch/$language': typeof ProtectedCatchLanguageRoute
   '/protectedCatch/create': typeof ProtectedCatchCreateRoute
   '/quiz/create': typeof QuizCreateRoute
-  '/recipe/create': typeof RecipeCreateRoute
   '/articles/': typeof ArticlesIndexRoute
   '/ecoTip/': typeof EcoTipIndexRoute
   '/fish/': typeof FishIndexRoute
@@ -252,13 +227,11 @@ export interface FileRoutesById {
   '/material/': typeof MaterialIndexRoute
   '/protectedCatch/': typeof ProtectedCatchIndexRoute
   '/quiz/': typeof QuizIndexRoute
-  '/recipe/': typeof RecipeIndexRoute
   '/articles/$id/edit': typeof ArticlesIdEditRoute
   '/ecoTip/$id/update': typeof EcoTipIdUpdateRoute
   '/fishingMethod/$id/update': typeof FishingMethodIdUpdateRoute
   '/material/$id/update': typeof MaterialIdUpdateRoute
   '/quiz/$id/update': typeof QuizIdUpdateRoute
-  '/recipe/$id/update': typeof RecipeIdUpdateRoute
   '/fish/$id/$language/update': typeof FishIdLanguageUpdateRoute
 }
 export interface FileRouteTypes {
@@ -275,7 +248,6 @@ export interface FileRouteTypes {
     | '/protectedCatch/$language'
     | '/protectedCatch/create'
     | '/quiz/create'
-    | '/recipe/create'
     | '/articles/'
     | '/ecoTip/'
     | '/fish/'
@@ -283,13 +255,11 @@ export interface FileRouteTypes {
     | '/material/'
     | '/protectedCatch/'
     | '/quiz/'
-    | '/recipe/'
     | '/articles/$id/edit'
     | '/ecoTip/$id/update'
     | '/fishingMethod/$id/update'
     | '/material/$id/update'
     | '/quiz/$id/update'
-    | '/recipe/$id/update'
     | '/fish/$id/$language/update'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -304,7 +274,6 @@ export interface FileRouteTypes {
     | '/protectedCatch/$language'
     | '/protectedCatch/create'
     | '/quiz/create'
-    | '/recipe/create'
     | '/articles'
     | '/ecoTip'
     | '/fish'
@@ -312,13 +281,11 @@ export interface FileRouteTypes {
     | '/material'
     | '/protectedCatch'
     | '/quiz'
-    | '/recipe'
     | '/articles/$id/edit'
     | '/ecoTip/$id/update'
     | '/fishingMethod/$id/update'
     | '/material/$id/update'
     | '/quiz/$id/update'
-    | '/recipe/$id/update'
     | '/fish/$id/$language/update'
   id:
     | '__root__'
@@ -333,7 +300,6 @@ export interface FileRouteTypes {
     | '/protectedCatch/$language'
     | '/protectedCatch/create'
     | '/quiz/create'
-    | '/recipe/create'
     | '/articles/'
     | '/ecoTip/'
     | '/fish/'
@@ -341,13 +307,11 @@ export interface FileRouteTypes {
     | '/material/'
     | '/protectedCatch/'
     | '/quiz/'
-    | '/recipe/'
     | '/articles/$id/edit'
     | '/ecoTip/$id/update'
     | '/fishingMethod/$id/update'
     | '/material/$id/update'
     | '/quiz/$id/update'
-    | '/recipe/$id/update'
     | '/fish/$id/$language/update'
   fileRoutesById: FileRoutesById
 }
@@ -363,7 +327,6 @@ export interface RootRouteChildren {
   ProtectedCatchLanguageRoute: typeof ProtectedCatchLanguageRoute
   ProtectedCatchCreateRoute: typeof ProtectedCatchCreateRoute
   QuizCreateRoute: typeof QuizCreateRoute
-  RecipeCreateRoute: typeof RecipeCreateRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
   EcoTipIndexRoute: typeof EcoTipIndexRoute
   FishIndexRoute: typeof FishIndexRoute
@@ -371,13 +334,11 @@ export interface RootRouteChildren {
   MaterialIndexRoute: typeof MaterialIndexRoute
   ProtectedCatchIndexRoute: typeof ProtectedCatchIndexRoute
   QuizIndexRoute: typeof QuizIndexRoute
-  RecipeIndexRoute: typeof RecipeIndexRoute
   ArticlesIdEditRoute: typeof ArticlesIdEditRoute
   EcoTipIdUpdateRoute: typeof EcoTipIdUpdateRoute
   FishingMethodIdUpdateRoute: typeof FishingMethodIdUpdateRoute
   MaterialIdUpdateRoute: typeof MaterialIdUpdateRoute
   QuizIdUpdateRoute: typeof QuizIdUpdateRoute
-  RecipeIdUpdateRoute: typeof RecipeIdUpdateRoute
   FishIdLanguageUpdateRoute: typeof FishIdLanguageUpdateRoute
 }
 
@@ -509,20 +470,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuizCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/recipe/': {
-      id: '/recipe/'
-      path: '/recipe'
-      fullPath: '/recipe/'
-      preLoaderRoute: typeof RecipeIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/recipe/create': {
-      id: '/recipe/create'
-      path: '/recipe/create'
-      fullPath: '/recipe/create'
-      preLoaderRoute: typeof RecipeCreateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/articles/$id/edit': {
       id: '/articles/$id/edit'
       path: '/articles/$id/edit'
@@ -558,13 +505,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuizIdUpdateRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/recipe/$id/update': {
-      id: '/recipe/$id/update'
-      path: '/recipe/$id/update'
-      fullPath: '/recipe/$id/update'
-      preLoaderRoute: typeof RecipeIdUpdateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/fish/$id/$language/update': {
       id: '/fish/$id/$language/update'
       path: '/fish/$id/$language/update'
@@ -587,7 +527,6 @@ const rootRouteChildren: RootRouteChildren = {
   ProtectedCatchLanguageRoute: ProtectedCatchLanguageRoute,
   ProtectedCatchCreateRoute: ProtectedCatchCreateRoute,
   QuizCreateRoute: QuizCreateRoute,
-  RecipeCreateRoute: RecipeCreateRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
   EcoTipIndexRoute: EcoTipIndexRoute,
   FishIndexRoute: FishIndexRoute,
@@ -595,13 +534,11 @@ const rootRouteChildren: RootRouteChildren = {
   MaterialIndexRoute: MaterialIndexRoute,
   ProtectedCatchIndexRoute: ProtectedCatchIndexRoute,
   QuizIndexRoute: QuizIndexRoute,
-  RecipeIndexRoute: RecipeIndexRoute,
   ArticlesIdEditRoute: ArticlesIdEditRoute,
   EcoTipIdUpdateRoute: EcoTipIdUpdateRoute,
   FishingMethodIdUpdateRoute: FishingMethodIdUpdateRoute,
   MaterialIdUpdateRoute: MaterialIdUpdateRoute,
   QuizIdUpdateRoute: QuizIdUpdateRoute,
-  RecipeIdUpdateRoute: RecipeIdUpdateRoute,
   FishIdLanguageUpdateRoute: FishIdLanguageUpdateRoute,
 }
 export const routeTree = rootRouteImport

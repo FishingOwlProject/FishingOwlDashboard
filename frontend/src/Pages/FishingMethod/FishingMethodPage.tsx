@@ -8,34 +8,33 @@ import FishingDataTable from './FishingTable/FishingDataTable'
 import {
   useFetchFishingMethods,
   useFetchFishingTechniques,
-  useFetchFishingRigs,
 } from './FishingTable/useFetchFishingData'
 
 export default function FishingMethodPage() {
-    const navigate = useNavigate()
-    const handleEdit = (
-        type: FishingEntityType,
-        id: number,
-    ) => {
-        navigate({
-            to: '/fishingMethod/$id/update',
-            params: {
-                id: String(id),
-            },
-            search: {
-                type,
-            },
-        })
-    }
-    const methodsQuery = useFetchFishingMethods()
-    const techniquesQuery = useFetchFishingTechniques()
-    const rigsQuery = useFetchFishingRigs()
+  const navigate = useNavigate()
 
-    const methods = methodsQuery.data ?? []
-    const techniques = techniquesQuery.data ?? []
-    const rigs = rigsQuery.data ?? []
+  const handleEdit = (
+    type: FishingEntityType,
+    id: number,
+  ) => {
+    navigate({
+      to: '/fishingMethod/$id/update',
+      params: {
+        id: String(id),
+      },
+      search: {
+        type,
+      },
+    })
+  }
 
-      const getMethodName = (
+  const methodsQuery = useFetchFishingMethods()
+  const techniquesQuery = useFetchFishingTechniques()
+
+  const methods = methodsQuery.data ?? []
+  const techniques = techniquesQuery.data ?? []
+
+  const getMethodName = (
     id: number,
     language: 'pl' | 'en',
   ) => {
@@ -52,23 +51,6 @@ export default function FishingMethodPage() {
     )
   }
 
-  const getTechniqueName = (
-    id: number,
-    language: 'pl' | 'en',
-  ) => {
-    return (
-      techniques.find(
-        (technique) =>
-          technique.id === id &&
-          technique.language === language,
-      )?.title ??
-      techniques.find(
-        (technique) => technique.id === id,
-      )?.title ??
-      `ID: ${id}`
-    )
-  }
-
   const techniqueRows = techniques.map((technique) => ({
     ...technique,
     parentName: getMethodName(
@@ -76,25 +58,6 @@ export default function FishingMethodPage() {
       technique.language,
     ),
   }))
-
-  const rigRows = rigs.map((rig) => {
-    const assignedMethods = rig.fishingMethodIds.map(
-      (id) => getMethodName(id, rig.language),
-    )
-
-    const assignedTechniques =
-      rig.fishingTechniqueIds.map(
-        (id) => getTechniqueName(id, rig.language),
-      )
-
-    return {
-      ...rig,
-      parentName:
-        [...assignedMethods, ...assignedTechniques].join(', ') ||
-        'Brak',
-    }
-  })
-
 
   return (
     <>
@@ -107,10 +70,10 @@ export default function FishingMethodPage() {
         size="large"
         startIcon={<AddIcon />}
         onClick={() =>
-            navigate({
-                to: '/fishingMethod/create',
-                search: {type: 'method'},
-            })
+          navigate({
+            to: '/fishingMethod/create',
+            search: { type: 'method' },
+          })
         }
       >
         Dodaj metodę połowu
@@ -134,10 +97,10 @@ export default function FishingMethodPage() {
         size="large"
         startIcon={<AddIcon />}
         onClick={() =>
-            navigate({
-                to: '/fishingMethod/create',
-                search: {type: 'technique'},
-            })
+          navigate({
+            to: '/fishingMethod/create',
+            search: { type: 'technique' },
+          })
         }
       >
         Dodaj podmetodę połowu
@@ -154,38 +117,6 @@ export default function FishingMethodPage() {
         isError={techniquesQuery.isError}
         errorMessage="Nie udało się pobrać podmetod połowu."
         parentColumnName="Metoda połowu"
-      />
-
-      <Typography variant="h1">
-        Zarządzanie zestawami
-      </Typography>
-
-      <Button
-        variant="contained"
-        size="large"
-        startIcon={<AddIcon />}
-        onClick={() =>
-            navigate({
-                to: '/fishingMethod/create',
-                search: {type: 'rig'},
-            })
-        }
-      >
-        Dodaj zestaw
-      </Button>
-
-      <FishingDataTable
-        type="rig"
-        onEdit={(id) => handleEdit('rig', id)}
-        rows={rigRows}
-        isLoading={
-          rigsQuery.isLoading ||
-          methodsQuery.isLoading ||
-          techniquesQuery.isLoading
-        }
-        isError={rigsQuery.isError}
-        errorMessage="Nie udało się pobrać zestawów."
-        parentColumnName="Metody i podmetody"
       />
     </>
   )

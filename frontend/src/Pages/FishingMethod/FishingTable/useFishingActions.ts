@@ -1,32 +1,27 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { fishingMethodApi } from '../../../Api/fishingMethod/fishingMethodApi'
-import { fishingTechniqueApi } from '../../../Api/fishingTechnique/fishingTechniqueApi'
-import { fishingRigApi } from '../../../Api/fishingRig/fishingRigApi'
+import { fishingMethodApi } from '../../../api/fishingMethod/fishingMethodApi'
+import { fishingTechniqueApi } from '../../../api/fishingTechnique/fishingTechniqueApi'
 
 import { useAlert } from '../../../Components/Alerts/useAlert'
 
 import {
   fishingMethodsQueryKey,
   fishingTechniquesQueryKey,
-  fishingRigsQueryKey,
 } from './useFetchFishingData'
 
 export type FishingEntityType =
   | 'method'
   | 'technique'
-  | 'rig'
 
 const apiMap = {
   method: fishingMethodApi,
   technique: fishingTechniqueApi,
-  rig: fishingRigApi,
 }
 
 const deleteMessages = {
   method: 'Metoda połowu została usunięta.',
   technique: 'Podmetoda połowu została usunięta.',
-  rig: 'Zestaw został usunięty.',
 }
 
 export const useFishingActions = (
@@ -45,9 +40,6 @@ export const useFishingActions = (
       }),
       queryClient.invalidateQueries({
         queryKey: fishingTechniquesQueryKey,
-      }),
-      queryClient.invalidateQueries({
-        queryKey: fishingRigsQueryKey,
       }),
     ])
   }

@@ -11,7 +11,6 @@ type CreateFishingMethodPageProps = {
 const pageTitles = {
   method: 'Dodawanie metody połowu',
   technique: 'Dodawanie podmetody połowu',
-  rig: 'Dodawanie zestawu',
 }
 
 export default function CreateFishingMethodPage({

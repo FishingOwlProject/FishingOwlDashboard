@@ -78,7 +78,7 @@ export default function UpdateEcoTipForm({
   if (isError || !data) {
     return (
       <Alert severity="error">
-        Nie udało się pobrać porady ekologicznej.
+        Nie udało się pobrać porady.
       </Alert>
     )
   }

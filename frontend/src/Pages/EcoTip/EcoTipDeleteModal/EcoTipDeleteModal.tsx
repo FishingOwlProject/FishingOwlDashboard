@@ -20,7 +20,7 @@ export default function EcoTipDeleteModal({
     <BaseModal
       open={open}
       handleClose={loading ? undefined : onCancel}
-      headerText="Usuń poradę ekologiczną"
+      headerText="Usuń poradę"
       bodyText={`Czy na pewno chcesz usunąć poradę „${title}”? Tej operacji nie można cofnąć.`}
       variant="error"
     >

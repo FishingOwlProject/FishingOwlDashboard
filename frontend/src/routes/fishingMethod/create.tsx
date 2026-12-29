@@ -13,9 +13,8 @@ export const Route = createFileRoute('/fishingMethod/create')({
     search: Record<string, unknown>,
   ): FishingCreateSearch => ({
     type:
-      search.type === 'technique' ||
-      search.type === 'rig'
-        ? search.type
+      search.type === 'technique'
+        ? 'technique'
         : 'method',
   }),
 

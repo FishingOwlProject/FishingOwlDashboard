@@ -24,10 +24,6 @@ const publicationLabels = {
     publish: 'opublikować podmetodę połowu',
     unpublish: 'wycofać publikację podmetody połowu',
   },
-  rig: {
-    publish: 'opublikować zestaw',
-    unpublish: 'wycofać publikację zestawu',
-  },
 }
 
 export default function FishingTogglePublicationStatusModal({

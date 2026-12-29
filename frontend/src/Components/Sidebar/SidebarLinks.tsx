@@ -1,8 +1,7 @@
 import List from '@mui/material/List';
 import FolderIcon from '@mui/icons-material/Folder'
 import PhishingIcon from '@mui/icons-material/Phishing';
-import RestaurantIcon from '@mui/icons-material/Restaurant';
-import EcoIcon from '@mui/icons-material/Recycling'
+import WaterIcon from '@mui/icons-material/Water'
 import FishingMethodIcon from '@mui/icons-material/AutoStories'
 import SidebarLink from './SidebarLink';
 import Person2Icon from '@mui/icons-material/Person2';
@@ -31,17 +30,11 @@ export default function SidebarLinks() {
                 text='Metody połowu'
                 icon={FishingMethodIcon}
               />
-      
-              <SidebarLink
-                to='/recipe'
-                text='Przepisy'
-                icon={RestaurantIcon}
-              />
 
               <SidebarLink
                 to='/ecoTip'
-                text='Porady ekologiczne'
-                icon={EcoIcon}
+                text='Jak zachować się nad wodą'
+                icon={WaterIcon}
               />
       
               <SidebarLink 

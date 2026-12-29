@@ -94,7 +94,7 @@ export default function EcoTipDataTable() {
   if (isError && !data) {
     return (
       <Alert severity="error">
-        Nie udało się pobrać porad ekologicznych.
+        Nie udało się pobrać porad.
       </Alert>
     )
   }
