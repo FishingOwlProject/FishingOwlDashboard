@@ -38,7 +38,7 @@ def make_frame(frame_index: int):
     draw.ellipse((138, 166, 238, 266), fill=(54, 105, 221))
     draw.line((160, 215, 213, 215), fill=(255, 255, 255), width=9)
     draw.polygon(((211, 215), (184, 191), (184, 239)), fill=(255, 255, 255))
-    draw.text((276, 164), "FishEdu", font=title_font, fill=(27, 42, 63))
+    draw.text((276, 164), "FishingOwl", font=title_font, fill=(27, 42, 63))
     draw.text((276, 246), "Podstawy wędkowania", font=body_font, fill=(62, 83, 107))
     draw.text((276, 290), "Przykładowy materiał wideo", font=body_font, fill=(62, 83, 107))
     draw.rounded_rectangle((276, 350, 558, 392), radius=12, fill=(54, 105, 221))

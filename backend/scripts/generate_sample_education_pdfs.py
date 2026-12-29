@@ -17,8 +17,8 @@ FONT_BOLD_PATH = Path("C:/Windows/Fonts/arialbd.ttf")
 
 
 def register_fonts():
-    pdfmetrics.registerFont(TTFont("FishEdu", str(FONT_PATH)))
-    pdfmetrics.registerFont(TTFont("FishEduBold", str(FONT_BOLD_PATH)))
+    pdfmetrics.registerFont(TTFont("FishingOwl", str(FONT_PATH)))
+    pdfmetrics.registerFont(TTFont("FishingOwlBold", str(FONT_BOLD_PATH)))
 
 
 def build_pdf(filename: str, title: str, subtitle: str):
@@ -30,12 +30,12 @@ def build_pdf(filename: str, title: str, subtitle: str):
         topMargin=20 * mm,
         bottomMargin=20 * mm,
         title=title,
-        author="FishEdu",
+        author="FishingOwl",
     )
     styles = getSampleStyleSheet()
     label = ParagraphStyle(
         "Label",
-        fontName="FishEduBold",
+        fontName="FishingOwlBold",
         fontSize=10,
         leading=12,
         textColor=colors.HexColor("#4267D5"),
@@ -43,7 +43,7 @@ def build_pdf(filename: str, title: str, subtitle: str):
     )
     heading = ParagraphStyle(
         "Heading",
-        fontName="FishEduBold",
+        fontName="FishingOwlBold",
         fontSize=26,
         leading=31,
         textColor=colors.HexColor("#1D2530"),
@@ -51,7 +51,7 @@ def build_pdf(filename: str, title: str, subtitle: str):
     )
     lead = ParagraphStyle(
         "Lead",
-        fontName="FishEdu",
+        fontName="FishingOwl",
         fontSize=12,
         leading=18,
         textColor=colors.HexColor("#4A5565"),
@@ -59,7 +59,7 @@ def build_pdf(filename: str, title: str, subtitle: str):
     )
     body = ParagraphStyle(
         "Body",
-        fontName="FishEdu",
+        fontName="FishingOwl",
         fontSize=11,
         leading=17,
         alignment=TA_LEFT,
@@ -68,7 +68,7 @@ def build_pdf(filename: str, title: str, subtitle: str):
     )
     section = ParagraphStyle(
         "Section",
-        fontName="FishEduBold",
+        fontName="FishingOwlBold",
         fontSize=15,
         leading=20,
         textColor=colors.HexColor("#1D2530"),
@@ -84,8 +84,8 @@ def build_pdf(filename: str, title: str, subtitle: str):
             [["Poziom", "Początkujący"], ["Format", "PDF"], ["Czas czytania", "8 min"]],
             colWidths=[46 * mm, 92 * mm],
             style=TableStyle([
-                ("FONTNAME", (0, 0), (-1, -1), "FishEdu"),
-                ("FONTNAME", (0, 0), (0, -1), "FishEduBold"),
+                ("FONTNAME", (0, 0), (-1, -1), "FishingOwl"),
+                ("FONTNAME", (0, 0), (0, -1), "FishingOwlBold"),
                 ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor("#27313D")),
                 ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F3F6FC")),
                 ("LINEBELOW", (0, 0), (-1, -2), 0.5, colors.HexColor("#DCE3EF")),
@@ -115,7 +115,7 @@ def build_pdf(filename: str, title: str, subtitle: str):
         Paragraph(
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin sed placerat "
             "massa. Nulla facilisi. Ten przykładowy materiał zostanie później zastąpiony "
-            "pełną treścią edukacyjną FishEdu.",
+            "pełną treścią edukacyjną FishingOwl.",
             body,
         ),
     ]
@@ -128,10 +128,10 @@ register_fonts()
 build_pdf(
     "dobor-sprzetu-wedkarskiego.pdf",
     "Dobór sprzętu wędkarskiego",
-    "Przykładowy materiał PDF do testowania aplikacji FishEdu.",
+    "Przykładowy materiał PDF do testowania aplikacji FishingOwl.",
 )
 build_pdf(
     "przepisy-na-zanety-i-przynety.pdf",
     "Przepisy na zanęty i przynęty",
-    "Przykładowy materiał PDF do testowania aplikacji FishEdu.",
+    "Przykładowy materiał PDF do testowania aplikacji FishingOwl.",
 )

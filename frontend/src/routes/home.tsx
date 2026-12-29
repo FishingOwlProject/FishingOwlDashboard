@@ -8,7 +8,7 @@ export const Route = createFileRoute('/home')({
 function RouteComponent() {
   return (
       <Typography variant="h1">
-        Panel administratora FishEdu
+        Panel administratora FishingOwl
       </Typography>
   )
 }

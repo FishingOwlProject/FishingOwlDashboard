@@ -19,45 +19,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.create_table(
-        'protected_catches',
-        sa.Column(
-            'id',
-            sa.Integer(),
-            primary_key=True,
-        ),
-        sa.Column(
-            'language',
-            sa.String(3),
-            nullable=False,
-        ),
-        sa.Column(
-            'is_published',
-            sa.Boolean(),
-            nullable=False,
-        ),
-        sa.Column(
-            'section_title',
-            sa.Text(),
-            nullable=False
-        ),
-        sa.Column(
-            'section_content',
-            sa.Text(),
-            nullable=False
-        ),
-        sa.Column(
-            'created_at',
-            sa.DateTime(),
-            nullable=False
-        ),
-        sa.Column(
-            'modified_at',
-            sa.DateTime(),
-            nullable=True
-        )
-    )
+    pass
 
 
 def downgrade() -> None:
-    op.drop_table('protected_catches')
+    pass

@@ -3,17 +3,17 @@ services:
     image: postgres:18
     restart: always
     environment:
-      POSTGRES_USER: fishedu
+      POSTGRES_USER: fishingowl
       POSTGRES_PASSWORD: example
-      POSTGRES_DB: fishedu
+      POSTGRES_DB: fishingowl
     volumes:
-      - fishedu-data:/var/lib/postgresql
+      - fishingowl-data:/var/lib/postgresql
       - ./db/scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
     ports:
       - "5432:5432"
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fishedu -d fishedu"]
+      test: ["CMD-SHELL", "pg_isready -U fishingowl -d fishingowl"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -25,7 +25,7 @@ services:
       dockerfile: dockerfile
     restart: unless-stopped
     environment:
-      DB_URL: postgresql+asyncpg://fishedu:example@db:5432/fishedu
+      DB_URL: postgresql+asyncpg://fishingowl:example@db:5432/fishingowl
     depends_on:
       db:
         condition: service_healthy
@@ -44,4 +44,4 @@ services:
       - "5173:5173"
 
 volumes:
-  fishedu-data:
+  fishingowl-data:

@@ -21,24 +21,6 @@ REFRESH_COOKIE_PATH = '/api/v1/users'
 
 
 @router.post(
-    '/register',
-    status_code=status.HTTP_201_CREATED,
-    response_model=UserResponse
-)
-async def register(
-    user_request: UserRegisterRequest,
-    db: AsyncSession = Depends(get_db)
-):
-    new_user = await UsersService.create_user(user_request, db)
-
-    return UserResponse(
-        login=new_user.login,
-        email=new_user.email,
-        birthday=new_user.birthday
-    )
-
-
-@router.post(
     '/login',
     status_code=status.HTTP_200_OK,
 )
