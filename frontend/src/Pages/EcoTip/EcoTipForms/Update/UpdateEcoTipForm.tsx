@@ -1,12 +1,14 @@
 import { Alert, CircularProgress } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 
-import { fetchEcoTipById } from '../../../../Api/ecoTip/fetchEcoTipById'
-import type { EcoTip } from '../../../../Api/ecoTip/ecoTipSchema'
+
 
 import CustomAlert from '../../../../Components/Alerts/CustomAlert'
-import { EcoTipForm } from '../../../../Components/EcoTipForm/EcoTipForm'
 import { useUpdateEcoTipForm } from './useUpdateEcoTipForm'
+import { fetchEcoTipById } from '../../../../api/ecoTip/fetchEcoTipById'
+import { EcoTipForm } from '../../../../Components/EcoTipForm/EcoTipForm'
+import type { EcoTip } from '../../../../Api/ecoTip/ecoTipSchema'
+
 
 type UpdateEcoTipFormProps = {
   ecoTipId: number

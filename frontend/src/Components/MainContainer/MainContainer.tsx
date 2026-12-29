@@ -1,4 +1,5 @@
-import { Container, Grid, Stack } from "@mui/material";
+
+import { Grid, Box } from "@mui/material";
 import Sidebar from "../Sidebar/Sidebar";
 import type React from "react";
 import { useSidebar } from "../Sidebar/useSidebar";
@@ -11,65 +12,63 @@ interface MainContainerProps {
 export default function MainContainer({
   children,
 }: MainContainerProps) {
-  const { drawerWidth } = useSidebar()
+  const { drawerWidth } = useSidebar();
 
   return (
-    <Grid
+    <Box
       sx={{
         minHeight: "100vh",
         pb: 6,
-        backgroundColor: 'background.default',
+        backgroundColor: "background.default",
+        width: "100%",
       }}
     >
       <TopBar />
       <Sidebar />
-      <Grid
-        size={12}
+
+      <Box
+        component="main"
         sx={{
           ml: {
             xs: 0,
-            sm: "240px",
+            sm: `${drawerWidth}px`,
           },
           width: {
-            xs: "90%",
+            xs: "100%",
             sm: `calc(100% - ${drawerWidth}px)`,
           },
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
           pt: {
             xs: 8,
+            sm: 3,
+          },
+          mt: {
+            xs: 3,
             sm: 0,
           },
-          mt: 3
+          px: {
+            xs: 2,
+            sm: 3,
+            lg: 4,
+            xl: 5,
+          },
+          boxSizing: "border-box",
+          minWidth: 0,
         }}
       >
-        <main
-          style={{
-            paddingInline: 32,
-            width: '100%',
+        <Box
+          sx={{
+            width: "100%",
+            maxWidth: 1900,
+            mx: "auto",
+            display: "flex",
+            flexDirection: "column",
+            gap: 4,
+            alignItems: "stretch",
           }}
         >
-          <Container
-            sx={{
-              maxWidth: {
-                md: 'lg',
-                sm: 'sm'
-              }
-            }}
-          >
-            <Stack
-              direction='column'
-              spacing={4}
-              sx={{
-                alignItems: 'center'
-              }}    
-            >
-              { children }
-            </Stack>
-          </Container>
-        </main>
-      </Grid>
-    </Grid>
+          {children}
+        </Box>
+      </Box>
+    </Box>
   );
 }

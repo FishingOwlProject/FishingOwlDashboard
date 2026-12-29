@@ -1,4 +1,5 @@
-import { Paper, Stack } from '@mui/material'
+
+import { Box, Paper, Stack } from '@mui/material'
 import type { FormEvent, ReactNode } from 'react'
 
 import SubmitFormButton from './SubmitFormButton'
@@ -36,15 +37,14 @@ export default function FormBase({
       elevation={2}
       sx={{
         py: 4,
-        px: 6,
-        width: {
-          sm: '100%',
-          md: '70%',
-        },
+        px: { xs: 2, sm: 3, md: 4 },
+        width: '100%',
+        maxWidth: 'none',
+        boxSizing: 'border-box',
         '& form': {
           display: 'flex',
           flexDirection: 'column',
-          rowGap: 5,
+          rowGap: 4,
         },
       }}
     >
@@ -89,10 +89,18 @@ export default function FormBase({
             </ButtonLink>
           </Stack>
         ) : (
-          <SubmitFormButton
-            text={buttonText}
-            loading={loading}
-          />
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              width: '100%',
+            }}
+          >
+            <SubmitFormButton
+              text={buttonText}
+              loading={loading}
+            />
+          </Box>
         )}
       </form>
     </Paper>

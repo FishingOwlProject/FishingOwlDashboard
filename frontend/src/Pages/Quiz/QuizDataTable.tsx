@@ -68,7 +68,6 @@ export default function QuizDataTable() {
     queryFn: fetchEducationQuizzes,
   })
 
-  // Usuwanie quizu
   const deletion = useMutation({
     mutationFn: (quiz: EducationQuiz) =>
       deleteEducationQuiz(quiz.id),
@@ -87,7 +86,6 @@ export default function QuizDataTable() {
     },
   })
 
-  // Zmiana statusu publikacji
   const toggleMutation = useMutation({
     mutationFn: ({
       quiz,
