@@ -17,9 +17,12 @@ from routes.articles import router as articles_router
 from routes.weather import router as wheater_router
 
 from fastapi.openapi.docs import get_swagger_ui_html
+from routes.dashboard import router as dashboard_router
 
 
 app = FastAPI(docs_url=None)
+
+app.include_router(dashboard_router)
 
 app.mount(
     "/static",

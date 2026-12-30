@@ -1,4 +1,3 @@
-
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useRef } from 'react'
 
@@ -23,19 +22,17 @@ import WaterIcon from '@mui/icons-material/Water'
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 
-import { useFetchFishCount } from '../hooks/useFetchFishCount'
-import { useFetchArticles } from '../hooks/useFetchArticles'
-import { useFetchEducationMaterials } from '../hooks/useFetchEducationMaterials'
-import { useFetchEducationQuizzes } from '../hooks/useFetchEducationQuizzes'
-
 import {
-  useFetchWaterEtiquette,
-} from '../Pages/WaterEtiquette/WaterEtiquetteTable/useFetchWaterEtiquette'
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from 'recharts'
 
-import {
-  useFetchFishingMethods,
-  useFetchFishingTechniques,
-} from '../Pages/FishingMethod/FishingTable/useFetchFishingData'
+import { useFetchDashboardStatistics } from '../hooks/useFetchDashboardStatistics'
 
 export const Route = createFileRoute('/home')({
   component: RouteComponent,
@@ -45,46 +42,10 @@ function RouteComponent() {
   const navigate = useNavigate()
 
   const {
-    data: fishCount,
-    isLoading: fishCountLoading,
-    isError: fishCountError,
-  } = useFetchFishCount()
-
-  const {
-    data: methods,
-    isLoading: methodsLoading,
-    isError: methodsError,
-  } = useFetchFishingMethods()
-
-  const {
-    data: techniques,
-    isLoading: techniquesLoading,
-    isError: techniquesError,
-  } = useFetchFishingTechniques()
-
-  const {
-    data: etiquette,
-    isLoading: etiquetteLoading,
-    isError: etiquetteError,
-  } = useFetchWaterEtiquette()
-
-  const {
-    data: materials,
-    isLoading: materialsLoading,
-    isError: materialsError,
-  } = useFetchEducationMaterials()
-
-  const {
-    data: quizzes,
-    isLoading: quizzesLoading,
-    isError: quizzesError,
-  } = useFetchEducationQuizzes()
-
-  const {
-    data: articles,
-    isLoading: articlesLoading,
-    isError: articlesError,
-  } = useFetchArticles()
+    data: dashboard,
+    isLoading,
+    isError,
+  } = useFetchDashboardStatistics()
 
   const statsRef = useRef<HTMLDivElement>(null)
 
@@ -96,14 +57,13 @@ function RouteComponent() {
       behavior: 'smooth',
     })
   }
+
+  const counts = dashboard?.counts
+
   const stats = [
     {
       title: 'Ryby',
-      value: fishCountLoading
-        ? null
-        : fishCountError
-          ? '—'
-          : fishCount?.count ?? 0,
+      value: counts?.fish,
       description: 'Gatunki w bazie',
       icon: PhishingIcon,
       color: '#5D87FF',
@@ -111,11 +71,7 @@ function RouteComponent() {
     },
     {
       title: 'Metody połowu',
-      value: methodsLoading
-        ? null
-        : methodsError
-          ? '—'
-          : methods?.length ?? 0,
+      value: counts?.fishing_methods,
       description: 'Metody w bazie',
       icon: WaterIcon,
       color: '#13C9A6',
@@ -123,11 +79,7 @@ function RouteComponent() {
     },
     {
       title: 'Techniki połowu',
-      value: techniquesLoading
-        ? null
-        : techniquesError
-          ? '—'
-          : techniques?.length ?? 0,
+      value: counts?.fishing_techniques,
       description: 'Techniki w bazie',
       icon: TrendingUpIcon,
       color: '#29B6F6',
@@ -135,37 +87,23 @@ function RouteComponent() {
     },
     {
       title: 'Zachowanie nad wodą',
-      value: etiquetteLoading
-        ? null
-        : etiquetteError
-          ? '—'
-          : etiquette?.length ?? 0,
+      value: counts?.water_etiquette,
       description: 'Zasady i porady',
       icon: WaterIcon,
       color: '#AB8CE4',
       path: '/waterEtiquette',
     },
-
     {
       title: 'Materiały edukacyjne',
-      value: materialsLoading
-        ? null
-        : materialsError
-          ? '—'
-          : materials?.length ?? 0,
+      value: counts?.education_materials,
       description: 'Pliki PDF i filmy',
       icon: FolderIcon,
       color: '#5D87FF',
       path: '/material',
     },
-
     {
       title: 'Quizy',
-      value: quizzesLoading
-        ? null
-        : quizzesError
-          ? '—'
-          : quizzes?.length ?? 0,
+      value: counts?.quizzes,
       description: 'Quizy w bazie',
       icon: QuizIcon,
       color: '#FFAE1F',
@@ -173,11 +111,7 @@ function RouteComponent() {
     },
     {
       title: 'Artykuły',
-      value: articlesLoading
-        ? null
-        : articlesError
-          ? '—'
-          : articles?.length ?? 0,
+      value: counts?.articles,
       description: 'Artykuły w bazie',
       icon: ArticleIcon,
       color: '#FA896B',
@@ -287,7 +221,8 @@ function RouteComponent() {
             gap: 2,
             overflowX: 'auto',
             scrollBehavior: 'smooth',
-            pb: 1,
+            pt: 1,
+            pb: 2,
             scrollbarWidth: 'thin',
             scrollbarColor: '#B8C4D8 transparent',
             '&::-webkit-scrollbar': {
@@ -363,10 +298,12 @@ function RouteComponent() {
                   variant="h4"
                   sx={{ fontWeight: 800, mb: 0.5 }}
                 >
-                  {stat.value === null ? (
+                  {isLoading ? (
                     <CircularProgress size={25} />
+                  ) : isError ? (
+                    '—'
                   ) : (
-                    stat.value
+                    stat.value ?? 0
                   )}
                 </Typography>
 
@@ -406,13 +343,6 @@ function RouteComponent() {
             Szybki dostęp
           </Typography>
         </Box>
-
-        <Typography
-          color="text.secondary"
-          variant="body2"
-          sx={{ mb: 3 }}
-         >
-        </Typography>
 
         <Box
           sx={{
@@ -512,24 +442,91 @@ function RouteComponent() {
           </Box>
 
           <Typography variant="body2" color="text.secondary">
-            Wykres aktywności panelu z ostatnich 30 dni.
+            Liczba dodanych treści w ciągu ostatnich 30 dni.
           </Typography>
 
-          <Box
-            sx={{
-              mt: 3,
-              minHeight: 110,
-              borderRadius: 2,
-              bgcolor: 'action.hover',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              px: 2,
-            }}
-          >
-            <Typography variant="body2" color="text.secondary">
-              WYKRES
-            </Typography>
+          <Box sx={{ mt: 3, width: '100%', height: 240 }}>
+            {isLoading ? (
+              <Box
+                sx={{
+                  height: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <CircularProgress />
+              </Box>
+            ) : isError ? (
+              <Typography color="error" variant="body2">
+                Nie udało się pobrać danych wykresu.
+              </Typography>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={dashboard?.daily_activity ?? []}>
+                  <defs>
+                    <linearGradient
+                      id="activityGradient"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop
+                        offset="0%"
+                        stopColor="#5D87FF"
+                        stopOpacity={0.3}
+                      />
+                      <stop
+                        offset="95%"
+                        stopColor="#5D87FF"
+                        stopOpacity={0}
+                      />
+                    </linearGradient>
+                  </defs>
+
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="rgba(128,128,128,0.2)"
+                  />
+
+                  <XAxis
+                    dataKey="date"
+                    tickFormatter={(value) => {
+                      const date = new Date(`${value}T00:00:00`)
+                      return `${date.getDate()}.${date.getMonth() + 1}`
+                    }}
+                    tick={{ fontSize: 11 }}
+                    interval={4}
+                  />
+
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fontSize: 11 }}
+                    width={30}
+                  />
+
+                  <Tooltip
+                    labelFormatter={(value) =>
+                      new Date(`${value}T00:00:00`).toLocaleDateString(
+                        'pl-PL',
+                      )
+                    }
+                    formatter={(value) => [value, 'Dodane treści']}
+                  />
+
+                  <Area
+                    type="monotone"
+                    dataKey="total"
+                    stroke="#5D87FF"
+                    strokeWidth={3}
+                    fill="url(#activityGradient)"
+                    activeDot={{ r: 6 }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
           </Box>
         </Paper>
 
@@ -554,33 +551,108 @@ function RouteComponent() {
             <AutoStoriesIcon color="primary" />
 
             <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              Ostatnia aktywność
+              Elementy wymagające uwagi
             </Typography>
           </Box>
 
           <Typography variant="body2" color="text.secondary">
-            Ostatnio dodane i edytowane treści.
+            Treści, które nie zostały jeszcze opublikowane.
           </Typography>
 
           <Box
             sx={{
               mt: 3,
-              minHeight: 110,
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: 2,
-              bgcolor: 'action.hover',
-              px: 2,
+              flexDirection: 'column',
+              gap: 1.5,
             }}
           >
-            <Typography variant="body2" color="text.secondary">
-              HISTORIA AKTYWNOSCI.
-            </Typography>
+            {isLoading ? (
+              <CircularProgress size={24} />
+            ) : isError ? (
+              <Typography color="error" variant="body2">
+                Nie udało się pobrać danych.
+              </Typography>
+            ) : (
+              (() => {
+                const unpublishedItems = [
+                  {
+                    label: 'Nieopublikowane ryby',
+                    value: dashboard?.unpublished.fish ?? 0,
+                  },
+                  {
+                    label: 'Nieopublikowane materiały edukacyjne',
+                    value: dashboard?.unpublished.education_materials ?? 0,
+                  },
+                  {
+                    label: 'Nieopublikowane quizy',
+                    value: dashboard?.unpublished.quizzes ?? 0,
+                  },
+                  {
+                    label: 'Nieopublikowane metody połowu',
+                    value: dashboard?.unpublished.fishing_methods ?? 0,
+                  },
+                  {
+                    label: 'Nieopublikowane techniki połowu',
+                    value: dashboard?.unpublished.fishing_techniques ?? 0,
+                  },
+                  {
+                    label: 'Nieopublikowane artykuły',
+                    value: dashboard?.unpublished.articles ?? 0,
+                  },
+                  {
+                    label: 'Nieopublikowane porady dotyczące zachowania nad wodą',
+                    value: dashboard?.unpublished.water_etiquette ?? 0,
+                  },
+                ]
+
+                const itemsToShow = unpublishedItems.filter(
+                  (item) => item.value > 0,
+                )
+
+                return itemsToShow.length > 0 ? (
+                  itemsToShow.map((item) => (
+                    <Box
+                      key={item.label}
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 2,
+                        p: 2,
+                        borderRadius: 2,
+                        bgcolor: 'action.hover',
+                      }}
+                    >
+                      <Typography variant="body2">
+                        {item.label}
+                      </Typography>
+
+                      <Typography
+                        sx={{
+                          fontWeight: 800,
+                          color: 'warning.main',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {item.value}
+                      </Typography>
+                    </Box>
+                  ))
+                ) : (
+                  <Typography
+                    variant="body2"
+                    color="success.main"
+                    sx={{ py: 1 }}
+                  >
+                    Wszystkie treści są opublikowane.
+                  </Typography>
+                )
+              })()
+            )}
           </Box>
         </Paper>
       </Box>
-
     </Box>
   )
 }
