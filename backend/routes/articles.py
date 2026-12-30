@@ -86,6 +86,7 @@ async def get_article(
     "",
     response_model=ArticleResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=REQUIRE_AUTH
 )
 async def create_new_article(
     article_data: ArticleCreateRequest,
@@ -97,7 +98,11 @@ async def create_new_article(
     )
 
 
-@router.put("/{id}", response_model=ArticleResponse)
+@router.put(
+    "/{id}", 
+    response_model=ArticleResponse,
+    dependencies=REQUIRE_AUTH
+)
 async def update_existing_article(
     id: int,
     article_data: ArticleUpdateRequest,
@@ -121,6 +126,7 @@ async def update_existing_article(
 @router.patch(
     "/{id}/publication",
     response_model=ArticleResponse,
+    dependencies=REQUIRE_AUTH
 )
 async def update_publicationStatus(
     id: int,
