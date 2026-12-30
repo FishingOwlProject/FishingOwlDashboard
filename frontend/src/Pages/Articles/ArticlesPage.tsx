@@ -10,6 +10,8 @@ import { useAlert } from "../../Components/Alerts/useAlert"
 import ArticlesPageLoading from "./loading/ArticlesPageLoading"
 import { ButtonLink } from "../../Components/Links/ButtonLink"
 import { Box, Stack, Typography } from "@mui/material"
+import PageLayout from "../../Components/Page/PageLayout"
+import { primaryActionSx } from "../../Components/Page/styles"
 import { useArticlesFilters } from "./hooks/useArticlesFilters"
 import ArticlesFilters, { ARTICLES_PANEL_ID, getArticlesTabId } from "./components/ArticlesFilters"
 import { Add } from "@mui/icons-material"
@@ -72,25 +74,17 @@ export default function ArticlesPage({ articles, isLoading }: ArticlesPageProps)
   const hasNoMatches = !!articles?.length && filteredArticles?.length === 0
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        mb: 8,
-        pt: 4,
-        width: '100%'
-      }}
+    <PageLayout
+      title="Zarządzanie artykułami"
+      description="Dodawaj, edytuj i zarządzaj artykułami."
     >
       <Stack spacing={5}>
         <ButtonLink
           to='/articles/create'
           variant="contained"
           size="large"
-          color="primary"
-          sx={{
-            maxWidth: 'fit-content',
-            alignSelf: 'center'
-          }}
           startIcon={<Add />}
+          sx={{ ...primaryActionSx, maxWidth: 'fit-content', alignSelf: 'center' }}
         >
           Utwórz artykuł
         </ButtonLink>
@@ -105,7 +99,7 @@ export default function ArticlesPage({ articles, isLoading }: ArticlesPageProps)
         role="tabpanel"
         id={ARTICLES_PANEL_ID}
         aria-labelledby={getArticlesTabId(filtersProps.language)}
-        sx={{ pt: 3 }}
+        sx={{ pb: 8 }}
       >
         {hasNoMatches ? (
           <Typography align="center" color="text.secondary">
@@ -120,7 +114,7 @@ export default function ArticlesPage({ articles, isLoading }: ArticlesPageProps)
           />
         )}
       </Box>
-      
+
       <ArticlesTogglePublicationStatusModal
         handleConfirm={handleConfirmPublicationStatus}
         handleCancel={handleClosePublicationModal}
@@ -145,6 +139,6 @@ export default function ArticlesPage({ articles, isLoading }: ArticlesPageProps)
       <CustomAlert
         {...alert}
       />
-    </Box>
+    </PageLayout>
   )
 }

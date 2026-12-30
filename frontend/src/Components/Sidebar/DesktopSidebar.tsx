@@ -17,7 +17,7 @@ export default function DesktopSidebar() {
         '& .MuiDrawer-paper': {
           boxSizing: 'border-box',
           width: drawerWidth,
-          bgcolor: 'background.paper',
+          bgcolor: '#123',
           borderRight: '1px solid',
           borderColor: 'divider',
         },

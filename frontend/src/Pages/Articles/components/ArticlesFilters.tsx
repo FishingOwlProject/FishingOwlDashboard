@@ -1,7 +1,16 @@
-import { Autocomplete, Box, Stack, Tab, Tabs, TextField } from "@mui/material"
-import type { LanguageFilter } from "../utils/filterArticles";
+import {
+  Autocomplete,
+  Box,
+  Chip,
+  Stack,
+  Tab,
+  Tabs,
+  TextField,
+  Typography,
+} from "@mui/material"
 
-// Values must match ArticleLanguage from the API.
+import type { LanguageFilter } from "../utils/filterArticles"
+
 const LANGUAGE_TABS: { value: LanguageFilter; label: string }[] = [
   { value: "all", label: "Wszystkie" },
   { value: "pl", label: "Język polski" },
@@ -9,8 +18,25 @@ const LANGUAGE_TABS: { value: LanguageFilter; label: string }[] = [
 ]
 
 export const ARTICLES_PANEL_ID = "articles-tabpanel"
+
 export const getArticlesTabId = (language: LanguageFilter) =>
   `articles-tab-${language}`
+
+const fieldSx = {
+  flex: 1,
+  minWidth: 0,
+  width: "100%",
+  "& .MuiOutlinedInput-root": {
+    display: "flex",
+    alignItems: "center",
+    height: 48,
+    borderRadius: 1.5,
+    flexWrap: "nowrap",
+    "&:hover fieldset, &.Mui-focused fieldset": {
+      borderColor: "primary.main",
+    },
+  },
+}
 
 type ArticlesFiltersProps = {
   search: string
@@ -33,23 +59,43 @@ export default function ArticlesFilters({
 }: ArticlesFiltersProps) {
   return (
     <Stack spacing={2}>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+      <Stack
+        direction="row"
+        spacing={2}
+        alignItems="center"
+        sx={{ width: "100%" }}
+      >
         <TextField
           type="search"
           label="Szukaj po tytule"
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-          fullWidth
+          sx={fieldSx}
         />
-        <Autocomplete
+
+       <Autocomplete
           multiple
-          filterSelectedOptions
+          disableCloseOnSelect
           options={availableTags}
           value={tags}
           onChange={(_, newTags) => onTagsChange(newTags)}
           noOptionsText="Brak tagów"
-          renderInput={(params) => <TextField {...params} label="Tagi" />}
-          fullWidth
+          renderInput={(params) => (
+            <TextField {...params} label="Tagi" />
+          )}
+          sx={{
+            ...fieldSx,
+            "& .MuiOutlinedInput-root": {
+              minHeight: 48,
+              height: "auto",
+              borderRadius: 1.5,
+              flexWrap: "wrap",
+              py: 0.5,
+              "&:hover fieldset, &.Mui-focused fieldset": {
+                borderColor: "primary.main",
+              },
+            },
+          }}
         />
       </Stack>
 

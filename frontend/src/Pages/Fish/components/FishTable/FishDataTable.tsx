@@ -1,26 +1,7 @@
-
 import { useMemo, useState } from 'react'
 
-import {
-  Box,
-  Button,
-  Chip,
-  Divider,
-  IconButton,
-  Pagination,
-  Paper,
-  TextField,
-  Tooltip,
-  Typography,
-  InputAdornment,
-} from '@mui/material'
-
+import { Button, Chip } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
-import SearchIcon from '@mui/icons-material/Search'
-import DeleteIcon from '@mui/icons-material/Delete'
-import EditIcon from '@mui/icons-material/Edit'
-import VisibilityIcon from '@mui/icons-material/Visibility'
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 
 import { useNavigate } from '@tanstack/react-router'
 
@@ -29,6 +10,14 @@ import { useFetchFish } from '../../../../hooks/useFetchFish'
 import FiltersPanel, {
   type FilterSelect,
 } from '../../../../Components/Filters/FiltersPanel'
+import ItemActions from '../../../../Components/Page/ItemActions'
+import ItemCard from '../../../../Components/Page/ItemCard'
+import ListSection from '../../../../Components/Page/ListSection'
+import PageToolbar from '../../../../Components/Page/PageToolbar'
+import SearchField from '../../../../Components/Page/SearchField'
+import StatusChip from '../../../../Components/Page/StatusChip'
+import { primaryActionSx } from '../../../../Components/Page/styles'
+import { usePagination } from '../../../../Components/Page/usePagination'
 
 import type { FishResponse } from '../../../../api/fish/fishSchema'
 import type { ReturnedAlert } from '../../../../Components/Alerts/useAlert'
@@ -41,8 +30,6 @@ import FishDeleteModal from '../../../Fish/components/FishDeleteModal/FishDelete
 import FishTogglePublicationStatusModal from '../../../Fish/components/FishTogglePublicationStatusModal/FishTogglePublicationStatusModal'
 
 type ActiveModal = 'delete' | 'toggle' | null
-
-const PAGE_SIZE = 5
 
 const getCleanContent = (content?: string) => {
   return (
@@ -69,7 +56,6 @@ export default function FishDataTable() {
   const [family, setFamily] = useState('all')
   const [invasive, setInvasive] = useState('all')
   const [sort, setSort] = useState('az')
-  const [page, setPage] = useState(1)
 
   const { handleUpdate } = useUpdateFish()
 
@@ -84,11 +70,6 @@ export default function FishDataTable() {
   } = useToggleFishPublicationStatus(refetch)
 
   const rows = data ?? []
-
-  console.log('ADRESY ZDJĘĆ:', rows.map((fish) => ({
-  name: fish.name,
-  image: fish.image,
-})))
 
   const isPending =
     deleteMutation.isPending ||
@@ -151,7 +132,6 @@ export default function FishDataTable() {
     }
   }
 
-  // Rodziny dostępne w pobranych danych
   const familyOptions = useMemo(() => {
     const families = [
       ...new Set(
@@ -240,17 +220,9 @@ export default function FishDataTable() {
     return result
   }, [rows, search, language, publication, family, invasive, sort])
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredRows.length / PAGE_SIZE),
-  )
+  const { visibleItems, ...pagination } = usePagination(filteredRows)
 
-  const visibleRows = filteredRows.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
-  )
-
-  const resetPage = () => setPage(1)
+  const resetPage = () => pagination.setPage(1)
 
   const clearFilters = () => {
     setSearch('')
@@ -259,7 +231,7 @@ export default function FishDataTable() {
     setFamily('all')
     setInvasive('all')
     setSort('az')
-    setPage(1)
+    resetPage()
   }
 
   const filters: FilterSelect[] = [
@@ -343,419 +315,81 @@ export default function FishDataTable() {
 
   return (
     <>
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 2,
-          width: '100%',
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: { xs: 'stretch', sm: 'center' },
-            flexDirection: { xs: 'column', sm: 'row' },
-            gap: 1.5,
-          }}
-        >
-          <TextField
-            sx={{
-              width: { xs: '100%', sm: '35%' },
-              '& .MuiOutlinedInput-root': {
-                height: 48,
-                borderRadius: 2,
-                backgroundColor: '#1F2937',
-                '& fieldset': {
-                  borderColor: '#475569',
-                },
-                '&:hover fieldset': {
-                  borderColor: 'primary.main',
-                },
-                '&.Mui-focused fieldset': {
-                  borderColor: 'primary.main',
-                },
-              },
-            }}
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value)
-              resetPage()
-            }}
-            placeholder="Szukaj po nazwie, nazwie łacińskiej lub opisie..."
-            size="medium"
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon sx={{ color: 'text.secondary' }} />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-
+      <PageToolbar
+        action={
           <Button
             variant="contained"
             size="large"
             startIcon={<AddIcon />}
             onClick={() => navigate({ to: '/fish/create' })}
-            sx={{
-              height: 48,
-              px: 2.5,
-              borderRadius: 2,
-              textTransform: 'none',
-              fontWeight: 650,
-              whiteSpace: 'nowrap',
-            }}
+            sx={primaryActionSx}
           >
             Dodaj rybę
           </Button>
-        </Box>
-
-        <FiltersPanel
-          filters={filters}
-          onClear={clearFilters}
-          resultCount={filteredRows.length}
-        />
-
-    
-        <Paper
-          elevation={0}
-          sx={{
-            width: '100%',
-            overflow: 'hidden',
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 2,
-            backgroundColor: 'background.paper',
+        }
+      >
+        <SearchField
+          value={search}
+          placeholder="Szukaj po nazwach lub opisie..."
+          onChange={(value) => {
+            setSearch(value)
+            resetPage()
           }}
-        >
-          <Box
-            sx={{
-              px: { xs: 2, sm: 2.5 },
-              py: 2,
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 1,
-            }}
-          >
-            <Typography
-              variant="h6"
-              sx={{ fontWeight: 700 }}
-            >
-              Lista ryb
-            </Typography>
+        />
+      </PageToolbar>
 
+      <FiltersPanel
+        filters={filters}
+        onClear={clearFilters}
+        resultCount={filteredRows.length}
+      />
 
-          </Box>
-
-          <Divider />
-
-          <Box
-            sx={{
-              p: { xs: 1.5, sm: 2 },
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 1.5,
-              minHeight: 150,
-            }}
-          >
-            {visibleRows.length === 0 ? (
-              <Box
-                sx={{
-                  py: 5,
-                  textAlign: 'center',
-                }}
-              >
-                <Typography
-                  variant="body1"
-                  sx={{
-                    fontWeight: 600,
-                    color: 'text.secondary',
-                  }}
-                >
-                  Nie znaleziono żadnych ryb.
-                </Typography>
-
-                <Typography
-                  variant="body2"
-                  color="text.disabled"
-                  sx={{ mt: 0.5 }}
-                >
-                  Zmień kryteria wyszukiwania lub wyczyść filtry.
-                </Typography>
-              </Box>
-            ) : (
-              visibleRows.map((fish) => (
-                <Paper
-                  key={`${fish.id}-${fish.language}`}
-                  elevation={0}
-                  sx={{
-                    p: { xs: 1.75, sm: 2.25 },
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: 2,
-                    backgroundColor: '#1F2937',
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      borderColor: 'rgba(93, 135, 255, 0.55)',
-                      backgroundColor: '#243247',
-                      transform: 'translateY(-1px)',
-                    },
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      gap: 2,
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        flex: 1,
-                        minWidth: 0,
-                      }}
-                    >
-                      <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography
-                          variant="subtitle1"
-                          sx={{
-                            fontWeight: 750,
-                            color: 'text.primary',
-                            overflowWrap: 'anywhere',
-                            mb: 0.25,
-                          }}
-                        >
-                          {fish.name}
-                        </Typography>
-
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            color: 'secondary.main',
-                            fontStyle: 'italic',
-                            mb: 1,
-                          }}
-                        >
-                          {fish.latinName || 'Brak nazwy łacińskiej'}
-                        </Typography>
-
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            color: 'text.secondary',
-                            lineHeight: 1.7,
-                            display: '-webkit-box',
-                            WebkitLineClamp: 3,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                            overflowWrap: 'anywhere',
-                          }}
-                        >
-                          {getCleanContent(fish.description)}
-                        </Typography>
-
-                        {fish.family && (
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              display: 'block',
-                              mt: 1,
-                              color: 'text.secondary',
-                            }}
-                          >
-                            Rodzina: {fish.family}
-                          </Typography>
-                        )}
-                      </Box>
-                    </Box>
-
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                        flexShrink: 0,
-                      }}
-                    >
-                      <Tooltip title="Zmień status publikacji">
-                        <span>
-                          <IconButton
-                            size="medium"
-                            disabled={isPending}
-                            onClick={() =>
-                              handleOpenToggleModal({
-                                id: fish.id,
-                                name: fish.name,
-                                language: fish.language,
-                              })
-                            }
-                            sx={{
-                              color: fish.isPublished
-                                ? 'success.main'
-                                : 'text.secondary',
-                            }}
-                          >
-                            {fish.isPublished ? (
-                              <VisibilityIcon fontSize="medium" />
-                            ) : (
-                              <VisibilityOffIcon fontSize="medium" />
-                            )}
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-
-                      <Tooltip title="Edytuj">
-                        <span>
-                          <IconButton
-                            size="medium"
-                            disabled={isPending}
-                            onClick={() => handleEdit(fish)}
-                            sx={{ color: 'primary.main' }}
-                          >
-                            <EditIcon fontSize="medium" />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-
-                      <Tooltip title="Usuń">
-                        <span>
-                          <IconButton
-                            size="medium"
-                            disabled={isPending}
-                            onClick={() =>
-                              handleOpenDeleteModal({
-                                id: fish.id,
-                                name: fish.name,
-                                language: fish.language,
-                              })
-                            }
-                            sx={{ color: 'error.main' }}
-                          >
-                            <DeleteIcon fontSize="medium" />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                    </Box>
-                  </Box>
-
-                  <Divider sx={{ my: 1.5, borderColor: 'divider' }} />
-
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: 1,
-                    }}
-                  >
-                    <Chip
-                      size="small"
-                      label={fish.language.toUpperCase()}
-                      variant="outlined"
-                      sx={{
-                        fontWeight: 700,
-                        bgcolor: 'transparent',
-                        color: 'secondary.main',
-                        borderColor: 'secondary.main',
-                      }}
-                    />
-
-                    <Chip
-                      size="small"
-                      label={
-                        fish.isPublished
-                          ? 'Opublikowane'
-                          : 'Nieopublikowane'
-                      }
-                      variant="outlined"
-                      sx={{
-                        fontWeight: 600,
-                        bgcolor: 'transparent',
-                        color: fish.isPublished
-                          ? 'success.main'
-                          : 'text.secondary',
-                        borderColor: fish.isPublished
-                          ? 'success.main'
-                          : 'text.secondary',
-                      }}
-                    />
-
-                    <Chip
-                      size="small"
-                      label={
-                        fish.isInvasive
-                          ? 'Gatunek inwazyjny'
-                          : 'Nieinwazyjny'
-                      }
-                      variant="outlined"
-                      sx={{
-                        fontWeight: 600,
-                        bgcolor: 'transparent',
-                        color: fish.isInvasive
-                          ? 'warning.main'
-                          : 'text.secondary',
-                        borderColor: fish.isInvasive
-                          ? 'warning.main'
-                          : 'text.secondary',
-                      }}
-                    />
-                  </Box>
-                </Paper>
-              ))
-            )}
-          </Box>
-
-          {filteredRows.length > 0 && (
-            <>
-              <Divider />
-
-              <Box
-                sx={{
-                  px: 2,
-                  py: 1.75,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 1.5,
-                }}
-              >
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                >
-                  Wyświetlono{' '}
-                  {Math.min(
-                    (page - 1) * PAGE_SIZE + 1,
-                    filteredRows.length,
-                  )}
-                  –
-                  {Math.min(
-                    page * PAGE_SIZE,
-                    filteredRows.length,
-                  )}{' '}
-                  z {filteredRows.length}
-                </Typography>
-
-                <Pagination
-                  count={totalPages}
-                  page={page}
-                  onChange={(_, value) => setPage(value)}
-                  color="primary"
-                  shape="rounded"
-                  size="medium"
+      <ListSection
+        heading="Lista ryb"
+        emptyTitle="Nie znaleziono żadnych ryb."
+        pagination={pagination}
+      >
+        {visibleItems.map((fish) => (
+          <ItemCard
+            key={`${fish.id}-${fish.language}`}
+            title={fish.name}
+            subtitle={fish.latinName || 'Brak nazwy łacińskiej'}
+            description={getCleanContent(fish.description)}
+            meta={fish.family ? `Rodzina: ${fish.family}` : undefined}
+            actions={
+              <ItemActions
+                isPublished={fish.isPublished}
+                disabled={isPending}
+                onTogglePublication={() =>
+                  handleOpenToggleModal({ id: fish.id, name: fish.name, language: fish.language })
+                }
+                onEdit={() => handleEdit(fish)}
+                onDelete={() =>
+                  handleOpenDeleteModal({ id: fish.id, name: fish.name, language: fish.language })
+                }
+              />
+            }
+            chips={
+              <>
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  label={fish.language.toUpperCase()}
+                  sx={{ fontWeight: 700, color: 'secondary.main', borderColor: 'secondary.main' }}
                 />
-              </Box>
-            </>
-          )}
-        </Paper>
-      </Box>
+                <StatusChip
+                  label={fish.isPublished ? 'Opublikowane' : 'Nieopublikowane'}
+                  color={fish.isPublished ? 'success.main' : undefined}
+                />
+                <StatusChip
+                  label={fish.isInvasive ? 'Gatunek inwazyjny' : 'Nieinwazyjny'}
+                  color={fish.isInvasive ? 'warning.main' : undefined}
+                />
+              </>
+            }
+          />
+        ))}
+      </ListSection>
 
       <FishDeleteModal
         open={activeModal === 'delete'}

@@ -1,4 +1,4 @@
-import { getApiUrl } from "../../Api/getApiUrl"
+import { authFetch } from "../authFetch"
 
 export type ToggleArticlePublicationStatusArguments = {
   id: number
@@ -7,9 +7,9 @@ export type ToggleArticlePublicationStatusArguments = {
 export const toggleArticlePublicationStatus = async ({
   id,
 }: ToggleArticlePublicationStatusArguments): Promise<void> => {
-  const endpoint = `${getApiUrl()}/api/v1/articles/${id}/publication`
+  const endpoint = `/api/v1/articles/${id}/publication`
 
-  const response = await fetch(endpoint, {
+  const response = await authFetch(endpoint, {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',

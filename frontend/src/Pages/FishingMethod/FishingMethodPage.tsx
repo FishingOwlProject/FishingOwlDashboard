@@ -1,17 +1,13 @@
-
 import { useState } from 'react'
 
-import {
-  Box,
-  Tab,
-  Tabs,
-  Typography,
-} from '@mui/material'
+import { Box } from '@mui/material'
 
 import { useNavigate } from '@tanstack/react-router'
 
 import type { FishingEntityType } from './FishingTable/useFishingActions'
 import FishingDataTable from './FishingTable/FishingDataTable'
+import PageLayout from '../../Components/Page/PageLayout'
+import SegmentedTabs from '../../Components/Page/SegmentedTabs'
 
 import {
   useFetchFishingMethods,
@@ -77,92 +73,24 @@ export default function FishingMethodPage() {
   }))
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 3,
-        width: '100%',
-      }}
+    <PageLayout
+      title="Zarządzanie metodami połowu"
+      description="Dodawaj, edytuj i zarządzaj metodami oraz podmetodami połowu."
     >
-      <Box>
-        <Typography
-          variant="h4"
-          sx={{
-            fontWeight: 800,
-            letterSpacing: '-0.7px',
-            mb: 0.5,
-          }}
-        >
-          Zarządzanie metodami połowu
-        </Typography>
-
-        <Typography variant="body2" color="text.secondary">
-          Dodawaj, edytuj i zarządzaj metodami oraz podmetodami połowu.
-        </Typography>
-      </Box>
+      <SegmentedTabs
+        value={activeTab}
+        onChange={setActiveTab}
+        options={[
+          { value: 'method', label: 'Metody połowu' },
+          { value: 'technique', label: 'Podmetody połowu' },
+        ]}
+      />
 
       <Box
         sx={{
-          display: 'flex',
-          gap: 1,
-          p: 0.75,
-          borderRadius: 2,
-          backgroundColor: '#1F2937',
-          width: 'fit-content',
-          maxWidth: '100%',
-        }}
-      >
-        <Box
-          onClick={() => setActiveTab('method')}
-          sx={{
-            px: 3,
-            py: 1.25,
-            borderRadius: 1.5,
-            cursor: 'pointer',
-            backgroundColor:
-              activeTab === 'method' ? '#5D87FF' : 'transparent',
-            color:
-              activeTab === 'method' ? '#FFFFFF' : '#9CA3AF',
-            fontWeight: 650,
-            textAlign: 'center',
-            transition: 'all 0.2s ease',
-            '&:hover': {
-              backgroundColor:
-                activeTab === 'method' ? '#5D87FF' : '#273449',
-            },
-          }}
-        >
-          Metody połowu
-        </Box>
-
-        <Box
-          onClick={() => setActiveTab('technique')}
-          sx={{
-            px: 3,
-            py: 1.25,
-            borderRadius: 1.5,
-            cursor: 'pointer',
-            backgroundColor:
-              activeTab === 'technique' ? '#5D87FF' : 'transparent',
-            color:
-              activeTab === 'technique' ? '#FFFFFF' : '#9CA3AF',
-            fontWeight: 650,
-            textAlign: 'center',
-            transition: 'all 0.2s ease',
-            '&:hover': {
-              backgroundColor:
-                activeTab === 'technique' ? '#5D87FF' : '#273449',
-            },
-          }}
-        >
-          Podmetody połowu
-        </Box>
-      </Box>
-
-      <Box
-        sx={{
-          display: activeTab === 'method' ? 'block' : 'none',
+          display: activeTab === 'method' ? 'flex' : 'none',
+          flexDirection: 'column',
+          gap: 3,
         }}
       >
         <FishingDataTable
@@ -178,7 +106,9 @@ export default function FishingMethodPage() {
 
       <Box
         sx={{
-          display: activeTab === 'technique' ? 'block' : 'none',
+          display: activeTab === 'technique' ? 'flex' : 'none',
+          flexDirection: 'column',
+          gap: 3,
         }}
       >
         <FishingDataTable
@@ -195,6 +125,6 @@ export default function FishingMethodPage() {
           onCreate={() => handleCreate('technique')}
         />
       </Box>
-    </Box>
+    </PageLayout>
   )
 }

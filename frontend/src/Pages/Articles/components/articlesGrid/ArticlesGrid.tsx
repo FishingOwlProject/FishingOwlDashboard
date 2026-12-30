@@ -1,5 +1,5 @@
-import Grid from "@mui/material/Grid"
 import type { ArticleApiResponse } from "../../../../api/article/ArticleApiTypes"
+import CardGrid from "../../../../Components/Page/CardGrid"
 import ArticlesGridItem from "./ArticlesGridItem"
 
 export type ArticlesListProps = {
@@ -9,30 +9,12 @@ export type ArticlesListProps = {
   openPreviewModal: ({ id }: { id: number }) => void
 }
 
-export default function ArticlesGrid({
-  articles,
-  openPublicationStatusModal,
-  openDeleteModal,
-  openPreviewModal
-}: ArticlesListProps) {
+export default function ArticlesGrid({ articles, ...handlers }: ArticlesListProps) {
   return (
-    <Grid
-      container
-      spacing={3}
-      columns={12}
-      sx={{
-        alignItems: "stretch",
-      }}
-    >
+    <CardGrid>
       {articles?.map((article) => (
-        <ArticlesGridItem
-          key={article.id}
-          article={article}
-          openPublicationStatusModal={openPublicationStatusModal}
-          openDeleteModal={openDeleteModal}
-          openPreviewModal={openPreviewModal}
-        />
+        <ArticlesGridItem key={article.id} article={article} {...handlers} />
       ))}
-    </Grid>    
+    </CardGrid>
   )
 }
