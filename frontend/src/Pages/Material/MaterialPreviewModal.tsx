@@ -128,6 +128,7 @@ function MaterialPreviewContent({
         direction="row"
         sx={{
           mt: 2,
+          justifyContent: 'center',
           gap: 1,
           flexWrap: 'wrap',
         }}

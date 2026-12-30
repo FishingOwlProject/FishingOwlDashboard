@@ -1,4 +1,4 @@
-import { Box, Button, Paper, Stack } from '@mui/material'
+import { Box, Button, Paper } from '@mui/material'
 import type { FormEvent, ReactNode } from 'react'
 
 import SubmitFormButton from './SubmitFormButton'
@@ -10,7 +10,12 @@ type FormProps = {
   buttonText?: string
   useMultipartFormData: boolean
   error?: boolean
-  cancelTo?: '/waterEtiquette'
+  cancelTo?:
+    | '/waterEtiquette'
+    | '/fish'
+    | '/material'
+    | '/quiz'
+    | '/articles'
   onCancel?: () => void
 } & (
   | {
@@ -22,6 +27,12 @@ type FormProps = {
       onSubmit: (event: FormEvent<HTMLFormElement>) => void
     }
 )
+
+const actionButtonSx = {
+  borderRadius: 2,
+  px: 3,
+  fontWeight: 650,
+}
 
 export default function FormBase({
   children,
@@ -68,54 +79,45 @@ export default function FormBase({
       >
         {children}
 
-        {cancelTo ? (
-          <Stack
-            direction="row"
-            spacing={2}
-            sx={{ justifyContent: 'center' }}
-          >
-            <SubmitFormButton
-              text={buttonText}
-              loading={loading}
-            />
-
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            flexWrap: 'wrap',
+            gap: 2,
+            pt: 1,
+          }}
+        >
+          {cancelTo ? (
             <ButtonLink
               to={cancelTo}
               variant="outlined"
-              size="large"
               color="inherit"
+              size="large"
               disabled={loading}
+              sx={actionButtonSx}
             >
               Anuluj
             </ButtonLink>
-          </Stack>
-        ) : (
-          <Stack
-            direction="row"
-            spacing={2}
-            sx={{
-              justifyContent: 'center',
-              width: '100%',
-            }}
-          >
-            {onCancel && (
-              <ButtonLink
-                to="/waterEtiquette"
-                variant="outlined"
-                size="large"
-                color="inherit"
-                disabled={loading}
-              >
-                Anuluj
-              </ButtonLink>
-            )}
+          ) : onCancel ? (
+            <Button
+              type="button"
+              variant="outlined"
+              color="inherit"
+              size="large"
+              disabled={loading}
+              onClick={onCancel}
+              sx={actionButtonSx}
+            >
+              Anuluj
+            </Button>
+          ) : null}
 
-            <SubmitFormButton
-              text={buttonText}
-              loading={loading}
-            />
-          </Stack>
-        )}
+          <SubmitFormButton
+            text={buttonText}
+            loading={loading}
+          />
+        </Box>
       </form>
     </Paper>
   )

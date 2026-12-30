@@ -17,6 +17,7 @@ import {
 } from './fishingMethodFormTypes'
 
 import { useFishingMethodFormOptions } from './useFishingMethodFormOptions'
+import FishingMethodPreviewModal from './FishingMethodPreviewModal'
 
 import {
   formSectionSx,
@@ -54,6 +55,7 @@ export default function FishingMethodForm({
     )
 
   const [submitted, setSubmitted] = useState(false)
+  const [previewOpen, setPreviewOpen] = useState(false)
 
   const {
     methodsForTechniques,
@@ -396,6 +398,42 @@ export default function FishingMethodForm({
           </Box>
         </Paper>
       </Box>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          pt: 1,
+        }}
+      >
+        <Button
+          type="button"
+          variant="outlined"
+          size="large"
+          onClick={() => setPreviewOpen(true)}
+          disabled={isPending}
+          sx={{
+            borderRadius: 2,
+            px: 3,
+            py: 1.1,
+            fontWeight: 650,
+          }}
+        >
+          Podgląd w aplikacji mobilnej
+        </Button>
+      </Box>
+
+      {previewOpen && (
+        <FishingMethodPreviewModal
+          type={type}
+          values={values}
+          initialLanguage={
+            !hasTranslation('pl') && hasTranslation('en')
+              ? 'en'
+              : 'pl'
+          }
+          onClose={() => setPreviewOpen(false)}
+        />
+      )}
 
       <Box
         sx={{
