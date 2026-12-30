@@ -1,13 +1,6 @@
-
-import { useState } from 'react'
-
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
-
+import { useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
   Alert,
@@ -15,29 +8,28 @@ import {
   Button,
   Chip,
   CircularProgress,
-  Divider,
   IconButton,
-  Pagination,
-  Paper,
   Stack,
   Tooltip,
-  Typography,
 } from '@mui/material'
 
-import DeleteIcon from '@mui/icons-material/Delete'
-import EditIcon from '@mui/icons-material/Edit'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
-import VisibilityIcon from '@mui/icons-material/Visibility'
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
-import VideocamIcon from '@mui/icons-material/Videocam'
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday'
-
-import AddIcon from '@mui/icons-material/Add'
-import SearchIcon from '@mui/icons-material/Search'
-import InputAdornment from '@mui/material/InputAdornment'
-import TextField from '@mui/material/TextField'
 
 import { ButtonLink } from '../../Components/Links/ButtonLink'
+import CustomAlert from '../../Components/Alerts/CustomAlert'
+import { useAlert } from '../../Components/Alerts/useAlert'
+import BaseModal from '../../Components/Modal/BaseModal'
+import FiltersPanel, {
+  type FilterSelect,
+} from '../../Components/Filters/FiltersPanel'
+
+import PageToolbar from '../../Components/Page/PageToolbar'
+import SearchField from '../../Components/Page/SearchField'
+import ListSection from '../../Components/Page/ListSection'
+import ItemCard from '../../Components/Page/ItemCard'
+import ItemActions from '../../Components/Page/ItemActions'
+import StatusChip from '../../Components/Page/StatusChip'
+import { usePagination } from '../../Components/Page/usePagination'
 
 import { getApiUrl } from '../../api/getApiUrl'
 
@@ -47,14 +39,8 @@ import {
   materialFilesQueryKey,
   updateMaterialPublicationStatus,
   type MaterialFile,
+  type MaterialLevel,
 } from '../../api/material/materialFiles'
-
-import CustomAlert from '../../Components/Alerts/CustomAlert'
-import { useAlert } from '../../Components/Alerts/useAlert'
-import BaseModal from '../../Components/Modal/BaseModal'
-import FiltersPanel, {
-  type FilterSelect,
-} from '../../Components/Filters/FiltersPanel'
 
 import MaterialTogglePublicationStatusModal from './MaterialTogglePublicationStatusModal/MaterialTogglePublicationStatusModal'
 
@@ -68,7 +54,14 @@ const levelLabels: Record<string, string> = {
   advanced: 'Zaawansowany',
 }
 
-const PAGE_SIZE = 5
+function normalizeDescription(description?: string | null) {
+  return (
+    description
+      ?.replace(/\\+r\\+n|\\+n|\r?\n/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim() || 'Brak opisu'
+  )
+}
 
 function formatCreatedAt(date: string | null | undefined) {
   if (!date) return 'Brak daty'
@@ -88,15 +81,19 @@ function formatCreatedAt(date: string | null | undefined) {
   }).format(parsedDate)
 }
 
+function getTimestamp(date: string | null | undefined) {
+  if (!date) return 0
+
+  const timestamp = new Date(date).getTime()
+
+  return Number.isNaN(timestamp) ? 0 : timestamp
+}
+
 export default function MaterialDataTable() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
 
-  const {
-    alert,
-    showSuccess,
-    showError,
-  } = useAlert()
+  const { alert, showSuccess, showError } = useAlert()
 
   const [selectedMaterial, setSelectedMaterial] =
     useState<MaterialFile | null>(null)
@@ -104,14 +101,10 @@ export default function MaterialDataTable() {
   const [toggleMaterial, setToggleMaterial] =
     useState<MaterialFile | null>(null)
 
-  const [page, setPage] = useState(1)
-
   const [searchValue, setSearchValue] = useState('')
   const [typeFilter, setTypeFilter] = useState('all')
   const [publicationFilter, setPublicationFilter] = useState('all')
-  const [levelFilter, setLevelFilter] = useState<
-  'all' | 'beginner' | 'advanced'
->('all')
+  const [levelFilter, setLevelFilter] = useState<MaterialLevel | 'all'>('all')
   const [sortOrder, setSortOrder] = useState('newest')
 
   const materials = useQuery({
@@ -119,19 +112,11 @@ export default function MaterialDataTable() {
     queryFn: fetchMaterialFiles,
   })
 
-  function closeDeleteModal() {
-    setSelectedMaterial(null)
-  }
-
-  function closeToggleModal() {
-    setToggleMaterial(null)
-  }
-
   const deletion = useMutation({
     mutationFn: deleteMaterialFile,
 
     onSuccess: async (result) => {
-      closeDeleteModal()
+      setSelectedMaterial(null)
 
       await queryClient.invalidateQueries({
         queryKey: materialFilesQueryKey,
@@ -147,8 +132,7 @@ export default function MaterialDataTable() {
     },
 
     onError: () => {
-      closeDeleteModal()
-
+      setSelectedMaterial(null)
       showError(
         'Nie udało się usunąć materiału. Spróbuj ponownie.',
       )
@@ -163,13 +147,12 @@ export default function MaterialDataTable() {
       ),
 
     onSuccess: async (result) => {
-      closeToggleModal()
+      setToggleMaterial(null)
 
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: materialFilesQueryKey,
         }),
-
         queryClient.invalidateQueries({
           queryKey: ['material-editor', result.id],
         }),
@@ -183,30 +166,86 @@ export default function MaterialDataTable() {
     },
 
     onError: () => {
-      closeToggleModal()
-
+      setToggleMaterial(null)
       showError(
         'Nie udało się zmienić statusu publikacji materiału.',
       )
     },
   })
 
-  const isPending =
-    deletion.isPending || toggleMutation.isPending
+  const isPending = deletion.isPending || toggleMutation.isPending
 
   const allMaterials = materials.data ?? []
 
-  console.table(
-    allMaterials.map((material) => ({
-      title: material.title,
-      created_at: material.created_at,
-      parsedDate: material.created_at
-        ? new Date(material.created_at).getTime()
-        : null,
-    })),
-  )
+  const filteredMaterials = useMemo(() => {
+    const search = searchValue.trim().toLocaleLowerCase('pl')
 
+    return allMaterials.filter((material) => {
+      const matchesSearch =
+        !search ||
+        material.title.toLocaleLowerCase('pl').includes(search) ||
+        (material.description ?? '')
+          .toLocaleLowerCase('pl')
+          .includes(search)
 
+      const matchesType =
+        typeFilter === 'all' || material.type === typeFilter
+
+      const matchesPublication =
+        publicationFilter === 'all' ||
+        (publicationFilter === 'published' && material.is_published) ||
+        (publicationFilter === 'draft' && !material.is_published)
+
+      const matchesLevel =
+        levelFilter === 'all' ||
+        material.levels?.includes(levelFilter)
+
+      return (
+        matchesSearch &&
+        matchesType &&
+        matchesPublication &&
+        matchesLevel
+      )
+    })
+  }, [
+    allMaterials,
+    searchValue,
+    typeFilter,
+    publicationFilter,
+    levelFilter,
+  ])
+
+  const sortedMaterials = useMemo(() => {
+    return [...filteredMaterials].sort((a, b) => {
+      switch (sortOrder) {
+        case 'oldest':
+          return (
+            getTimestamp(a.created_at) -
+            getTimestamp(b.created_at)
+          )
+
+        case 'name-asc':
+          return a.title.localeCompare(b.title, 'pl')
+
+        case 'name-desc':
+          return b.title.localeCompare(a.title, 'pl')
+
+        case 'newest':
+        default:
+          return (
+            getTimestamp(b.created_at) -
+            getTimestamp(a.created_at)
+          )
+      }
+    })
+  }, [filteredMaterials, sortOrder])
+
+  const { visibleItems, ...pagination } =
+    usePagination(sortedMaterials)
+
+  const resetPage = () => {
+    pagination.setPage(1)
+  }
 
   const filters: FilterSelect[] = [
     {
@@ -214,9 +253,9 @@ export default function MaterialDataTable() {
       label: 'Typ materiału',
       value: typeFilter,
       defaultValue: 'all',
-      onChange: (value: string) => {
+      onChange: (value) => {
         setTypeFilter(value)
-        setPage(1)
+        resetPage()
       },
       options: [
         { label: 'Wszystkie typy', value: 'all' },
@@ -229,9 +268,9 @@ export default function MaterialDataTable() {
       label: 'Status publikacji',
       value: publicationFilter,
       defaultValue: 'all',
-      onChange: (value: string) => {
+      onChange: (value) => {
         setPublicationFilter(value)
-        setPage(1)
+        resetPage()
       },
       options: [
         { label: 'Wszystkie statusy', value: 'all' },
@@ -244,7 +283,10 @@ export default function MaterialDataTable() {
       label: 'Poziom trudności',
       value: levelFilter,
       defaultValue: 'all',
-      onChange: (value) => setLevelFilter(value as 'all' | 'beginner' | 'advanced'),
+      onChange: (value) => {
+        setLevelFilter(value as MaterialLevel & 'all')
+        resetPage()
+      },
       options: [
         { label: 'Wszystkie poziomy', value: 'all' },
         { label: 'Początkujący', value: 'beginner' },
@@ -256,9 +298,9 @@ export default function MaterialDataTable() {
       label: 'Sortowanie',
       value: sortOrder,
       defaultValue: 'newest',
-      onChange: (value: string) => {
+      onChange: (value) => {
         setSortOrder(value)
-        setPage(1)
+        resetPage()
       },
       options: [
         { label: 'Najnowsze', value: 'newest' },
@@ -269,89 +311,54 @@ export default function MaterialDataTable() {
     },
   ]
 
-  function clearFilters() {
+  const clearFilters = () => {
     setSearchValue('')
     setTypeFilter('all')
     setPublicationFilter('all')
     setLevelFilter('all')
     setSortOrder('newest')
-    setPage(1)
+    resetPage()
   }
 
-  const filteredMaterials = allMaterials.filter((material) => {
-    const search = searchValue.trim().toLocaleLowerCase('pl')
-
-    const matchesSearch =
-      !search ||
-      material.title.toLocaleLowerCase('pl').includes(search) ||
-      (material.description ?? '')
-        .toLocaleLowerCase('pl')
-        .includes(search)
-
-    const matchesType =
-      typeFilter === 'all' ||
-      material.type === typeFilter
-
-    const matchesPublication =
-      publicationFilter === 'all' ||
-      (publicationFilter === 'published' && material.is_published) ||
-      (publicationFilter === 'draft' && !material.is_published)
-
-    const matchesLevel =
-      levelFilter === 'all' ||
-      material.levels?.includes(levelFilter)
-
-    return (
-      matchesSearch &&
-      matchesType &&
-      matchesPublication &&
-      matchesLevel
-    )
-  })
-
-
-  const getTimestamp = (date: string | null) => {
-    if (!date) return 0
-
-    const timestamp = new Date(date).getTime()
-
-    return Number.isNaN(timestamp) ? 0 : timestamp
+  const handleUpdate = (material: MaterialFile) => {
+    void navigate({
+      to: '/material/$id/update',
+      params: {
+        id: String(material.id),
+      },
+    })
   }
 
-  const sortedMaterials = [...filteredMaterials].sort((a, b) => {
-    switch (sortOrder) {
-      case 'oldest':
-        return getTimestamp(a.created_at) - getTimestamp(b.created_at)
-
-      case 'name-asc':
-        return a.title.localeCompare(b.title, 'pl')
-
-      case 'name-desc':
-        return b.title.localeCompare(a.title, 'pl')
-
-      case 'newest':
-      default:
-        return getTimestamp(b.created_at) - getTimestamp(a.created_at)
-    }
-  })
-
-  const pageCount = Math.ceil(
-    sortedMaterials.length / PAGE_SIZE,
-  )
-
-  const currentPage = Math.min(page, Math.max(pageCount, 1))
-
-  const visibleMaterials = sortedMaterials.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
-  )
-
-  function openMaterialFile(material: MaterialFile) {
+  const openMaterialFile = (material: MaterialFile) => {
     window.open(
       new URL(material.file_url, getApiUrl()).href,
       '_blank',
       'noopener,noreferrer',
     )
+  }
+
+  const closeDeleteModal = () => {
+    if (!deletion.isPending) {
+      setSelectedMaterial(null)
+    }
+  }
+
+  const closeToggleModal = () => {
+    if (!toggleMutation.isPending) {
+      setToggleMaterial(null)
+    }
+  }
+
+  const handleDelete = () => {
+    if (!selectedMaterial || deletion.isPending) return
+
+    deletion.mutate(selectedMaterial.id)
+  }
+
+  const handleToggle = () => {
+    if (!toggleMaterial || toggleMutation.isPending) return
+
+    toggleMutation.mutate(toggleMaterial)
   }
 
   if (materials.isError) {
@@ -378,57 +385,33 @@ export default function MaterialDataTable() {
 
   return (
     <>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2,
-            width: '100%',
-          }}
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 2.5,
+          width: '100%',
+        }}
+      >
+        <PageToolbar
+          action={
+            <ButtonLink
+              to="/material/create"
+              variant="contained"
+            >
+              Dodaj materiał
+            </ButtonLink>
+          }
         >
-          <TextField
+          <SearchField
             value={searchValue}
-            onChange={(event) => {
-              setSearchValue(event.target.value)
-              setPage(1)
+            onChange={(value) => {
+              setSearchValue(value)
+              resetPage()
             }}
             placeholder="Szukaj po nazwie lub opisie..."
-            sx={{
-              width: { xs: '100%', sm: '35%' },
-              '& .MuiOutlinedInput-root': {
-                height: 48,
-                borderRadius: 3,
-                backgroundColor: 'background.paper',
-              },
-            }}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon sx={{ color: 'text.secondary' }} />
-                  </InputAdornment>
-                ),
-              },
-            }}
           />
-
-          <ButtonLink
-            to="/material/create"
-            variant="contained"
-            startIcon={<AddIcon />}
-            sx={{
-              height: 48,
-              px: 2.5,
-              borderRadius: 2,
-              whiteSpace: 'nowrap',
-              textTransform: 'none',
-              flexShrink: 0,
-            }}
-          >
-            Dodaj materiał
-          </ButtonLink>
-        </Box>
+        </PageToolbar>
 
         <FiltersPanel
           filters={filters}
@@ -436,355 +419,99 @@ export default function MaterialDataTable() {
           resultCount={sortedMaterials.length}
         />
 
-        <Paper
-          elevation={0}
-          sx={{
-            width: '100%',
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 2,
-            overflow: 'hidden',
-            backgroundColor: 'background.paper',
-          }}
+        <ListSection
+          heading="Lista materiałów"
+          pagination={pagination}
+          emptyTitle={
+            allMaterials.length === 0
+              ? 'Brak materiałów'
+              : 'Brak wyników'
+          }
         >
-          <Box
-            sx={{
-              px: { xs: 2, sm: 3 },
-              py: 2.5,
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 2,
-            }}
-          >
-            <Box>
-              <Typography
-                variant="h6"
-                sx={{ fontWeight: 700 }}
-              >
-                Lista materiałów
-              </Typography>
-
-            </Box>
-
-          </Box>
-
-          <Divider />
-
-          {allMaterials.length === 0 ? (
-            <Box
-              sx={{
-                py: 7,
-                px: 2,
-                textAlign: 'center',
-              }}
-            >
-              <Typography
-                variant="h6"
-                sx={{ fontWeight: 600, mb: 1 }}
-              >
-                Brak materiałów
-              </Typography>
-
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                Nie dodano jeszcze żadnych materiałów edukacyjnych.
-              </Typography>
-            </Box>
-          ) : sortedMaterials.length === 0 ? (
-            <Box
-              sx={{
-                py: 7,
-                px: 2,
-                textAlign: 'center',
-              }}
-            >
-              <Typography
-                variant="h6"
-                sx={{ fontWeight: 600, mb: 1 }}
-              >
-                Brak wyników
-              </Typography>
-
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ mb: 2 }}
-              >
-                Nie znaleziono materiałów spełniających wybrane kryteria.
-              </Typography>
-
-              <Button
-                variant="outlined"
-                onClick={clearFilters}
-                sx={{ textTransform: 'none' }}
-              >
-                Wyczyść filtry
-              </Button>
-            </Box>
-          ) : (
-            <Box>
-              {visibleMaterials.map((material, index) => {
-                const isPdf = material.type === 'pdf'
-
-                const description =
-                  material.description
-                    ?.replace(/\\+r\\+n|\\+n|\r?\n/g, ' ')
-                    .replace(/\s+/g, ' ')
-                    .trim() || 'Brak opisu'
-
-                const levels =
-                  material.levels?.length
-                    ? material.levels.map(
-                        (level) => levelLabels[level] ?? level,
-                      )
-                    : ['Brak']
-
-                return (
-                  <Box key={material.id}>
-                    <Box
-                      sx={{
-                        px: { xs: 2, sm: 3 },
-                        py: 2.5,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 2,
-                        transition: 'background-color 0.2s ease',
-                        '&:hover': {
-                          backgroundColor: 'rgba(93, 135, 255, 0.045)',
-                        },
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          width: 52,
-                          height: 52,
-                          flexShrink: 0,
-                          borderRadius: 2,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          backgroundColor: isPdf
-                            ? 'rgba(250, 137, 107, 0.12)'
-                            : 'rgba(93, 135, 255, 0.12)',
-                        }}
-                      >
-                        {isPdf ? (
-                          <PictureAsPdfIcon
-                            sx={{
-                              fontSize: 27,
-                              color: 'error.light',
-                            }}
-                          />
-                        ) : (
-                          <VideocamIcon
-                            sx={{
-                              fontSize: 27,
-                              color: 'primary.light',
-                            }}
-                          />
-                        )}
-                      </Box>
-
-                      <Box
-                        sx={{
-                          flex: 1,
-                          minWidth: 0,
-                        }}
-                      >
-                        <Typography
-                          variant="h6"
-                          sx={{
-                            fontWeight: 750,
-                            fontSize: { xs: '1rem', sm: '1.15rem' },
-                            letterSpacing: '-0.3px',
-                            mb: 0.5,
-                            overflowWrap: 'anywhere',
-                            lineHeight: 1.35,
-                          }}
-                        >
-                          {material.title}
-                        </Typography>
-
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 0.7,
-                            mb: 1.5,
-                          }}
-                        >
-                          <CalendarTodayIcon
-                            sx={{
-                              fontSize: 15,
-                              color: 'text.secondary',
-                            }}
-                          />
-
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                          >
-                            Utworzono: {formatCreatedAt(material.created_at)}
-                          </Typography>
-                        </Box>
-
-                        <Divider
-                          sx={{
-                            mb: 1.2,
-                            borderColor: 'divider',
-                          }}
-                        />
-
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            flexWrap: 'wrap',
-                            gap: 0.8,
-                          }}
-                        >
-                          <Chip
-                            size="small"
-                            label={typeLabels[material.type] ?? material.type}
-                            variant="outlined"
-                            sx={{ fontWeight: 600 }}
-                          />
-
-                          {levels.map((level) => (
-                            <Chip
-                              key={level}
-                              size="small"
-                              label={level}
-                              variant="outlined"
-                              color="default"
-                            />
-                          ))}
-
-                          <Chip
-                            size="small"
-                            variant="outlined"
-                            label={
-                              material.is_published
-                                ? 'Opublikowany'
-                                : 'Nieopublikowany'
-                            }
-                            color={
-                              material.is_published
-                                ? 'success'
-                                : 'default'
-                            }
-                            sx={{ fontWeight: 600 }}
-                          />
-                        </Box>
-                      </Box>
-
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          gap: 0.5,
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Tooltip title="Zmień status publikacji">
-                          <span>
-                            <IconButton
-                              size="small"
-                              disabled={isPending}
-                              onClick={() => setToggleMaterial(material)}
-                            >
-                              <VisibilityIcon
-                                sx={{
-                                  color: material.is_published
-                                    ? 'success.main'
-                                    : 'text.secondary',
-                                }}
-                              />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-
-                        <Tooltip title="Edytuj">
-                          <span>
-                            <IconButton
-                              size="small"
-                              disabled={isPending}
-                              onClick={() => {
-                                void navigate({
-                                  to: '/material/$id/update',
-                                  params: {
-                                    id: String(material.id),
-                                  },
-                                })
-                              }}
-                            >
-                              <EditIcon color="primary" />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-
-                        <Tooltip title="Otwórz plik">
-                          <span>
-                            <IconButton
-                              size="small"
-                              disabled={isPending}
-                              onClick={() => openMaterialFile(material)}
-                            >
-                              <OpenInNewIcon color="primary" />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-
-                        <Tooltip title="Usuń">
-                          <span>
-                            <IconButton
-                              size="small"
-                              disabled={isPending}
-                              onClick={() => setSelectedMaterial(material)}
-                            >
-                              <DeleteIcon color="error" />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                      </Box>
-                    </Box>
-
-                    {index !== visibleMaterials.length - 1 && (
-                      <Divider />
-                    )}
-                  </Box>
+          {visibleItems.map((material) => {
+            const levels = material.levels?.length
+              ? material.levels.map(
+                  (level) => levelLabels[level] ?? level,
                 )
-              })}
-            </Box>
-          )}
+              : ['Brak poziomu']
 
-          {pageCount > 1 && (
-            <>
-              <Divider />
+            return (
+              <ItemCard
+                key={material.id}
+                title={material.title}
+                description={`${normalizeDescription(
+                  material.description,
+                )} • Utworzono: ${formatCreatedAt(
+                  material.created_at,
+                )}`}
+                chips={
+                  <>
+                    <Chip
+                      size="small"
+                      label={
+                        typeLabels[material.type] ??
+                        material.type.toUpperCase()
+                      }
+                      variant="outlined"
+                    />
 
-              <Box
-                sx={{
-                  py: 2,
-                  px: 3,
-                  display: 'flex',
-                  justifyContent: 'center',
-                }}
-              >
-                <Pagination
-                  count={pageCount}
-                  page={currentPage}
-                  onChange={(_, value) => setPage(value)}
-                  color="primary"
-                  shape="rounded"
-                />
-              </Box>
-            </>
-          )}
-        </Paper>
+                    {levels.map((level) => (
+                      <Chip
+                        key={level}
+                        size="small"
+                        label={level}
+                        variant="outlined"
+                      />
+                    ))}
+
+                    <StatusChip
+                      label={
+                        material.is_published 
+                          ? 'Opublikowany'
+                          : 'Nieopublikowany'
+                      }
+
+                      color={
+                        material.is_published
+                          ? 'success.main'
+                          : undefined
+                      }
+                    />
+                  </>
+                }
+                actions={
+                  <>
+                    <Tooltip title="Otwórz plik">
+                      <span>
+                        <IconButton
+                          size="small"
+                          disabled={isPending}
+                          onClick={() =>
+                            openMaterialFile(material)
+                          }
+                        >
+                          <OpenInNewIcon color="primary" />
+                        </IconButton>
+                      </span>
+                    </Tooltip>
+
+                    <ItemActions
+                      isPublished={material.is_published}
+                      disabled={isPending}
+                      onTogglePublication={() =>
+                        setToggleMaterial(material)
+                      }
+                      onEdit={() => handleUpdate(material)}
+                      onDelete={() =>
+                        setSelectedMaterial(material)
+                      }
+                    />
+                  </>
+                }
+              />
+            )
+          })}
+        </ListSection>
       </Box>
 
       <MaterialTogglePublicationStatusModal
@@ -793,22 +520,18 @@ export default function MaterialDataTable() {
         isPublished={toggleMaterial?.is_published ?? false}
         loading={toggleMutation.isPending}
         onCancel={closeToggleModal}
-        onToggle={() => {
-          if (toggleMaterial && !isPending) {
-            toggleMutation.mutate(toggleMaterial)
-          }
-        }}
+        onToggle={handleToggle}
       />
 
       <BaseModal
         open={selectedMaterial !== null}
         handleClose={
-          deletion.isPending
-            ? undefined
-            : closeDeleteModal
+          deletion.isPending ? undefined : closeDeleteModal
         }
         headerText="Usuń materiał"
-        bodyText={`Czy na pewno chcesz usunąć materiał „${selectedMaterial?.title ?? ''}”? Plik również zostanie usunięty.`}
+        bodyText={`Czy na pewno chcesz usunąć materiał „${
+          selectedMaterial?.title ?? ''
+        }”? Plik również zostanie usunięty.`}
         variant="error"
       >
         <Stack
@@ -821,11 +544,7 @@ export default function MaterialDataTable() {
             color="error"
             loading={deletion.isPending}
             disabled={!selectedMaterial}
-            onClick={() => {
-              if (selectedMaterial && !isPending) {
-                deletion.mutate(selectedMaterial.id)
-              }
-            }}
+            onClick={handleDelete}
           >
             Usuń materiał
           </Button>

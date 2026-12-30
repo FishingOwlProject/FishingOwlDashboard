@@ -52,6 +52,7 @@ export default function ArticleTagsField({
 
   return (
     <Autocomplete<string, true, false, true>
+      
       multiple
       freeSolo
       options={tagOptions}
@@ -64,6 +65,7 @@ export default function ArticleTagsField({
       renderInput={(params) => (
         <TextField
           {...params}
+
           label="Tagi artykułu"
           placeholder="Wybierz lub wpisz tag..."
           helperText={
@@ -73,21 +75,26 @@ export default function ArticleTagsField({
                   language === 'pl' ? 'polskie' : 'angielskie'
                 }. Możesz również dodać nowy tag.`
           }
-          error={isError}
-          InputProps={{
-            ...params.InputProps,
-            endAdornment: (
-              <>
-                {isLoading && (
-                  <CircularProgress
-                    color="inherit"
-                    size={20}
-                  />
-                )}
 
-                {params.InputProps?.endAdornment}
-              </>
-            ),
+          error={isError}
+          
+          slotProps={{
+            ...params.slotProps,
+            input: {
+              ...params.slotProps.input,
+              endAdornment: (
+                <>
+                  {isLoading && (
+                    <CircularProgress
+                      color="inherit"
+                      size={20}
+                    />
+                  )}
+
+                  {params.slotProps.input?.endAdornment}
+                </>
+              ),
+            },
           }}
         />
       )}

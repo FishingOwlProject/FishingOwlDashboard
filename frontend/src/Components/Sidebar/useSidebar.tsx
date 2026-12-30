@@ -27,7 +27,7 @@ export const useSidebar = () => {
     setMobileOpen((prev) => !prev)
   }
 
-  const drawerWidth = 260
+  const drawerWidth = 240
 
   return {
     drawer,
