@@ -151,7 +151,6 @@ export default function FishDataTable() {
     }
   }
 
-  // Rodziny dostępne w pobranych danych
   const familyOptions = useMemo(() => {
     const families = [
       ...new Set(
