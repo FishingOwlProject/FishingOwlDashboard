@@ -36,23 +36,23 @@ const alertColors: Record<
   { background: string; border: string; text: string }
 > = {
   success: {
-    background: 'rgba(19, 222, 185, 0.10)',
-    border: 'rgba(19, 222, 185, 0.35)',
+    background: 'rgba(19, 222, 185, 0.18)',
+    border: 'rgba(19, 222, 185, 0.45)',
     text: '#13DEB9',
   },
   info: {
-    background: 'rgba(73, 190, 255, 0.10)',
-    border: 'rgba(73, 190, 255, 0.35)',
+    background: 'rgba(73, 190, 255, 0.18)',
+    border: 'rgba(73, 190, 255, 0.45)',
     text: '#49BEFF',
   },
   warning: {
-    background: 'rgba(255, 174, 31, 0.10)',
-    border: 'rgba(255, 174, 31, 0.35)',
+    background: 'rgba(255, 174, 31, 0.18)',
+    border: 'rgba(255, 174, 31, 0.45)',
     text: '#FFAE1F',
   },
   error: {
-    background: 'rgba(250, 137, 107, 0.10)',
-    border: 'rgba(250, 137, 107, 0.35)',
+    background: 'rgba(250, 137, 107, 0.18)',
+    border: 'rgba(250, 137, 107, 0.45)',
     text: '#FA896B',
   },
 }
@@ -118,6 +118,7 @@ export default function CustomAlert({
             width: '100%',
             fontSize: messageSize,
             lineHeight: 1.6,
+            color: colors?.text ?? 'text.primary',
           },
 
           '& .MuiAlert-action': {

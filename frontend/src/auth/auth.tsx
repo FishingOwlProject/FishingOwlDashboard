@@ -1,9 +1,22 @@
-import { Box, CircularProgress } from '@mui/material'
-import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react'
-import { loginUser, type AuthUser } from '../Api/user/loginUser'
-import { validateToken, refreshToken, logoutUser } from '../Api/user/tokenApi'
-import type { UserLogin } from '../Api/user/userSchema'
 
+import {
+  Box,
+  CircularProgress,
+} from '@mui/material'
+
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from 'react'
+
+import CustomAlert from '../Components/Alerts/CustomAlert'
+import { logoutUser, refreshToken, validateToken } from '../api/user/tokenApi'
+import { loginUser, type AuthUser } from '../Api/user/loginUser'
+import type { UserLogin } from '../Api/user/userSchema'
 
 const TOKEN_KEY = 'auth-token'
 
@@ -24,8 +37,9 @@ export function AuthProvider({
   children: ReactNode
 }) {
   const [user, setUser] = useState<AuthUser | null>(null)
-
   const [isLoading, setIsLoading] = useState(true)
+
+  const [logoutAlert, setLogoutAlert] = useState(false)
 
   const sessionVersion = useRef(0)
 
@@ -80,7 +94,6 @@ export function AuthProvider({
           )
 
           setUser(refreshedSession.user)
-
           return
         }
 
@@ -153,6 +166,8 @@ export function AuthProvider({
 
     setUser(null)
 
+    setLogoutAlert(true)
+
     void logoutUser().catch(() => {
       console.error(
         'Nie udało się usunąć ciasteczka sesji.',
@@ -185,6 +200,14 @@ export function AuthProvider({
       }}
     >
       {children}
+
+      <CustomAlert
+        severity="success"
+        title="Wylogowano pomyślnie!"
+        message="Twoja sesja została bezpiecznie zakończona."
+        isVisible={logoutAlert}
+        onClose={() => setLogoutAlert(false)}
+      />
     </AuthContext.Provider>
   )
 }

@@ -15,6 +15,9 @@ from schemas.fish import (
 )
 from services import FishService
 
+from sqlalchemy import func, select
+from models import Fish
+
 router = APIRouter(prefix="/api/v1/fish", tags=["Fish"])
 
 Database = Annotated[AsyncSession, Depends(get_db)]
@@ -32,6 +35,12 @@ def _parse_form_json(schema: type[SchemaT], raw: str) -> SchemaT:
 async def get_all_fish(language: Language, publicationStatus: PublicationStatus, db: Database):
     return await FishService.get_all_fish(language, publicationStatus, db)
 
+@router.get("/count")
+async def get_fish_count(db: Database):
+    result = await db.execute(
+        select(func.count()).select_from(Fish)
+    )
+    return {"count": result.scalar_one()}
 
 @router.get("/search/{queryName}", response_model=list[FishResponse])
 async def search_fish(
@@ -105,3 +114,5 @@ async def toggle_fish_publication(id: int, language: ExclusiveLanguage, db: Data
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_fish(id: int, db: Database):
     await FishService.delete_fish(id, db)
+
+
