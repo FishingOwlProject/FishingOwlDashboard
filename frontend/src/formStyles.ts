@@ -37,6 +37,7 @@ export const formInputSx: SxProps<Theme> = {
   '& .MuiOutlinedInput-root': {
     borderRadius: 2,
     bgcolor: '#1F2937',
+    minHeight: 56,
 
     '& fieldset': {
       borderColor: '#374151',
@@ -61,9 +62,11 @@ export const formInputSx: SxProps<Theme> = {
 
   '& .MuiInputBase-input': {
     color: '#F9FAFB',
+    padding: '16px 18px',
   },
 
   '& .MuiFormHelperText-root': {
     color: '#9CA3AF',
   },
 }
+

@@ -39,7 +39,7 @@ import TextField from '@mui/material/TextField'
 
 import { ButtonLink } from '../../Components/Links/ButtonLink'
 
-import { getApiUrl } from '../../Api/getApiUrl'
+import { getApiUrl } from '../../api/getApiUrl'
 
 import {
   deleteMaterialFile,
@@ -197,12 +197,14 @@ export default function MaterialDataTable() {
   const allMaterials = materials.data ?? []
 
   console.table(
-  allMaterials.map((material) => ({
-    title: material.title,
-    created_at: material.created_at,
-    parsedDate: new Date(material.created_at).getTime(),
-  })),
-)
+    allMaterials.map((material) => ({
+      title: material.title,
+      created_at: material.created_at,
+      parsedDate: material.created_at
+        ? new Date(material.created_at).getTime()
+        : null,
+    })),
+  )
 
 
 
@@ -276,7 +278,6 @@ export default function MaterialDataTable() {
     setPage(1)
   }
 
-  // Wyszukiwanie i filtrowanie
   const filteredMaterials = allMaterials.filter((material) => {
     const search = searchValue.trim().toLocaleLowerCase('pl')
 
@@ -309,13 +310,18 @@ export default function MaterialDataTable() {
   })
 
 
+  const getTimestamp = (date: string | null) => {
+    if (!date) return 0
+
+    const timestamp = new Date(date).getTime()
+
+    return Number.isNaN(timestamp) ? 0 : timestamp
+  }
+
   const sortedMaterials = [...filteredMaterials].sort((a, b) => {
     switch (sortOrder) {
       case 'oldest':
-        return (
-          new Date(a.created_at).getTime() -
-          new Date(b.created_at).getTime()
-        )
+        return getTimestamp(a.created_at) - getTimestamp(b.created_at)
 
       case 'name-asc':
         return a.title.localeCompare(b.title, 'pl')
@@ -325,14 +331,10 @@ export default function MaterialDataTable() {
 
       case 'newest':
       default:
-        return (
-          new Date(b.created_at).getTime() -
-          new Date(a.created_at).getTime()
-        )
+        return getTimestamp(b.created_at) - getTimestamp(a.created_at)
     }
   })
 
-  // Paginacja po filtrowaniu i sortowaniu
   const pageCount = Math.ceil(
     sortedMaterials.length / PAGE_SIZE,
   )

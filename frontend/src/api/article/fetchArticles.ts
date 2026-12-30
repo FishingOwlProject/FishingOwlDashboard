@@ -1,4 +1,4 @@
-import { getApiUrl } from "../getApiUrl"
+import { getApiUrl } from "../../Api/getApiUrl"
 import type { ArticleApiResponse } from "./ArticleApiTypes"
 
 export const fetchArticles = async (): Promise<ArticleApiResponse[]> => {

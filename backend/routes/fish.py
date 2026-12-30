@@ -1,13 +1,16 @@
+
 from typing import Annotated, TypeVar
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ValidationError
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth import REQUIRE_AUTH
 from db import get_db
 from enums import ExclusiveLanguage, Language, PublicationStatus
+from models import Fish
 from schemas.fish import (
     FishCreateRequest,
     FishResponse,
@@ -35,13 +38,19 @@ async def _get_fish_or_404(
     publication_status: PublicationStatus,
     db: AsyncSession,
 ) -> FishResponse:
-    fish = await FishService.get_fish_by_id_and_language(id, language, publication_status, db)
+    fish = await FishService.get_fish_by_id_and_language(
+        id,
+        language,
+        publication_status,
+        db,
+    )
 
     if fish is None:
         qualifier = {
             PublicationStatus.PUBLISHED: "published ",
             PublicationStatus.UNPUBLISHED: "unpublished ",
         }.get(publication_status, "")
+
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"There is no {qualifier}fish with id = {id}",
@@ -50,8 +59,13 @@ async def _get_fish_or_404(
     return fish
 
 
-# Admin reads: login required, drafts included.
-# Keep these above "/{id}", or "admin" is read as an id.
+@router.get("/count")
+async def get_fish_count(db: Database):
+    result = await db.execute(
+        select(func.count()).select_from(Fish)
+    )
+    return {"count": result.scalar_one()}
+
 
 @router.get("/admin", response_model=list[FishResponse], dependencies=REQUIRE_AUTH)
 async def get_admin_fish(
@@ -73,32 +87,67 @@ async def search_admin_fish(
     db: Database,
     publicationStatus: PublicationStatus = PublicationStatus.ALL,
 ):
-    return await FishService.search_fish(queryName, language, publicationStatus, db)
+    return await FishService.search_fish(
+        queryName,
+        language,
+        publicationStatus,
+        db,
+    )
 
 
 @router.get("/admin/{id}", response_model=FishResponse, dependencies=REQUIRE_AUTH)
-async def get_admin_fish_by_id(id: int, language: ExclusiveLanguage, db: Database):
-    return await _get_fish_or_404(id, language, PublicationStatus.ALL, db)
+async def get_admin_fish_by_id(
+    id: int,
+    language: ExclusiveLanguage,
+    db: Database,
+):
+    return await _get_fish_or_404(
+        id,
+        language,
+        PublicationStatus.ALL,
+        db,
+    )
 
-
-# Public reads: published content only
 
 @router.get("", response_model=list[FishResponse])
-async def get_all_fish(language: Language, db: Database):
-    return await FishService.get_all_fish(language, PublicationStatus.PUBLISHED, db)
+async def get_all_fish(
+    language: Language,
+    db: Database,
+):
+    return await FishService.get_all_fish(
+        language,
+        PublicationStatus.PUBLISHED,
+        db,
+    )
 
 
 @router.get("/search/{queryName}", response_model=list[FishResponse])
-async def search_fish(queryName: str, language: Language, db: Database):
-    return await FishService.search_fish(queryName, language, PublicationStatus.PUBLISHED, db)
+async def search_fish(
+    queryName: str,
+    language: Language,
+    db: Database,
+):
+    return await FishService.search_fish(
+        queryName,
+        language,
+        PublicationStatus.PUBLISHED,
+        db,
+    )
 
 
 @router.get("/{id}", response_model=FishResponse)
-async def get_fish_by_id_and_language(id: int, language: ExclusiveLanguage, db: Database):
-    return await _get_fish_or_404(id, language, PublicationStatus.PUBLISHED, db)
+async def get_fish_by_id_and_language(
+    id: int,
+    language: ExclusiveLanguage,
+    db: Database,
+):
+    return await _get_fish_or_404(
+        id,
+        language,
+        PublicationStatus.PUBLISHED,
+        db,
+    )
 
-
-# Changes: login required
 
 @router.post(
     "",
@@ -122,7 +171,9 @@ async def create_fish(
     dependencies=REQUIRE_AUTH,
 )
 async def create_fish_translation(
-    id: int, translation: FishTranslationCreateRequest, db: Database
+    id: int,
+    translation: FishTranslationCreateRequest,
+    db: Database,
 ):
     return await FishService.create_fish_translation(id, translation, db)
 
@@ -143,7 +194,11 @@ async def update_fish(
     status_code=status.HTTP_204_NO_CONTENT,
     dependencies=REQUIRE_AUTH,
 )
-async def toggle_fish_publication(id: int, language: ExclusiveLanguage, db: Database):
+async def toggle_fish_publication(
+    id: int,
+    language: ExclusiveLanguage,
+    db: Database,
+):
     await FishService.toggle_fish_publication(id, language, db)
 
 

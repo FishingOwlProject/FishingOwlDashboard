@@ -19,12 +19,13 @@ export default function PageToolbar({ action, children }: PageToolbarProps) {
         mb: 1,
       }}
     >
-      {action}
       {children && (
-        <Box sx={{ ml: { sm: 'auto' }, width: { xs: '100%', sm: '35%' } }}>
+        <Box sx={{ width: { xs: '100%', sm: '35%' } }}>
           {children}
         </Box>
       )}
+      {action}
+
     </Box>
   )
 }

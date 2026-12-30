@@ -3,19 +3,30 @@ import type { AuthState } from "../../../auth/auth"
 import type { UseNavigateResult } from "@tanstack/react-router"
 import type { UserLogin } from "../../../Api/user/userSchema"
 
-export const useUserLoginMutation = (auth: AuthState, navigate: UseNavigateResult<"/login">) => {
-  const mutation = useMutation({
+type LoginMutationOptions = {
+  onLoginSuccess: () => void
+  onLoginError: () => void
+}
+
+export const useUserLoginMutation = (
+  auth: AuthState,
+  navigate: UseNavigateResult<"/login">,
+  options: LoginMutationOptions
+) => {
+  return useMutation({
     mutationFn: (userLogin: UserLogin) => auth.login(userLogin),
-  
+
     onSuccess: () => {
-      console.log('Successfully Logged In')
-      navigate({ to: '/home'})
+      options.onLoginSuccess()
+
+      setTimeout(() => {
+        navigate({ to: "/home" })
+      }, 1500)
     },
-  
+
     onError: (error) => {
-      console.error(`Something went wrong: ${error.message?.split(', ')[1]}`)
+      console.error("Login failed:", error)
+      options.onLoginError()
     }
   })
-
-  return mutation
-} 
+}
