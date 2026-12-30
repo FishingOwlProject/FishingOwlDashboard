@@ -1,10 +1,10 @@
-import { getApiUrl } from '../../api/getApiUrl'
+import { authFetch } from '../authFetch'
 import type { DashboardStatistics } from '../../types/dashboard'
 
 export const fetchDashboardStatistics =
   async (): Promise<DashboardStatistics> => {
-    const response = await fetch(
-      `${getApiUrl()}/api/v1/dashboard/statistics`,
+    const response = await authFetch(
+      '/api/v1/dashboard/statistics',
     )
 
     if (!response.ok) {
