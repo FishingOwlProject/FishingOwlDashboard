@@ -1,12 +1,10 @@
 import type { Language } from "../../hooks/useLanguage"
-import { getApiUrl } from "../../Api/getApiUrl"
+import { authFetch } from "../authFetch"
 
 import type { FishResponse } from "./fishSchema"
 
 export const fetchFish = async (language: Language): Promise<FishResponse[]> => {
-  const url = `${getApiUrl()}/api/v1/fish?language=${language}&publicationStatus=all`
-
-  const response = await fetch(url)
+  const response = await authFetch(`/api/v1/fish/admin?language=${language}`)
   const json = await response.json().catch(() => null)
 
   if (!response.ok) {

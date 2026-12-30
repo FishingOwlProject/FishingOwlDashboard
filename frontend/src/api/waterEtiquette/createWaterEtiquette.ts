@@ -1,4 +1,4 @@
-import { getApiUrl } from '../getApiUrl'
+import { authFetch } from '../authFetch'
 import {
   waterEtiquetteSchema,
   type WaterEtiquette,
@@ -8,8 +8,10 @@ import {
 export const createWaterEtiquette = async (
   waterEtiquette: WaterEtiquetteCreatePayload,
 ): Promise<WaterEtiquette> => {
-  const response = await fetch(
-    `${getApiUrl()}/api/v1/waterEtiquette`,
+  const endpoint = '/api/v1/waterEtiquette'
+  
+  const response = await authFetch(
+    endpoint,
     {
       method: 'POST',
       headers: {

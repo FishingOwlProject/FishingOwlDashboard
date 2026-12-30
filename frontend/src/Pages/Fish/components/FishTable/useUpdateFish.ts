@@ -6,7 +6,7 @@ export const useUpdateFish = () => {
   const handleUpdate = (
     id: number | string,
     language: string
-) => {
+  ) => {
     navigate({
       to: '/fish/$id/$language/update',
       params: {

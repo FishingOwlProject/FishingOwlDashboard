@@ -42,7 +42,7 @@ def apply_publication_filter(
     return statement
 
 
-async def get_all_water_etiquettes(
+async def list_translations(
     language: Language,
     publication_status: PublicationStatus,
     db: AsyncSession,
@@ -73,7 +73,7 @@ async def get_all_water_etiquettes(
     ]
 
 
-async def get_water_etiquette_by_id_and_language(
+async def find_translation(
     water_etiquette_id: int,
     language: ExclusiveLanguage,
     publication_status: PublicationStatus,
@@ -99,6 +99,45 @@ async def get_water_etiquette_by_id_and_language(
         )
 
     return transform_water_etiquette_to_response(translation)
+
+
+# Public reads: published content only
+
+async def get_all_water_etiquettes(
+    language: Language,
+    db: AsyncSession,
+) -> list[WaterEtiquetteResponse]:
+    return await list_translations(language, PublicationStatus.PUBLISHED, db)
+
+
+async def get_water_etiquette_by_id_and_language(
+    water_etiquette_id: int,
+    language: ExclusiveLanguage,
+    db: AsyncSession,
+) -> WaterEtiquetteResponse:
+    return await find_translation(
+        water_etiquette_id, language, PublicationStatus.PUBLISHED, db
+    )
+
+
+# Admin reads: the router requires a login for these
+
+async def get_admin_water_etiquettes(
+    language: Language,
+    publication_status: PublicationStatus,
+    db: AsyncSession,
+) -> list[WaterEtiquetteResponse]:
+    return await list_translations(language, publication_status, db)
+
+
+async def get_admin_water_etiquette(
+    water_etiquette_id: int,
+    language: ExclusiveLanguage,
+    db: AsyncSession,
+) -> WaterEtiquetteResponse:
+    return await find_translation(
+        water_etiquette_id, language, PublicationStatus.ALL, db
+    )
 
 
 async def create_water_etiquette(

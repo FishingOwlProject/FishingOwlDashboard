@@ -1,4 +1,4 @@
-import { getApiUrl } from '../getApiUrl'
+import { authFetch } from '../authFetch'
 
 import type {
   ArticleApiResponse,
@@ -8,9 +8,9 @@ import type {
 export const createArticle = async (
   articleData: ArticleCreateRequest,
 ): Promise<ArticleApiResponse> => {
-  const endpoint = `${getApiUrl()}/api/v1/articles`
+  const endpoint = `/api/v1/articles`
 
-  const response = await fetch(endpoint, {
+  const response = await authFetch(endpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

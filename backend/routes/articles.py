@@ -85,7 +85,6 @@ async def get_article(
 @router.post(
     "",
     response_model=ArticleResponse,
-    status_code=status.HTTP_201_CREATED,
     dependencies=REQUIRE_AUTH
 )
 async def create_new_article(

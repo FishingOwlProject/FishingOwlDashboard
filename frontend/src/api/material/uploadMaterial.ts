@@ -1,6 +1,6 @@
-import { getApiUrl } from '../../Api/getApiUrl'
-import type { MaterialType } from '../../api/material/materialFiles'
-
+import { authFetch } from "../authFetch"
+import { ensureSessionOk } from "../ensureSessionOk"
+import type { MaterialType } from "./materialFiles"
 
 type UploadedMaterial = {
   id: number
@@ -9,69 +9,24 @@ type UploadedMaterial = {
   file_cleanup_failed?: boolean
 }
 
-const materialsUrl = `${getApiUrl()}/api/v1/education-materials`
+const materialsPath = '/api/v1/education-materials'
 
 async function sendMaterial(
-  url: string,
+  path: string,
   method: 'POST' | 'PUT',
   form: FormData,
 ): Promise<UploadedMaterial> {
-  const token = localStorage.getItem('auth-token')
-
-  if (!token) {
-    throw new Error(
-      'Sesja wygasła. Zaloguj się ponownie.',
-    )
-  }
-
   const file = form.get('file')
+  if (file instanceof File && !file.name) form.delete('file')
 
-  if (file instanceof File && !file.name) {
-    form.delete('file')
-  }
+  const response = await authFetch(path, { method, body: form })
+  await ensureSessionOk(response, 'Nie udało się zapisać materiału.')
 
-  const response = await fetch(url, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    body: form,
-  })
-
-  const body = await response.json().catch(() => null)
-
-  if (!response.ok) {
-    const detail =
-      body?.details?.[0]?.message ??
-      body?.detail
-
-    throw new Error(
-      typeof detail === 'string'
-        ? detail
-        : 'Nie udało się zapisać materiału.',
-    )
-  }
-
-  return body as UploadedMaterial
+  return response.json()
 }
 
-export async function uploadMaterial(
-  form: FormData,
-): Promise<UploadedMaterial> {
-  return sendMaterial(
-    materialsUrl,
-    'POST',
-    form,
-  )
-}
+export const uploadMaterial = (form: FormData) =>
+  sendMaterial(materialsPath, 'POST', form)
 
-export async function updateMaterial(
-  id: number,
-  form: FormData,
-): Promise<UploadedMaterial> {
-  return sendMaterial(
-    `${materialsUrl}/${id}`,
-    'PUT',
-    form,
-  )
-}
+export const updateMaterial = (id: number, form: FormData) =>
+  sendMaterial(`${materialsPath}/${id}`, 'PUT', form)

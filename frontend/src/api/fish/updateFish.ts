@@ -1,9 +1,9 @@
-import { getApiUrl } from "../getApiUrl"
+import { authFetch } from "../authFetch"
 import type { Fish, FishResponse } from "./fishSchema"
 import { fishToFormData } from "./fishToFormData"
 
 export const updateFish = async (fish: Fish): Promise<FishResponse> => {
-  const response = await fetch(`${getApiUrl()}/api/v1/fish/${fish.id}`, {
+  const response = await authFetch(`/api/v1/fish/${fish.id}`, {
     method: 'PUT',
     body: fishToFormData(fish),
   })

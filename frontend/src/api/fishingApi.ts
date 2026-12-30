@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod'
 import type { Language } from '../hooks/useLanguage'
-import { getApiUrl } from '../Api/getApiUrl'
+import { authFetch } from './authFetch'
 
 export type FishingLanguage = 'pl' | 'en'
 
@@ -36,7 +36,7 @@ export const createFishingApi = <
   endpoint: string,
   schema: ZodType<TResponse>,
 ) => {
-  const baseUrl = `${getApiUrl()}/api/v1/${endpoint}`
+  const basePath = `/api/v1/${endpoint}`
 
   const fetchAll = async (
     filters: FishingFilters = {},
@@ -64,8 +64,8 @@ export const createFishingApi = <
       )
     }
 
-    const response = await fetch(
-      `${baseUrl}?${params.toString()}`,
+    const response = await authFetch(
+      `${basePath}/admin?${params.toString()}`,
     )
 
     if (!response.ok) {
@@ -81,8 +81,8 @@ export const createFishingApi = <
     id: number,
     language: FishingLanguage,
   ): Promise<TResponse | null> => {
-    const response = await fetch(
-      `${baseUrl}/${id}?language=${language}&publication_status=all`,
+    const response = await authFetch(
+      `${basePath}/admin/${id}?language=${language}`,
     )
 
     if (response.status === 404) {
@@ -101,7 +101,7 @@ export const createFishingApi = <
   const create = async (
     payload: TCreate,
   ): Promise<TResponse> => {
-    const response = await fetch(baseUrl, {
+    const response = await authFetch(basePath, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -122,8 +122,8 @@ export const createFishingApi = <
     id: number,
     payload: FishingTranslationPayload,
   ): Promise<TResponse> => {
-    const response = await fetch(
-      `${baseUrl}/${id}/translations`,
+    const response = await authFetch(
+      `${basePath}/${id}/translations`,
       {
         method: 'POST',
         headers: {
@@ -146,7 +146,7 @@ export const createFishingApi = <
     id: number,
     payload: TUpdate,
   ): Promise<TResponse> => {
-    const response = await fetch(`${baseUrl}/${id}`, {
+    const response = await authFetch(`${basePath}/${id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -164,7 +164,7 @@ export const createFishingApi = <
   }
 
   const remove = async (id: number): Promise<void> => {
-    const response = await fetch(`${baseUrl}/${id}`, {
+    const response = await authFetch(`${basePath}/${id}`, {
       method: 'DELETE',
     })
 
@@ -177,8 +177,8 @@ export const createFishingApi = <
     id: number,
     language: FishingLanguage,
   ): Promise<void> => {
-    const response = await fetch(
-      `${baseUrl}/${id}/publication?language=${language}`,
+    const response = await authFetch(
+      `${basePath}/${id}/publication?language=${language}`,
       {
         method: 'PATCH',
       },
