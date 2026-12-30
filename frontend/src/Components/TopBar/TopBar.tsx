@@ -16,7 +16,7 @@ export default function TopBar() {
       position="static"
       elevation={0}
       sx={{
-        bgcolor: 'background.paper',
+        bgcolor: 'inherit',
         color: 'text.primary',
         borderBottom: '1px solid',
         borderColor: 'divider',
@@ -24,6 +24,7 @@ export default function TopBar() {
           xs: 0,
           sm: '260px',
         },
+        marginBottom: '1.5rem'
       }}
     >
       <Toolbar
@@ -35,15 +36,15 @@ export default function TopBar() {
           },
         }}
       >
-        <Box sx={{ flexGrow: 1 }}>
+        <Box sx={{ flexGrow: 1, py: 2 }}>
           <Typography
             variant="h6"
-            sx={{ fontWeight: 700, letterSpacing: 0.2 }}
+            sx={{ fontWeight: 700, letterSpacing: 0.2, fontSize: '2rem' }}
           >
             FishingOwl
           </Typography>
 
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             Panel administratora
           </Typography>
         </Box>

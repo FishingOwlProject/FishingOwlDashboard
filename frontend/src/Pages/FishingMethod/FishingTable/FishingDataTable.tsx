@@ -1,32 +1,17 @@
-
 import { useMemo, useState } from 'react'
 
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  CircularProgress,
-  Divider,
-  IconButton,
-  Pagination,
-  Paper,
-  TextField,
-  Tooltip,
-  Typography,
-  InputAdornment,
-  MenuItem,
-} from '@mui/material'
-
+import { Alert, Button, Chip } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
-import SearchIcon from '@mui/icons-material/Search'
-import DeleteIcon from '@mui/icons-material/Delete'
-import EditIcon from '@mui/icons-material/Edit'
-import VisibilityIcon from '@mui/icons-material/Visibility'
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 
 import CustomAlert from '../../../Components/Alerts/CustomAlert'
-
+import ItemActions from '../../../Components/Page/ItemActions'
+import ItemCard from '../../../Components/Page/ItemCard'
+import ListSection from '../../../Components/Page/ListSection'
+import PageToolbar from '../../../Components/Page/PageToolbar'
+import SearchField from '../../../Components/Page/SearchField'
+import StatusChip from '../../../Components/Page/StatusChip'
+import { primaryActionSx } from '../../../Components/Page/styles'
+import { usePagination } from '../../../Components/Page/usePagination'
 
 import FishingTogglePublicationStatusModal from '../FishingTogglePublicationStatusModal/FishingTogglePublicationStatusModal'
 import FishingDeleteModal from '../FishingDeleteModal/FishingDeleteModal'
@@ -55,8 +40,6 @@ type FishingDataTableProps = {
   onEdit?: (id: number) => void
   onCreate?: () => void
 }
-
-const PAGE_SIZE = 5
 
 const getCleanContent = (content: string) => {
   return (
@@ -88,7 +71,6 @@ export default function FishingDataTable({
   const [publication, setPublication] = useState('all')
   const [parent, setParent] = useState('all')
   const [sort, setSort] = useState('az')
-  const [page, setPage] = useState(1)
 
   const {
     deleteMutation,
@@ -207,17 +189,9 @@ export default function FishingDataTable({
     type,
   ])
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredRows.length / PAGE_SIZE),
-  )
+  const { visibleItems, ...pagination } = usePagination(filteredRows)
 
-  const visibleRows = filteredRows.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
-  )
-
-  const resetPage = () => setPage(1)
+  const resetPage = () => pagination.setPage(1)
 
   const clearFilters = () => {
     setSearch('')
@@ -225,7 +199,7 @@ export default function FishingDataTable({
     setPublication('all')
     setParent('all')
     setSort('az')
-    setPage(1)
+    resetPage()
   }
 
   const filters: FilterSelect[] = [
@@ -311,381 +285,75 @@ export default function FishingDataTable({
 
   return (
     <>
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 2,
-          width: '100%',
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: { xs: 'stretch', sm: 'center' },
-            flexDirection: { xs: 'column', sm: 'row' },
-            gap: 1.5,
-          }}
-        >
-          <TextField
-            sx={{
-              width: { xs: '100%', sm: '35%' },
-              '& .MuiOutlinedInput-root': {
-                height: 48,
-                borderRadius: 2,
-                backgroundColor: '#1F2937',
-                '& fieldset': {
-                  borderColor: '#475569',
-                },
-                '&:hover fieldset': {
-                  borderColor: 'primary.main',
-                },
-                '&.Mui-focused fieldset': {
-                  borderColor: 'primary.main',
-                },
-              },
-            }}
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value)
-              resetPage()
-            }}
-            placeholder="Szukaj po nazwie lub treści..."
-            size="medium"
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon sx={{ color: 'text.secondary' }} />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-
+      <PageToolbar
+        action={
           <Button
             variant="contained"
             size="large"
             startIcon={<AddIcon />}
             onClick={onCreate}
-            sx={{
-              height: 48,
-              px: 2.5,
-              borderRadius: 2,
-              textTransform: 'none',
-              fontWeight: 650,
-              whiteSpace: 'nowrap',
-            }}
+            sx={primaryActionSx}
           >
             Dodaj {type === 'method' ? 'metodę' : 'podmetodę'}
           </Button>
-        </Box>
-
-        <FiltersPanel
-          filters={filters}
-          onClear={clearFilters}
-          resultCount={filteredRows.length}
-        />
-
-        <Paper
-          elevation={0}
-          sx={{
-            width: '100%',
-            overflow: 'hidden',
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 2,
-            backgroundColor: 'background.paper',
+        }
+      >
+        <SearchField
+          value={search}
+          placeholder="Szukaj po nazwie lub treści..."
+          onChange={(value) => {
+            setSearch(value)
+            resetPage()
           }}
-        >
-          <Box
-            sx={{
-              px: { xs: 2, sm: 2.5 },
-              py: 2,
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 1,
-            }}
-          >
-            <Typography
-              variant="h6"
-              sx={{ fontWeight: 700 }}
-            >
-              {type === 'method'
-                ? 'Lista metod połowu'
-                : 'Lista podmetod połowu'}
-            </Typography>
+        />
+      </PageToolbar>
 
-          </Box>
+      <FiltersPanel
+        filters={filters}
+        onClear={clearFilters}
+        resultCount={filteredRows.length}
+      />
 
-          <Divider />
-
-          <Box
-            sx={{
-              p: { xs: 1.5, sm: 2 },
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 1.5,
-              minHeight: 150,
-            }}
-          >
-            {isLoading ? (
-              <Box
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  minHeight: 180,
-                }}
-              >
-                <CircularProgress />
-              </Box>
-            ) : visibleRows.length === 0 ? (
-              <Box
-                sx={{
-                  py: 5,
-                  textAlign: 'center',
-                }}
-              >
-                <Typography
-                  variant="body1"
-                  sx={{
-                    fontWeight: 600,
-                    color: 'text.secondary',
-                  }}
-                >
-                  Nie znaleziono żadnych wpisów.
-                </Typography>
-
-                <Typography
-                  variant="body2"
-                  color="text.disabled"
-                  sx={{ mt: 0.5 }}
-                >
-                  Zmień kryteria wyszukiwania lub wyczyść filtry.
-                </Typography>
-              </Box>
-            ) : (
-              visibleRows.map((row) => (
-                <Paper
-                  key={`${row.id}-${row.language}`}
-                  elevation={0}
-                  sx={{
-                    p: { xs: 1.75, sm: 2.25 },
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: 2,
-                    backgroundColor: '#1F2937',
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      borderColor: 'rgba(93, 135, 255, 0.55)',
-                      backgroundColor: '#243247',
-                      transform: 'translateY(-1px)',
-                    },
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      gap: 2,
-                    }}
-                  >
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography
-                        variant="subtitle1"
-                        sx={{
-                          fontWeight: 750,
-                          color: 'text.primary',
-                          overflowWrap: 'anywhere',
-                          mb: 1,
-                        }}
-                      >
-                        {row.title}
-                      </Typography>
-
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: 'text.secondary',
-                          lineHeight: 1.7,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 3,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                          overflowWrap: 'anywhere',
-                        }}
-                      >
-                        {getCleanContent(row.content)}
-                      </Typography>
-                    </Box>
-
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.25,
-                        flexShrink: 0,
-                      }}
-                    >
-                      <Tooltip title="Zmień status publikacji">
-                        <span>
-                          <IconButton
-                            size="small"
-                            disabled={isPending}
-                            onClick={() => setToggleItem(row)}
-                            sx={{
-                              color: row.isPublished
-                                ? 'success.main'
-                                : 'text.secondary',
-                            }}
-                          >
-                            {row.isPublished ? (
-                              <VisibilityIcon fontSize="small" />
-                            ) : (
-                              <VisibilityOffIcon fontSize="small" />
-                            )}
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-
-                      <Tooltip title="Edytuj">
-                        <span>
-                          <IconButton
-                            size="small"
-                            disabled={isPending || !onEdit}
-                            onClick={() => onEdit?.(row.id)}
-                            sx={{ color: 'primary.main' }}
-                          >
-                            <EditIcon fontSize="small" />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-
-                      <Tooltip title="Usuń">
-                        <span>
-                          <IconButton
-                            size="small"
-                            disabled={isPending}
-                            onClick={() => setDeleteItem(row)}
-                            sx={{ color: 'error.main' }}
-                          >
-                            <DeleteIcon fontSize="small" />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                    </Box>
-                  </Box>
-
-                  <Divider sx={{ my: 1.5, borderColor: 'divider' }} />
-
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: 1,
-                    }}
-                  >
-                    <Chip
-                      size="small"
-                      label={row.language.toUpperCase()}
-                      sx={{
-                        fontWeight: 700,
-                        bgcolor: 'rgba(73, 190, 255, 0.12)',
-                        color: 'secondary.main',
-                      }}
-                    />
-
-                    <Chip
-                    size="small"
-                    label={
-                      row.isPublished
-                        ? 'Opublikowane'
-                        : 'Nieopublikowane'
-                    }
-                    variant="outlined"
-                    sx={{
-                      fontWeight: 600,
-                      bgcolor: 'transparent',
-                      color: row.isPublished
-                        ? 'success.main'
-                        : 'text.secondary',
-                      borderColor: row.isPublished
-                        ? 'success.main'
-                        : 'text.secondary',
-                    }}
-                  />
-
-                    {type === 'technique' && (
-                      <Chip
-                        size="small"
-                        variant="outlined"
-                        label={`${parentColumnName ?? 'Metoda'}: ${row.parentName ?? 'Brak'}`}
-                        sx={{
-                          maxWidth: '100%',
-                          color: 'text.secondary',
-                          borderColor: 'divider',
-                          '& .MuiChip-label': {
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          },
-                        }}
-                      />
-                    )}
-                  </Box>
-                </Paper>
-              ))
-            )}
-          </Box>
-
-          {!isLoading && filteredRows.length > 0 && (
-            <>
-              <Divider />
-
-              <Box
-                sx={{
-                  px: 2,
-                  py: 1.75,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 1.5,
-                }}
-              >
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                >
-                  Wyświetlono{' '}
-                  {Math.min(
-                    (page - 1) * PAGE_SIZE + 1,
-                    filteredRows.length,
-                  )}
-                  –
-                  {Math.min(
-                    page * PAGE_SIZE,
-                    filteredRows.length,
-                  )}{' '}
-                  z {filteredRows.length}
-                </Typography>
-
-                <Pagination
-                  count={totalPages}
-                  page={page}
-                  onChange={(_, value) => setPage(value)}
-                  color="primary"
-                  shape="rounded"
-                  size="medium"
+      <ListSection
+        heading={type === 'method' ? 'Lista metod połowu' : 'Lista podmetod połowu'}
+        emptyTitle="Nie znaleziono żadnych wpisów."
+        isLoading={isLoading}
+        pagination={pagination}
+      >
+        {visibleItems.map((row) => (
+          <ItemCard
+            key={`${row.id}-${row.language}`}
+            title={row.title}
+            description={getCleanContent(row.content)}
+            actions={
+              <ItemActions
+                isPublished={row.isPublished}
+                disabled={isPending}
+                onTogglePublication={() => setToggleItem(row)}
+                onEdit={onEdit ? () => onEdit(row.id) : undefined}
+                onDelete={() => setDeleteItem(row)}
+              />
+            }
+            chips={
+              <>
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  label={row.language.toUpperCase()}
+                  sx={{ fontWeight: 700, color: 'secondary.main', borderColor: 'secondary.main' }}
                 />
-              </Box>
-            </>
-          )}
-        </Paper>
-      </Box>
+                <StatusChip
+                  label={row.isPublished ? 'Opublikowane' : 'Nieopublikowane'}
+                  color={row.isPublished ? 'success.main' : undefined}
+                />
+                {type === 'technique' && (
+                  <StatusChip label={`${parentColumnName ?? 'Metoda'}: ${row.parentName ?? 'Brak'}`} />
+                )}
+              </>
+            }
+          />
+        ))}
+      </ListSection>
 
       <FishingDeleteModal
         open={deleteItem !== null}

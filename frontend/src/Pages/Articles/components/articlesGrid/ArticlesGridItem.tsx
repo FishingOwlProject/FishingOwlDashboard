@@ -1,8 +1,12 @@
-import Grid from "@mui/material/Grid"
+import { Button, IconButton } from "@mui/material"
+import { Edit } from "@mui/icons-material"
+import { createLink } from "@tanstack/react-router"
 import type { ArticleApiResponse } from "../../../../api/article/ArticleApiTypes"
-import { Box, Button, IconButton, Paper, Stack, Typography } from "@mui/material"
-import { Delete, Edit, Visibility } from "@mui/icons-material"
-import { ButtonLink } from "../../../../Components/Links/ButtonLink"
+import ItemActions from "../../../../Components/Page/ItemActions"
+import GridCard from "../../../../Components/Page/GridCard"
+import StatusChip from "../../../../Components/Page/StatusChip"
+
+const IconButtonLink = createLink(IconButton)
 
 type ArticlesGridItemProps = {
   article: ArticleApiResponse
@@ -17,112 +21,45 @@ export default function ArticlesGridItem({
   openDeleteModal,
   openPreviewModal
 }: ArticlesGridItemProps) {
+  // Assumes `tags: string[]`. For objects use: article.tags?.map((tag) => tag.name)
+  const tags = article.tags ?? []
+
   return (
-   <Grid 
-      size={{ xs: 12, md: 6, xl: 4 }} 
-      sx={{ 
-        height: '37ch',
-      }}
+    <GridCard
+      title={article.title}
+      tags={tags}
+      status={
+        <StatusChip
+          label={article.isPublished ? "Opublikowany" : "Nieopublikowany"}
+          color={article.isPublished ? "success.main" : undefined}
+        />
+      }
+      actions={
+        <ItemActions
+          isPublished={article.isPublished}
+          onTogglePublication={() => openPublicationStatusModal({ id: article.id })}
+          onDelete={() => openDeleteModal({ id: article.id })}
+          editButton={
+            <IconButtonLink
+              to="/articles/$id/edit"
+              params={{ id: String(article.id) }}
+              aria-label="Edytuj"
+              sx={{ color: "primary.main" }}
+            >
+              <Edit />
+            </IconButtonLink>
+          }
+        />
+      }
     >
-      <Paper
-        elevation={0}
-        sx={{
-          height: "100%",
-          minWidth: 0,
-          boxSizing: "border-box",
-          p: 3,
-          borderRadius: 2,
-          border: "1px solid",
-          borderColor: "divider",
-          display: "flex",
-          flexDirection: "column",
-          overflow: "hidden",
-        }}
+      <Button
+        variant="outlined"
+        color="primary"
+        onClick={() => openPreviewModal({ id: article.id })}
+        sx={{ textTransform: "none", borderRadius: 1.5, fontWeight: 600 }}
       >
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{
-            alignItems: "center",
-            width: "100%",
-            minWidth: 0,
-            mb: 3,
-          }}
-        >
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            noWrap
-            sx={{ flex: 1, minWidth: 0 }}
-          >
-            {article.isPublished ? "Opublikowany" : "Nie opublikowany"}
-          </Typography>
-
-          <IconButton
-            onClick={() => openPublicationStatusModal({ id: article.id })}
-            sx={{
-              flexShrink: 0,
-              color: article.isPublished ? "success.main" : "text.secondary",
-            }}
-          >
-            <Visibility />
-          </IconButton>
-
-          <ButtonLink
-            to="/articles/$id/edit"
-            params={{ id: String(article.id) }}
-            sx={{
-              flexShrink: 0,
-              minWidth: 40,
-              width: 40,
-              height: 40,
-              borderRadius: "50%",
-            }}
-          >
-            <Edit />
-          </ButtonLink>
-
-          <IconButton
-            onClick={() => openDeleteModal({ id: article.id })}
-            sx={{
-              flexShrink: 0,
-              color: "error.main",
-            }}
-          >
-            <Delete />
-          </IconButton>
-        </Stack>
-
-        <Box sx={{ flex: 1, minWidth: 0, gap: 10, display: 'flex', flexDirection: 'column' }}>
-          <Typography
-            variant="h5"
-            component="h2"
-            sx={{
-              fontWeight: 600,
-              fontSize: { xs: 22, md: 26 },
-              overflowWrap: "anywhere",
-              display: "-webkit-box",
-              WebkitBoxOrient: "vertical",
-              WebkitLineClamp: 3,
-              overflow: "hidden",
-            }}
-          >
-            {article.title}
-          </Typography>
-          
-          <Button
-            onClick={() => openPreviewModal({ id: article.id })}
-            variant="outlined"
-            color="inherit"
-            sx={{
-              alignSelf: 'flex-start',
-              mt: 'auto'
-            }}
-          >
-            Zobacz podgląd
-          </Button>
-        </Box>
-      </Paper>
-    </Grid>
+        Zobacz podgląd
+      </Button>
+    </GridCard>
   )
 }
