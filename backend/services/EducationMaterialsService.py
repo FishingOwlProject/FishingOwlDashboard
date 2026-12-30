@@ -1,20 +1,14 @@
-from fastapi import Depends, HTTPException
-from sqlalchemy import or_, select
-from sqlalchemy.orm import selectinload
-from sqlalchemy.ext.asyncio import AsyncSession
-from pathlib import Path
-
 import logging
-from sqlalchemy import delete
+from pathlib import Path, PurePosixPath
+
+from fastapi import HTTPException
+from sqlalchemy import delete, func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 from starlette.concurrency import run_in_threadpool
+
+from enums import Language, PublicationStatus
 from enums.education import EducationLevel, EducationMaterialType
-from enums import Language
-from utils import get_current_time
-from db import get_db
-
-from sqlalchemy import func
-from schemas.education_quiz import EducationQuizInput
-
 from models import (
     EducationMaterial,
     EducationMaterialLevel,
@@ -24,11 +18,52 @@ from models import (
     EducationQuizQuestionTranslation,
     EducationQuizOption,
     EducationQuizOptionTranslation,
-    FavoriteEducationMaterial,
-    User,
 )
+from schemas.education_quiz import EducationQuizInput
+from utils import get_current_time
 
-MATERIALS_ROOT = Path(__file__).resolve().parents[2] / "materials"
+MATERIALS_ROOT = (Path(__file__).resolve().parents[2] / "materials").resolve()
+FILE_TYPES = ("pdf", "video")
+
+
+def value_of(item):
+    """Return the raw value of an enum member, or the item itself."""
+    return getattr(item, "value", item)
+
+
+def type_is(*types: str):
+    return func.lower(EducationMaterial.material_type).in_(types)
+
+
+def require_single_language(language) -> str:
+    code = value_of(language)
+    if code not in ("pl", "en"):
+        raise HTTPException(status_code=422, detail="Wybierz język: pl albo en.")
+    return code
+
+
+def material_not_found() -> HTTPException:
+    return HTTPException(status_code=404, detail="Nie znaleziono materiału.")
+
+
+def resolve_material_path(url: str | None) -> Path | None:
+    """Map a /materials/... URL to a path that is guaranteed to be inside MATERIALS_ROOT."""
+    if not url or not url.startswith("/materials/"):
+        return None
+
+    path = (MATERIALS_ROOT.parent / url.lstrip("/")).resolve()
+
+    return path if path.is_relative_to(MATERIALS_ROOT) else None
+
+
+def filter_by_publication(stmt, publication_status: PublicationStatus):
+    if publication_status == PublicationStatus.ALL:
+        return stmt
+
+    is_published = publication_status == PublicationStatus.PUBLISHED
+
+    return stmt.where(EducationMaterial.is_published.is_(is_published))
+
 
 def get_material_options():
   return (
@@ -46,30 +81,14 @@ def get_material_options():
   )
 
 
-def find_translation(translations, language: Language):
-    language_value = getattr(language, "value", language)
+def find_translation(translations, language: Language | str):
+    code = value_of(language)
 
-    return next(
-        (
-            translation
-            for translation in translations
-            if translation.language == language_value
-        ),
-        None,
-    )
+    return next((item for item in translations if item.language == code), None)
 
 
 def get_file_name(path: str | None) -> str | None:
-    if path is None:
-        return path
-    
-    last_slash_index = path.rfind('/')
-    first_index_without_slash = last_slash_index + 1
-    file_name_with_extension = path[first_index_without_slash : ]
-    
-    file_name = file_name_with_extension.split('.')[0]
-
-    return file_name
+    return PurePosixPath(path).stem if path else None
 
 
 def serialize_quiz(quiz: EducationQuiz | None, language: str):
@@ -108,8 +127,7 @@ def serialize_quiz(quiz: EducationQuiz | None, language: str):
 
 def serialize_material(
     material: EducationMaterial, 
-    language: Language, 
-    is_favorite: bool = False, 
+    language: Language,
     include_quiz: bool = False
 ):
     translation = find_translation(material.translations, language)
@@ -121,11 +139,7 @@ def serialize_material(
         "id": material.id,
         "type": material.material_type,
         "is_published": material.is_published,
-        "created_at": (
-            material.created_at.isoformat()
-            if material.created_at
-            else None
-        ),
+        "created_at": material.created_at.isoformat() if material.created_at else None,
         "title": translation.title,
         "description": translation.description,
         "image_url": material.image_url,
@@ -133,7 +147,6 @@ def serialize_material(
         "file_url": material.file_url,
         "duration_minutes": material.duration_minutes,
         "levels": [item.level for item in material.levels],
-        "is_favorite": is_favorite,
     }
 
     if include_quiz:
@@ -143,57 +156,22 @@ def serialize_material(
     return result
 
 
-async def get_favorite_ids(
-    db: AsyncSession,
-    user_id: int | None,
-    material_ids: list[int],
-):
-    if not user_id or not material_ids:
-        return set()
+def serialize_materials(materials, language) -> list[dict]:
+    serialized = (serialize_material(item, language) for item in materials)
 
-    result = await db.scalars(
-        select(FavoriteEducationMaterial).where(
-            FavoriteEducationMaterial.user_id == user_id,
-            FavoriteEducationMaterial.material_id.in_(material_ids),
-        )
-    )
-
-    return {
-        favorite.material_id
-        for favorite in result.all()
-    }
-
-
-async def get_material_or_404(  
-    db: AsyncSession, 
-    material_id: int
-):
-    stmt = (
-      select(EducationMaterial)
-      .options(*get_material_options())
-      .where(
-        EducationMaterial.id == material_id,
-        EducationMaterial.is_published.is_(True),
-      )
-    )
-
-    material = await db.scalar(stmt)
-
-    if not material:
-        raise HTTPException(status_code=404, detail="Education material not found")
-    
-    return material
+    return [item for item in serialized if item is not None]
 
 
 async def get_education_materials(
-  language: Language,
-  material_type: EducationMaterialType,
-  current_user: User | None,
-  query: str | None,
-  level: EducationLevel | None = EducationLevel.ALL,
-  db: AsyncSession = Depends(get_db),
+    language: Language,
+    material_type: EducationMaterialType,
+    query: str | None,
+    level: EducationLevel | None,
+    db: AsyncSession,
 ):
-    materials_query = (
+    code = require_single_language(language)
+
+    stmt = (
         select(EducationMaterial)
         .join(EducationMaterialTranslation)
         .options(
@@ -202,195 +180,77 @@ async def get_education_materials(
         )
         .where(
             EducationMaterial.is_published.is_(True),
-            EducationMaterialTranslation.language == language.value,
+            EducationMaterialTranslation.language == code,
         )
+        .order_by(EducationMaterial.id.desc())
     )
 
     if material_type != EducationMaterialType.ALL:
-        materials_query = materials_query.where(
-            func.lower(EducationMaterial.material_type)
-            == func.lower(material_type.value)
-        )
+        stmt = stmt.where(type_is(value_of(material_type).lower()))
 
     if level and level != EducationLevel.ALL:
-        materials_query = (
-            materials_query
-            .join(EducationMaterialLevel)
-            .where(
-                EducationMaterialLevel.level == level.value
+        stmt = stmt.where(
+            EducationMaterial.levels.any(
+                EducationMaterialLevel.level == value_of(level)
             )
         )
 
-    if query:
-        phrase = f"%{query.strip()}%"
-
-        materials_query = materials_query.where(
+    if phrase := (query or "").strip():
+        # autoescape: "%" and "_" typed by a user are searched for literally
+        stmt = stmt.where(
             or_(
-                EducationMaterialTranslation.title.ilike(phrase),
-                EducationMaterialTranslation.description.ilike(phrase),
-                EducationMaterialTranslation.content.ilike(phrase),
+                EducationMaterialTranslation.title.icontains(phrase, autoescape=True),
+                EducationMaterialTranslation.description.icontains(phrase, autoescape=True),
+                EducationMaterialTranslation.content.icontains(phrase, autoescape=True),
             )
         )
 
-    result = await db.scalars(materials_query)
+    materials = (await db.scalars(stmt)).unique().all()
 
-    materials = result.unique().all()
-
-    favorite_ids = await get_favorite_ids(
-        db,
-        current_user.id if current_user else None,
-        [material.id for material in materials],
-    )
-
-    return [
-        serialize_material(
-            material,
-            language,
-            material.id in favorite_ids,
-        )
-        for material in materials
-    ]
-
-
-async def get_favorite_education_materials(
-    language: Language,
-    current_user: User,
-    db: AsyncSession,
-):
-    language_value = getattr(language, "value", language)
-
-    stmt = (
-        select(EducationMaterial)
-        .join(
-            FavoriteEducationMaterial,
-            FavoriteEducationMaterial.material_id == EducationMaterial.id,
-        )
-        .join(
-            EducationMaterialTranslation,
-            EducationMaterialTranslation.material_id == EducationMaterial.id,
-        )
-        .where(
-            FavoriteEducationMaterial.user_id == current_user.id,
-            EducationMaterial.is_published.is_(True),
-            EducationMaterialTranslation.language == language_value,
-        )
-        .options(*get_material_options())
-        .order_by(FavoriteEducationMaterial.created_at.desc())
-    )
-
-    result = await db.scalars(stmt)
-    materials = result.unique().all()
-
-    return [
-        serialize_material(
-            material,
-            language,
-            is_favorite=True,
-        )
-        for material in materials
-    ]
+    return serialize_materials(materials, code)
 
 
 async def get_education_material(
-  material_id: int,
-  language: Language,
-  current_user: User | None,
-  db: AsyncSession
-):
-  material = await get_material_or_404(db, material_id)
-  favorite_ids = await get_favorite_ids(db, current_user.id if current_user else None, [material.id])
-  
-  return serialize_material(
-      material,
-      language,
-      material.id in favorite_ids,
-      include_quiz=True,
-    )
-
-
-async def add_favorite_education_material(
     material_id: int,
-    current_user: User,
+    language: Language,
     db: AsyncSession,
 ):
-    material_exists = await db.scalar(
-        select(EducationMaterial.id).where(
+    code = require_single_language(language)
+    material = await db.scalar(
+        select(EducationMaterial)
+        .options(*get_material_options())
+        .where(
             EducationMaterial.id == material_id,
             EducationMaterial.is_published.is_(True),
         )
     )
+    result = serialize_material(material, code, include_quiz=True) if material else None
 
-    if material_exists is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Education material not found",
-        )
+    if result is None:
+        raise material_not_found()
 
-    existing_favorite = await db.scalar(
-        select(FavoriteEducationMaterial).where(
-            FavoriteEducationMaterial.user_id == current_user.id,
-            FavoriteEducationMaterial.material_id == material_id,
-        )
-    )
-
-    if existing_favorite is None:
-        db.add(
-            FavoriteEducationMaterial(
-                user_id=current_user.id,
-                material_id=material_id,
-                created_at=get_current_time(),
-            )
-        )
-
-        await db.commit()
-
-    return {
-        "material_id": material_id,
-        "is_favorite": True,
-    }
-    
-
-async def remove_favorite_education_material(
-    material_id: int,
-    current_user: User,
-    db: AsyncSession,
-):
-    favorite = await db.scalar(
-        select(FavoriteEducationMaterial).where(
-            FavoriteEducationMaterial.user_id == current_user.id,
-            FavoriteEducationMaterial.material_id == material_id,
-        )
-    )
-
-    if favorite is not None:
-        await db.delete(favorite)
-        await db.commit()
-
-    return {
-        "material_id": material_id,
-        "is_favorite": False,
-    }
+    return result
 
 
 async def get_material(
     filename: str,
     db: AsyncSession,
-):
-    result = await db.execute(
+    publication_status: PublicationStatus = PublicationStatus.PUBLISHED,
+) -> Path | None:
+    stmt = (
         select(EducationMaterial.file_url)
-        .where(EducationMaterial.file_url.ilike(f"%{filename}%"))
+        .where(EducationMaterial.file_url.contains(filename, autoescape=True))
+        .order_by(EducationMaterial.id.desc())
     )
 
-    material = result.scalar_one_or_none()
+    stmt = filter_by_publication(stmt, publication_status)
 
-    if material is None:
-        return None
+    for url in await db.scalars(stmt):
+        if get_file_name(url) == filename:
+            path = resolve_material_path(url)
+            return path if path and path.is_file() else None
 
-    relative_path = material.lstrip("/")
-
-    file_path = MATERIALS_ROOT.parent / relative_path
-
-    return file_path.resolve()
+    return None
 
 
 async def delete_material_file(material_id: int, db: AsyncSession) -> dict:
@@ -410,15 +270,11 @@ async def delete_material_file(material_id: int, db: AsyncSession) -> dict:
                 detail="Nie znaleziono materiału.",
             )
 
-        urls = {deleted.file_url, deleted.image_url} - {None}
         paths_to_remove = []
 
-        for url in urls:
-            if not url.startswith("/materials/"):
-                continue
-
-            path = (MATERIALS_ROOT.parent / url.lstrip("/")).resolve()
-            if not path.is_relative_to(MATERIALS_ROOT.resolve()):
+        for url in {deleted.file_url, deleted.image_url} - {None}:
+            path = resolve_material_path(url)
+            if path is None:
                 continue
 
             reference_id = await db.scalar(
@@ -447,35 +303,35 @@ async def delete_material_file(material_id: int, db: AsyncSession) -> dict:
 
     return {"id": material_id, "file_cleanup_failed": file_cleanup_failed}
 
-async def get_admin_materials(
+async def list_admin_materials(
+    types: tuple[str, ...],
     language: Language,
     db: AsyncSession,
+    publication_status: PublicationStatus,
 ):
-    result = await db.scalars(
+    code = require_single_language(language)
+    stmt = (
         select(EducationMaterial)
         .join(EducationMaterialTranslation)
         .options(
             selectinload(EducationMaterial.translations),
             selectinload(EducationMaterial.levels),
         )
-        .where(
-            EducationMaterial.material_type.in_(
-                ["pdf", "video"]
-            ),
-            EducationMaterialTranslation.language == language.value,
-        )
+        .where(type_is(*types), EducationMaterialTranslation.language == code)
         .order_by(EducationMaterial.id.desc())
     )
+    result = await db.scalars(filter_by_publication(stmt, publication_status))
 
-    materials = result.unique().all()
+    return serialize_materials(result.unique().all(), code)
 
-    return [
-        serialize_material(
-            material=material,
-            language=language,
-        )
-        for material in materials
-    ]
+
+async def get_admin_materials(
+    language: Language,
+    db: AsyncSession,
+    publication_status: PublicationStatus = PublicationStatus.ALL,
+):
+    return await list_admin_materials(FILE_TYPES, language, db, publication_status)
+
 
 async def get_admin_material(
     material_id: int,
@@ -490,17 +346,12 @@ async def get_admin_material(
         )
         .where(
             EducationMaterial.id == material_id,
-            EducationMaterial.material_type.in_(
-                ["pdf", "video"]
-            ),
+            type_is(*FILE_TYPES),
         )
     )
 
     if material is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Nie znaleziono materiału.",
-        )
+        raise material_not_found()
 
     result = serialize_material(
         material=material,
@@ -518,68 +369,47 @@ async def get_admin_material(
 async def get_admin_quizzes(
     language: Language,
     db: AsyncSession,
+    publication_status: PublicationStatus = PublicationStatus.ALL,
 ):
-    result = await db.scalars(
-        select(EducationMaterial)
-        .join(EducationMaterialTranslation)
-        .options(
-            selectinload(EducationMaterial.translations),
-            selectinload(EducationMaterial.levels),
-            selectinload(EducationMaterial.quiz),
-        )
-        .where(
-            EducationMaterial.material_type == "quiz",
-            EducationMaterialTranslation.language == language.value,
-        )
-        .order_by(EducationMaterial.id.desc())
-    )
+    return await list_admin_materials(("quiz",), language, db, publication_status)
 
-    materials = result.unique().all()
-
-    return [
-        serialize_material(
-            material=material,
-            language=language,
-        )
-        for material in materials
-    ]
 
 async def update_material_publication_status(
     material_id: int,
     is_published: bool,
     db: AsyncSession,
 ):
-    material = await db.scalar(
-        select(EducationMaterial)
-        .where(
-            EducationMaterial.id == material_id,
-            EducationMaterial.material_type.in_(
-                ["pdf", "video", "quiz"]
-            ),
-        )
-        .with_for_update()
-    )
-
-    if material is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Nie znaleziono materiału.",
+    async with db.begin():
+        material = await db.scalar(
+            select(EducationMaterial)
+            .where(
+                EducationMaterial.id == material_id,
+                type_is(*FILE_TYPES, "quiz"),
+            )
+            .with_for_update()
         )
 
-    material.is_published = is_published
-    material.modified_at = get_current_time()
+        if material is None:
+            raise material_not_found()
 
-    await db.commit()
+        material.is_published = is_published
+        material.modified_at = get_current_time()
 
-    return {
-        "id": material_id,
-        "is_published": is_published,
-    }
-
+    return {"id": material_id, "is_published": is_published}
 
 
 def validate_education_quiz_data(data: EducationQuizInput):
-   
+    if EducationLevel.ALL.value in map(value_of, data.levels):
+        raise HTTPException(
+            status_code=422,
+            detail="Wybierz konkretne poziomy trudności.",
+        )
+
+    if not data.questions or any(len(q.options) < 2 for q in data.questions):
+        raise HTTPException(
+            status_code=422,
+            detail="Quiz musi mieć pytania, a każde pytanie co najmniej dwie odpowiedzi.",
+        )
 
     if len(data.levels) != len(set(data.levels)):
         raise HTTPException(
@@ -813,35 +643,33 @@ async def update_education_quiz(
                 translation.description = translation_data["description"]
                 translation.content = translation_data["description"]
 
-        await db.flush()
+        # Change only the levels that differ, so the loaded list stays correct
+        wanted = {value_of(level): level for level in data.levels}
 
-        await db.execute(
-            delete(EducationMaterialLevel).where(
-                EducationMaterialLevel.material_id == material_id
-            )
+        for item in list(material.levels):
+            if wanted.pop(value_of(item.level), None) is None:
+                material.levels.remove(item)
+                await db.delete(item)
+
+        material.levels.extend(
+            EducationMaterialLevel(level=level, created_at=updated_at)
+            for level in wanted.values()
         )
 
-        material.levels = [
-            EducationMaterialLevel(
-                level=level,
-                created_at=updated_at,
-            )
-            for level in data.levels
-        ]
-
-        await db.flush()
-
-
         material.quiz.passing_score = data.passing_score
+        material.modified_at = updated_at
 
-        for existing_question in list(material.quiz.questions):
-            await db.delete(existing_question)
+        # Delete the old questions first, so their positions are free again
+        old_questions = list(material.quiz.questions)
+        material.quiz.questions.clear()
+
+        for question in old_questions:
+            await db.delete(question)
 
         await db.flush()
 
-        material.quiz.questions = build_education_quiz_questions(
-            data,
-            updated_at,
+        material.quiz.questions.extend(
+            build_education_quiz_questions(data, updated_at)
         )
 
         await db.flush()

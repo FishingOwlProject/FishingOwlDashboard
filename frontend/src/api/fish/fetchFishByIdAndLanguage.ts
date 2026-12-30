@@ -1,8 +1,8 @@
-import { getApiUrl } from "../getApiUrl"
+import { authFetch } from "../authFetch"
 import type { FishResponse } from "./fishSchema"
 
 export const fetchFishByIdAndLanguage = async (language: string, id: number): Promise<FishResponse> => {
-  const response = await fetch(`${getApiUrl()}/api/v1/fish/${id}?language=${language}&publicationStatus=all`)
+  const response = await authFetch(`/api/v1/fish/admin/${id}?language=${language}`)
   const json = await response.json().catch(() => null)
 
   if (!response.ok) {
