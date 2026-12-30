@@ -8,7 +8,6 @@ from passlib.context import CryptContext
 from jose import JWTError, jwt
 from datetime import datetime, timezone, timedelta
 from jose.exceptions import ExpiredSignatureError
-from contextlib import asynccontextmanager
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -31,12 +30,6 @@ pwd_context = CryptContext(
 )
 
 bearer_scheme = HTTPBearer(auto_error=False)
-
-
-async def get_auth_db():
-    async with asynccontextmanager(get_db)() as session:
-        yield session
-
 
 
 def hash_password(password: str):
@@ -146,8 +139,10 @@ def verify_token(
 
 
 async def get_current_user_optional(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    db: AsyncSession = Depends(get_auth_db),  # changed
+    credentials: HTTPAuthorizationCredentials | None = Depends(
+        bearer_scheme
+    ),
+    db: AsyncSession = Depends(get_db),
 ):
     if not credentials:
         return None
@@ -180,6 +175,3 @@ async def get_current_user(
         )
 
     return current_user
-
-
-REQUIRE_AUTH = [Depends(get_current_user)]

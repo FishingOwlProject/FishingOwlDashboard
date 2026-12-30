@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from auth import REQUIRE_AUTH
 from db import get_db
 from enums import Language, PublicationStatus
 from schemas.article.article import (
@@ -143,7 +142,6 @@ async def update_publicationStatus(
 @router.delete(
     "/{id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=REQUIRE_AUTH
 )
 async def remove_article(
     id: int,

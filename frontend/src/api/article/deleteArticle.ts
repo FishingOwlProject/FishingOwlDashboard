@@ -1,4 +1,4 @@
-import { authFetch } from "../authFetch"
+import { getApiUrl } from "../getApiUrl"
 
 export type DeleteArticleArguments = {
   id: number
@@ -7,10 +7,10 @@ export type DeleteArticleArguments = {
 export const deleteArticle = async ({
   id,
 }: DeleteArticleArguments) => {
-  const endpoint = `/api/v1/articles/${id}`
+  const endpoint = `${getApiUrl()}/api/v1/articles/${id}`
 
   
-  const response = await authFetch(endpoint, {
+  const response = await fetch(endpoint, {
     method: 'DELETE',
     headers: {
       'Content-Type': 'application/json'
