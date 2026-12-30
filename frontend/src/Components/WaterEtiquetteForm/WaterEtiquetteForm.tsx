@@ -1,8 +1,6 @@
-
 import {
   Box,
   Button,
-  Paper,
   Typography,
 } from '@mui/material'
 
@@ -13,6 +11,8 @@ import { useOpenModal } from '../Modal/useOpenModal'
 
 import WaterEtiquettePreviewModal from './WaterEtiquettePreviewModal'
 import { defaultWaterEtiquetteValues } from './waterEtiquetteFormTypes'
+
+import { formSectionSx } from '../../formStyles'
 
 const languages = [
   {
@@ -30,16 +30,6 @@ const languages = [
     descriptionLabel: 'Opis po angielsku',
   },
 ] as const
-
-const sectionSx = {
-  p: { xs: 2, sm: 2.5, lg: 3 },
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 3,
-  bgcolor: 'background.paper',
-  boxShadow: '0 2px 12px rgba(0,0,0,0.025)',
-  minWidth: 0,
-}
 
 export const WaterEtiquetteForm = withForm({
   defaultValues: defaultWaterEtiquetteValues,
@@ -103,6 +93,8 @@ export const WaterEtiquetteForm = withForm({
                 },
                 gap: { xs: 2, lg: 3 },
                 alignItems: 'start',
+                width: '100%',
+                minWidth: 0,
               }}
             >
               {languages.map(({
@@ -112,10 +104,9 @@ export const WaterEtiquetteForm = withForm({
                 titleLabel,
                 descriptionLabel,
               }) => (
-                <Paper
+                <Box
                   key={code}
-                  elevation={0}
-                  sx={sectionSx}
+                  sx={formSectionSx}
                 >
                   <Box sx={{ mb: 2.5 }}>
                     <Typography
@@ -138,6 +129,7 @@ export const WaterEtiquetteForm = withForm({
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 2.5,
+                      minWidth: 0,
                     }}
                   >
                     <FormRow>
@@ -162,9 +154,10 @@ export const WaterEtiquetteForm = withForm({
                       </form.AppField>
                     </FormRow>
                   </Box>
-                </Paper>
+                </Box>
               ))}
             </Box>
+
 
             <Box
               sx={{

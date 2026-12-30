@@ -1,4 +1,3 @@
-
 import { useState, type FormEvent } from 'react'
 
 import {
@@ -19,6 +18,11 @@ import {
 
 import { useFishingMethodFormOptions } from './useFishingMethodFormOptions'
 
+import {
+  formSectionSx,
+  formInputSx,
+} from '../../formStyles'
+
 const languages = [
   {
     code: 'pl',
@@ -35,23 +39,6 @@ const languages = [
     contentLabel: 'Treść po angielsku',
   },
 ] as const
-
-const sectionSx = {
-  p: { xs: 2, sm: 2.5, lg: 3 },
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 3,
-  bgcolor: 'background.paper',
-  boxShadow: '0 2px 12px rgba(0,0,0,0.025)',
-  minWidth: 0,
-}
-
-const inputSx = {
-  '& .MuiOutlinedInput-root': {
-    borderRadius: 2,
-    bgcolor: 'background.default',
-  },
-}
 
 export default function FishingMethodForm({
   type,
@@ -161,18 +148,28 @@ export default function FishingMethodForm({
     })
   }
 
+  const outerContainerSx = {
+    p: { xs: 2, sm: 3 },
+    border: '1px solid',
+    borderColor: 'divider',
+    borderRadius: 3,
+    bgcolor: 'background.paper',
+    boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
+    width: '100%',
+    minWidth: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 3,
+  }
+
   return (
-    <Box
+    <Paper
       component="form"
+      elevation={0}
       onSubmit={handleSubmit}
-      sx={{
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 3,
-        pb: 2,
-      }}
+      sx={outerContainerSx}
     >
+    
       <Box>
         <Typography
           variant="h4"
@@ -192,7 +189,7 @@ export default function FishingMethodForm({
         </Typography>
 
         <Typography variant="body2" color="text.secondary">
-          Uzupełnij informacje w obu językach.
+          Uzupełnij informacje dotyczące metody połowu.
         </Typography>
       </Box>
 
@@ -208,168 +205,197 @@ export default function FishingMethodForm({
         </Alert>
       )}
 
-      {type === 'technique' && (
-        <Paper
-          elevation={0}
-          sx={sectionSx}
-        >
-          <Box sx={{ mb: 2.5 }}>
-            <Typography variant="h6" sx={{ fontWeight: 750 }}>
-              Powiązanie techniki
-            </Typography>
-
-            <Typography variant="body2" color="text.secondary">
-              Wybierz metodę połowu, do której należy ta technika.
-            </Typography>
-          </Box>
-
-          <Autocomplete
-            fullWidth
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 2,
-                bgcolor: 'background.default',
-              },
-              '& .MuiAutocomplete-clearIndicator': {
-                color: 'error.main',
-              },
-            }}
-            options={methodsForTechniques}
-            loading={isLoading}
-            loadingText="Ładowanie..."
-            disabled={isPending || optionsUnavailable}
-            noOptionsText="Brak dostępnych metod połowu"
-            getOptionLabel={(option) => option.title}
-            isOptionEqualToValue={(option, value) =>
-              option.id === value.id
-            }
-            value={
-              methodsForTechniques.find(
-                (method) => method.id === values.fishingMethodId,
-              ) ?? null
-            }
-            onChange={(_, selectedMethod) =>
-              setValues((previous) => ({
-                ...previous,
-                fishingMethodId: selectedMethod?.id ?? null,
-              }))
-            }
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                required
-                label="Metoda połowu"
-                error={submitted && methodError}
-                helperText={
-                  submitted && methodError
-                    ? 'Wybierz metodę połowu.'
-                    : 'Wybierz metodę nadrzędną dla podmetody.'
-                }
-              />
-            )}
-          />
-        </Paper>
-      )}
-
       <Box
         sx={{
           display: 'grid',
           gridTemplateColumns: {
             xs: 'minmax(0, 1fr)',
-            md: 'repeat(2, minmax(0, 1fr))',
+            md:
+              type === 'technique'
+                ? 'minmax(280px, 0.9fr) minmax(0, 1.5fr)'
+                : 'minmax(0, 1fr)',
           },
           gap: { xs: 2, lg: 3 },
           alignItems: 'start',
+          width: '100%',
+          minWidth: 0,
         }}
       >
-        {languages.map(({
-          code,
-          heading,
-          description,
-          titleLabel,
-          contentLabel,
-        }) => {
-          const required = requiresTranslation(code)
+        {type === 'technique' && (
+          <Paper
+            elevation={0}
+            sx={formSectionSx}
+          >
+            <Box sx={{ mb: 2.5 }}>
+              <Typography variant="h6" sx={{ fontWeight: 750 }}>
+                Powiązanie techniki
+              </Typography>
 
-          const titleError =
-            submitted &&
-            required &&
-            !values[code].title.trim()
+              <Typography variant="body2" color="text.secondary">
+                Wybierz metodę połowu, do której należy ta technika.
+              </Typography>
+            </Box>
 
-          const contentError =
-            submitted &&
-            required &&
-            !values[code].content.trim()
-
-          return (
-            <Paper
-              key={code}
-              elevation={0}
-              sx={sectionSx}
-            >
-              <Box sx={{ mb: 2.5 }}>
-                <Typography variant="h6" sx={{ fontWeight: 750 }}>
-                  {heading}
-                </Typography>
-
-                <Typography variant="body2" color="text.secondary">
-                  {description}
-                </Typography>
-              </Box>
-
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 2,
-                }}
-              >
+            <Autocomplete
+              fullWidth
+              sx={formInputSx}
+              options={methodsForTechniques}
+              loading={isLoading}
+              loadingText="Ładowanie..."
+              disabled={isPending || optionsUnavailable}
+              noOptionsText="Brak dostępnych metod połowu"
+              getOptionLabel={(option) => option.title}
+              isOptionEqualToValue={(option, value) =>
+                option.id === value.id
+              }
+              value={
+                methodsForTechniques.find(
+                  (method) => method.id === values.fishingMethodId,
+                ) ?? null
+              }
+              onChange={(_, selectedMethod) =>
+                setValues((previous) => ({
+                  ...previous,
+                  fishingMethodId: selectedMethod?.id ?? null,
+                }))
+              }
+              renderInput={(params) => (
                 <TextField
-                  fullWidth
-                  label={titleLabel}
-                  value={values[code].title}
-                  disabled={isPending}
-                  error={!!titleError}
+                  {...params}
+                  required
+                  label="Metoda połowu"
+                  error={submitted && methodError}
                   helperText={
-                    titleError ? 'Tytuł jest wymagany.' : ''
+                    submitted && methodError
+                      ? 'Wybierz metodę połowu.'
+                      : 'Wybierz metodę nadrzędną dla podmetody.'
                   }
-                  onChange={(event) =>
-                    handleTranslationChange(
-                      code,
-                      'title',
-                      event.target.value,
-                    )
-                  }
-                  sx={inputSx}
+                  sx={formInputSx}
                 />
+              )}
+            />
+          </Paper>
+        )}
 
-                <TextField
-                  fullWidth
-                  multiline
-                  minRows={8}
-                  label={contentLabel}
-                  value={values[code].content}
-                  disabled={isPending}
-                  error={!!contentError}
-                  helperText={
-                    contentError ? 'Treść jest wymagana.' : ''
-                  }
-                  onChange={(event) =>
-                    handleTranslationChange(
-                      code,
-                      'content',
-                      event.target.value,
-                    )
-                  }
-                  sx={inputSx}
-                />
-              </Box>
-            </Paper>
-          )
-        })}
+        <Paper
+          elevation={0}
+          sx={{
+            ...formSectionSx,
+            width: '100%',
+            minWidth: 0,
+          }}
+        >
+          <Box sx={{ mb: 2.5 }}>
+            <Typography variant="h6" sx={{ fontWeight: 750 }}>
+              Informacje podstawowe
+            </Typography>
+
+            <Typography variant="body2" color="text.secondary">
+              Podaj tytuł i treść metody połowu w obu językach.
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                md: 'repeat(2, minmax(0, 1fr))',
+              },
+              gap: { xs: 3, lg: 2.5 },
+              alignItems: 'start',
+            }}
+          >
+            {languages.map(({
+              code,
+              heading,
+              description,
+              titleLabel,
+              contentLabel,
+            }) => {
+              const required = requiresTranslation(code)
+
+              const titleError =
+                submitted &&
+                required &&
+                !values[code].title.trim()
+
+              const contentError =
+                submitted &&
+                required &&
+                !values[code].content.trim()
+
+              return (
+                <Box
+                  key={code}
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 2,
+                    minWidth: 0,
+                  }}
+                >
+                  <Box>
+                    <Typography
+                      variant="subtitle1"
+                      sx={{ fontWeight: 700 }}
+                    >
+                      {heading}
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      {description}
+                    </Typography>
+                  </Box>
+
+                  <TextField
+                    fullWidth
+                    label={titleLabel}
+                    value={values[code].title}
+                    disabled={isPending}
+                    error={!!titleError}
+                    helperText={
+                      titleError ? 'Tytuł jest wymagany.' : ''
+                    }
+                    onChange={(event) =>
+                      handleTranslationChange(
+                        code,
+                        'title',
+                        event.target.value,
+                      )
+                    }
+                    sx={formInputSx}
+                  />
+
+                  <TextField
+                    fullWidth
+                    multiline
+                    minRows={8}
+                    label={contentLabel}
+                    value={values[code].content}
+                    disabled={isPending}
+                    error={!!contentError}
+                    helperText={
+                      contentError ? 'Treść jest wymagana.' : ''
+                    }
+                    onChange={(event) =>
+                      handleTranslationChange(
+                        code,
+                        'content',
+                        event.target.value,
+                      )
+                    }
+                    sx={formInputSx}
+                  />
+                </Box>
+              )
+            })}
+          </Box>
+        </Paper>
       </Box>
-
-      
 
       <Box
         sx={{
@@ -377,7 +403,7 @@ export default function FishingMethodForm({
           justifyContent: 'center',
           flexWrap: 'wrap',
           gap: 2,
-          pt: 2,
+          pt: 1,
         }}
       >
         <Button
@@ -410,6 +436,6 @@ export default function FishingMethodForm({
           {isPending ? 'Zapisywanie...' : 'Zapisz'}
         </Button>
       </Box>
-    </Box>
+    </Paper>
   )
 }

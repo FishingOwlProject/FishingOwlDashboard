@@ -85,7 +85,6 @@ export default function FishingMethodPage() {
         width: '100%',
       }}
     >
-      {/* NAGŁÓWEK */}
       <Box>
         <Typography
           variant="h4"
@@ -103,7 +102,6 @@ export default function FishingMethodPage() {
         </Typography>
       </Box>
 
-      {/* PRZEŁĄCZNIK */}
       <Box
         sx={{
           display: 'flex',
@@ -162,7 +160,6 @@ export default function FishingMethodPage() {
         </Box>
       </Box>
 
-      {/* LISTA METOD */}
       <Box
         sx={{
           display: activeTab === 'method' ? 'block' : 'none',
@@ -179,7 +176,6 @@ export default function FishingMethodPage() {
         />
       </Box>
 
-      {/* LISTA PODMETOD */}
       <Box
         sx={{
           display: activeTab === 'technique' ? 'block' : 'none',

@@ -1,5 +1,7 @@
 import { TextField, type TextFieldProps } from '@mui/material'
 
+import { formInputSx } from '../../../formStyles'
+
 type FormFieldProps = TextFieldProps & {
   id: string
   label: string
@@ -16,8 +18,9 @@ export default function FormField({
       {...props}
       id={id}
       label={label}
-      variant="filled"
+      variant="outlined"
       sx={[
+        formInputSx,
         {
           width: '100%',
         },

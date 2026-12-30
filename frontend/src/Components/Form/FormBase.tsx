@@ -1,5 +1,4 @@
-
-import { Box, Paper, Stack } from '@mui/material'
+import { Box, Button, Paper, Stack } from '@mui/material'
 import type { FormEvent, ReactNode } from 'react'
 
 import SubmitFormButton from './SubmitFormButton'
@@ -12,6 +11,7 @@ type FormProps = {
   useMultipartFormData: boolean
   error?: boolean
   cancelTo?: '/waterEtiquette'
+  onCancel?: () => void
 } & (
   | {
       form: { handleSubmit: () => void }
@@ -31,6 +31,7 @@ export default function FormBase({
   loading = false,
   useMultipartFormData = false,
   cancelTo,
+  onCancel,
 }: FormProps) {
   return (
     <Paper
@@ -89,18 +90,31 @@ export default function FormBase({
             </ButtonLink>
           </Stack>
         ) : (
-          <Box
+          <Stack
+            direction="row"
+            spacing={2}
             sx={{
-              display: 'flex',
               justifyContent: 'center',
               width: '100%',
             }}
           >
+            {onCancel && (
+              <ButtonLink
+                to="/waterEtiquette"
+                variant="outlined"
+                size="large"
+                color="inherit"
+                disabled={loading}
+              >
+                Anuluj
+              </ButtonLink>
+            )}
+
             <SubmitFormButton
               text={buttonText}
               loading={loading}
             />
-          </Box>
+          </Stack>
         )}
       </form>
     </Paper>

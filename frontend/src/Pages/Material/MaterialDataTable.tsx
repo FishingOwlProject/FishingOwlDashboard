@@ -428,7 +428,6 @@ export default function MaterialDataTable() {
           </ButtonLink>
         </Box>
 
-        {/* Filtry poniżej wyszukiwarki */}
         <FiltersPanel
           filters={filters}
           onClear={clearFilters}
@@ -464,20 +463,8 @@ export default function MaterialDataTable() {
                 Lista materiałów
               </Typography>
 
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                Wszystkie materiały edukacyjne w systemie
-              </Typography>
             </Box>
 
-            <Chip
-              label={`${sortedMaterials.length} materiałów`}
-              color="primary"
-              variant="outlined"
-              sx={{ fontWeight: 600 }}
-            />
           </Box>
 
           <Divider />
@@ -605,7 +592,6 @@ export default function MaterialDataTable() {
                           minWidth: 0,
                         }}
                       >
-                        {/* Tytuł */}
                         <Typography
                           variant="h6"
                           sx={{
@@ -620,7 +606,6 @@ export default function MaterialDataTable() {
                           {material.title}
                         </Typography>
 
-                        {/* Data utworzenia pod tytułem */}
                         <Box
                           sx={{
                             display: 'flex',
@@ -644,7 +629,6 @@ export default function MaterialDataTable() {
                           </Typography>
                         </Box>
 
-                        {/* Kreska oddzielająca informacje od tagów */}
                         <Divider
                           sx={{
                             mb: 1.2,
@@ -652,7 +636,6 @@ export default function MaterialDataTable() {
                           }}
                         />
 
-                        {/* Tagi */}
                         <Box
                           sx={{
                             display: 'flex',

@@ -1,4 +1,3 @@
-
 import { useState, type FormEvent } from 'react'
 
 import {
@@ -12,39 +11,39 @@ import {
 } from '@mui/material'
 
 import { useQueryClient } from '@tanstack/react-query'
+
 import { useSaveSuccess } from '../../Components/Alerts/SaveSuccessProvider'
+
 import {
   materialFilesQueryKey,
   type MaterialVersions,
 } from '../../api/material/materialFiles'
+
 import {
   uploadMaterial,
   updateMaterial,
 } from '../../api/material/uploadMaterial'
 
 import FormBase from '../../Components/Form/FormBase'
+
 import MaterialPreviewModal, {
   getMaterialType,
 } from './MaterialPreviewModal'
 
-const sectionSx = {
-  p: { xs: 2, sm: 2.5, lg: 3 },
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 3,
-  bgcolor: 'background.paper',
-  boxShadow: '0 2px 12px rgba(0,0,0,0.025)',
-  minWidth: 0,
-}
-
-const sectionHeaderSx = {
-  mb: 2.5,
-}
+import {
+  formSectionSx,
+  formSectionHeaderSx,
+  formTitleSx,
+  formDescriptionSx,
+  formFieldsSx,
+  formInputSx,
+} from '../../formStyles'
 
 const fileInputSx = {
   width: '100%',
   color: 'text.primary',
   fontSize: '0.875rem',
+
   '&::file-selector-button': {
     color: 'text.primary',
     backgroundColor: 'action.hover',
@@ -178,19 +177,19 @@ export default function MaterialForm({
           pb: 2,
         }}
       >
+  
         <Box>
           <Typography
             variant="h4"
-            sx={{
-              fontWeight: 800,
-              letterSpacing: '-0.8px',
-              mb: 0.75,
-            }}
+            sx={formTitleSx}
           >
             {editing ? 'Edytuj materiał' : 'Nowy materiał'}
           </Typography>
 
-          <Typography color="text.secondary" variant="body2">
+          <Typography
+            variant="body2"
+            sx={formDescriptionSx}
+          >
             Uzupełnij informacje o materiale, przygotuj opisy w obu
             językach i dodaj plik do aplikacji mobilnej.
           </Typography>
@@ -216,22 +215,30 @@ export default function MaterialForm({
               minWidth: 0,
             }}
           >
-            <Box sx={sectionSx}>
-              <Box sx={sectionHeaderSx}>
-                <Typography variant="h6" sx={{ fontWeight: 750 }}>
+            <Box sx={formSectionSx}>
+              <Box sx={formSectionHeaderSx}>
+                <Typography
+                  variant="h6"
+                  sx={{ fontWeight: 750 }}
+                >
                   Wersja polska
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                >
                   Podstawowe informacje o materiale w języku polskim.
                 </Typography>
               </Box>
 
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <Box sx={formFieldsSx}>
                 <TextField
                   fullWidth
                   name="title_pl"
                   label="Tytuł po polsku"
-                  variant="filled"
+                  variant="outlined"
+                  sx={formInputSx}
                   defaultValue={initial?.pl.title ?? ''}
                   disabled={pending}
                   slotProps={{
@@ -244,7 +251,8 @@ export default function MaterialForm({
                   fullWidth
                   name="description_pl"
                   label="Opis po polsku"
-                  variant="filled"
+                  variant="outlined"
+                  sx={formInputSx}
                   defaultValue={initial?.pl.description ?? ''}
                   disabled={pending}
                   multiline
@@ -254,22 +262,30 @@ export default function MaterialForm({
               </Box>
             </Box>
 
-            <Box sx={sectionSx}>
-              <Box sx={sectionHeaderSx}>
-                <Typography variant="h6" sx={{ fontWeight: 750 }}>
+            <Box sx={formSectionSx}>
+              <Box sx={formSectionHeaderSx}>
+                <Typography
+                  variant="h6"
+                  sx={{ fontWeight: 750 }}
+                >
                   Wersja angielska
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                >
                   Przygotuj angielskie tłumaczenie materiału.
                 </Typography>
               </Box>
 
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <Box sx={formFieldsSx}>
                 <TextField
                   fullWidth
                   name="title_en"
                   label="Tytuł po angielsku"
-                  variant="filled"
+                  variant="outlined"
+                  sx={formInputSx}
                   defaultValue={initial?.en.title ?? ''}
                   disabled={pending}
                   slotProps={{
@@ -282,7 +298,8 @@ export default function MaterialForm({
                   fullWidth
                   name="description_en"
                   label="Opis po angielsku"
-                  variant="filled"
+                  variant="outlined"
+                  sx={formInputSx}
                   defaultValue={initial?.en.description ?? ''}
                   disabled={pending}
                   multiline
@@ -301,12 +318,19 @@ export default function MaterialForm({
               minWidth: 0,
             }}
           >
-            <Box sx={sectionSx}>
-              <Box sx={sectionHeaderSx}>
-                <Typography variant="h6" sx={{ fontWeight: 750 }}>
+            <Box sx={formSectionSx}>
+              <Box sx={formSectionHeaderSx}>
+                <Typography
+                  variant="h6"
+                  sx={{ fontWeight: 750 }}
+                >
                   Ustawienia materiału
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                >
                   Określ poziom trudności materiału.
                 </Typography>
               </Box>
@@ -316,7 +340,11 @@ export default function MaterialForm({
                   Poziom trudności
                 </Typography>
 
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mb: 1.5 }}
+                >
                   Wybierz poziom odpowiedni dla materiału.
                 </Typography>
 
@@ -338,9 +366,13 @@ export default function MaterialForm({
                         key={item.value}
                         sx={{
                           border: '1px solid',
-                          borderColor: selected ? 'primary.main' : 'divider',
+                          borderColor: selected
+                            ? 'primary.main'
+                            : 'divider',
                           borderRadius: 2,
-                          bgcolor: selected ? 'action.selected' : 'background.default',
+                          bgcolor: selected
+                            ? 'action.selected'
+                            : 'background.default',
                           transition: 'border-color 0.2s ease',
                           minWidth: 0,
                         }}
@@ -366,7 +398,10 @@ export default function MaterialForm({
                                 {item.title}
                               </Typography>
 
-                              <Typography variant="caption" color="text.secondary">
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                              >
                                 {item.description}
                               </Typography>
                             </Box>
@@ -388,27 +423,42 @@ export default function MaterialForm({
                   })}
                 </Box>
 
-                <input type="hidden" name="level" value={level} />
+                <input
+                  type="hidden"
+                  name="level"
+                  value={level}
+                />
               </Box>
             </Box>
 
-            <Box sx={sectionSx}>
-              <Box sx={sectionHeaderSx}>
-                <Typography variant="h6" sx={{ fontWeight: 750 }}>
+            <Box sx={formSectionSx}>
+              <Box sx={formSectionHeaderSx}>
+                <Typography
+                  variant="h6"
+                  sx={{ fontWeight: 750 }}
+                >
                   Plik materiału
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                >
                   Dodaj dokument PDF lub nagranie MP4.
                 </Typography>
               </Box>
 
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <Box sx={formFieldsSx}>
                 <Box>
                   <Typography
                     component="label"
                     htmlFor="material-file"
                     variant="body2"
-                    sx={{ display: 'block', mb: 1, fontWeight: 600 }}
+                    sx={{
+                      display: 'block',
+                      mb: 1,
+                      fontWeight: 600,
+                    }}
                   >
                     {editing
                       ? 'Zmień plik PDF lub MP4 (opcjonalnie)'
@@ -428,14 +478,20 @@ export default function MaterialForm({
                 </Box>
 
                 {editing && (
-                  <Alert severity="info" sx={{ borderRadius: 2 }}>
+                  <Alert
+                    severity="info"
+                    sx={{ borderRadius: 2 }}
+                  >
                     Aktualny typ materiału:{' '}
                     {savedType === 'pdf' ? 'PDF' : 'MP4'}. Jeśli nie
                     wybierzesz nowego pliku, obecny zostanie zachowany.
                   </Alert>
                 )}
 
-                <Typography variant="body2" color="text.secondary">
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                >
                   PDF do 20 MB, MP4 do 1000 MB.
                 </Typography>
 
@@ -460,7 +516,10 @@ export default function MaterialForm({
         </Box>
 
         {error && (
-          <Alert severity="error" sx={{ borderRadius: 2 }}>
+          <Alert
+            severity="error"
+            sx={{ borderRadius: 2 }}
+          >
             {error}
           </Alert>
         )}

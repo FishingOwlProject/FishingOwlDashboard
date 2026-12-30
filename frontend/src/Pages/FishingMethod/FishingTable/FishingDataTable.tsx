@@ -319,7 +319,6 @@ export default function FishingDataTable({
           width: '100%',
         }}
       >
-        {/* WYSZUKIWARKA I DODAWANIE */}
         <Box
           sx={{
             display: 'flex',
@@ -382,14 +381,12 @@ export default function FishingDataTable({
           </Button>
         </Box>
 
-        {/* FILTRY */}
         <FiltersPanel
           filters={filters}
           onClear={clearFilters}
           resultCount={filteredRows.length}
         />
 
-        {/* LISTA */}
         <Paper
           elevation={0}
           sx={{
@@ -420,15 +417,6 @@ export default function FishingDataTable({
                 : 'Lista podmetod połowu'}
             </Typography>
 
-            <Chip
-              label={filteredRows.length}
-              size="small"
-              sx={{
-                fontWeight: 700,
-                bgcolor: 'rgba(93, 135, 255, 0.14)',
-                color: 'primary.light',
-              }}
-            />
           </Box>
 
           <Divider />
@@ -699,7 +687,6 @@ export default function FishingDataTable({
         </Paper>
       </Box>
 
-      {/* MODAL USUWANIA */}
       <FishingDeleteModal
         open={deleteItem !== null}
         type={type}
@@ -709,7 +696,7 @@ export default function FishingDataTable({
         onDelete={handleDelete}
       />
 
-      {/* MODAL PUBLIKACJI */}
+  
       <FishingTogglePublicationStatusModal
         open={toggleItem !== null}
         type={type}
