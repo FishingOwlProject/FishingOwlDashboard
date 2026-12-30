@@ -15,3 +15,12 @@ venv/*
 
 # routeTree
 routeTree.gen.ts
+
+# Pytest
+.pytest_cache/
+
+# Test coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
