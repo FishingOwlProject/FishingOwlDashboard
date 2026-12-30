@@ -5,6 +5,8 @@ export type MaterialType = 'pdf' | 'video'
 
 export type MaterialLevel = 'beginner' | 'advanced'
 
+export type MaterialLevelFilter = MaterialLevel | 'all' 
+
 export type MaterialFile = {
   id: number
   title: string

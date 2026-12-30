@@ -1,5 +1,5 @@
 
-import { Grid, Box } from "@mui/material";
+import { Box } from "@mui/material";
 import Sidebar from "../Sidebar/Sidebar";
 import type React from "react";
 import { useSidebar } from "../Sidebar/useSidebar";

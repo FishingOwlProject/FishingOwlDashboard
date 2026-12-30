@@ -1,36 +1,26 @@
-
 import { useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 
 import {
   Alert,
   Box,
-  Button,
   Chip,
   CircularProgress,
-  Divider,
-  IconButton,
-  Pagination,
-  Paper,
-  Tooltip,
-  Typography,
 } from '@mui/material'
-
-import DeleteIcon from '@mui/icons-material/Delete'
-import EditIcon from '@mui/icons-material/Edit'
-import VisibilityIcon from '@mui/icons-material/Visibility'
-import SearchIcon from '@mui/icons-material/Search'
-import InputAdornment from '@mui/material/InputAdornment'
-import TextField from '@mui/material/TextField'
-
-import AddIcon from '@mui/icons-material/Add'
 
 import { ButtonLink } from '../../../Components/Links/ButtonLink'
 import CustomAlert from '../../../Components/Alerts/CustomAlert'
-import { useAlert } from '../../../Components/Alerts/useAlert'
 import FiltersPanel, {
   type FilterSelect,
 } from '../../../Components/Filters/FiltersPanel'
+
+import PageToolbar from '../../../Components/Page/PageToolbar'
+import SearchField from '../../../Components/Page/SearchField'
+import ListSection from '../../../Components/Page/ListSection'
+import ItemCard from '../../../Components/Page/ItemCard'
+import ItemActions from '../../../Components/Page/ItemActions'
+import StatusChip from '../../../Components/Page/StatusChip'
+import { usePagination } from '../../../Components/Page/usePagination'
 
 import type { WaterEtiquette } from '../../../api/waterEtiquette/waterEtiquetteSchema'
 
@@ -40,8 +30,6 @@ import { useToggleWaterEtiquetteTipPublicationStatus } from './useToggleWaterEti
 
 import WaterEtiquetteDeleteModal from '../WaterEtiquetteDeleteModal/WaterEtiquetteDeleteModal'
 import WaterEtiquetteTogglePublicationStatusModal from '../WaterEtiquetteTogglePublicationStatusModal/WaterEtiquetteTogglePublicationStatusModal'
-
-const PAGE_SIZE = 5
 
 const languageLabels: Record<string, string> = {
   pl: 'PL',
@@ -60,11 +48,7 @@ function normalizeDescription(description: string) {
 export default function WaterEtiquetteDataTable() {
   const navigate = useNavigate()
 
-  const {
-    data,
-    isLoading,
-    isError,
-  } = useFetchWaterEtiquette()
+  const { data, isLoading, isError } = useFetchWaterEtiquette()
 
   const [deleteWaterEtiquette, setDeleteWaterEtiquette] =
     useState<WaterEtiquette | null>(null)
@@ -72,7 +56,6 @@ export default function WaterEtiquetteDataTable() {
   const [toggleWaterEtiquette, setToggleWaterEtiquette] =
     useState<WaterEtiquette | null>(null)
 
-  const [page, setPage] = useState(1)
   const [searchValue, setSearchValue] = useState('')
   const [languageFilter, setLanguageFilter] = useState('all')
   const [publicationFilter, setPublicationFilter] = useState('all')
@@ -93,7 +76,7 @@ export default function WaterEtiquetteDataTable() {
 
   const allItems = data ?? []
 
-  function handleUpdate(id: number) {
+  const handleUpdate = (id: number) => {
     void navigate({
       to: '/waterEtiquette/$id/update',
       params: {
@@ -102,15 +85,27 @@ export default function WaterEtiquetteDataTable() {
     })
   }
 
-  function closeDeleteModal() {
-    setDeleteWaterEtiquette(null)
+  const handleOpenDeleteModal = (item: WaterEtiquette) => {
+    setDeleteWaterEtiquette(item)
   }
 
-  function closeToggleModal() {
-    setToggleWaterEtiquette(null)
+  const handleOpenToggleModal = (item: WaterEtiquette) => {
+    setToggleWaterEtiquette(item)
   }
 
-  function handleDelete() {
+  const closeDeleteModal = () => {
+    if (!deleteMutation.isPending) {
+      setDeleteWaterEtiquette(null)
+    }
+  }
+
+  const closeToggleModal = () => {
+    if (!toggleMutation.isPending) {
+      setToggleWaterEtiquette(null)
+    }
+  }
+
+  const handleDelete = () => {
     if (!deleteWaterEtiquette || deleteMutation.isPending) {
       return
     }
@@ -122,7 +117,7 @@ export default function WaterEtiquetteDataTable() {
     })
   }
 
-  function handleToggle() {
+  const handleToggle = () => {
     if (!toggleWaterEtiquette || toggleMutation.isPending) {
       return
     }
@@ -140,6 +135,10 @@ export default function WaterEtiquetteDataTable() {
     )
   }
 
+  const resetPage = () => {
+    pagination.setPage(1)
+  }
+
   const filters: FilterSelect[] = [
     {
       key: 'language',
@@ -148,7 +147,7 @@ export default function WaterEtiquetteDataTable() {
       defaultValue: 'all',
       onChange: (value) => {
         setLanguageFilter(value)
-        setPage(1)
+        resetPage()
       },
       options: [
         { label: 'Wszystkie języki', value: 'all' },
@@ -163,7 +162,7 @@ export default function WaterEtiquetteDataTable() {
       defaultValue: 'all',
       onChange: (value) => {
         setPublicationFilter(value)
-        setPage(1)
+        resetPage()
       },
       options: [
         { label: 'Wszystkie statusy', value: 'all' },
@@ -178,21 +177,22 @@ export default function WaterEtiquetteDataTable() {
       defaultValue: 'newest',
       onChange: (value) => {
         setSortOrder(value)
-        setPage(1)
+        resetPage()
       },
       options: [
+        { label: 'Najnowsze', value: 'newest' },
         { label: 'Nazwa A–Z', value: 'name-asc' },
         { label: 'Nazwa Z–A', value: 'name-desc' },
       ],
     },
   ]
 
-  function clearFilters() {
+  const clearFilters = () => {
     setSearchValue('')
     setLanguageFilter('all')
     setPublicationFilter('all')
     setSortOrder('newest')
-    setPage(1)
+    resetPage()
   }
 
   const filteredItems = useMemo(() => {
@@ -243,13 +243,7 @@ export default function WaterEtiquetteDataTable() {
     })
   }, [filteredItems, sortOrder])
 
-  const pageCount = Math.ceil(sortedItems.length / PAGE_SIZE)
-  const currentPage = Math.min(page, Math.max(pageCount, 1))
-
-  const visibleItems = sortedItems.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
-  )
+  const { visibleItems, ...pagination } = usePagination(sortedItems)
 
   if (isError && !data) {
     return (
@@ -283,56 +277,25 @@ export default function WaterEtiquetteDataTable() {
           width: '100%',
         }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2,
-            width: '100%',
-          }}
+        <PageToolbar
+          action={
+            <ButtonLink
+              to="/waterEtiquette/create"
+              variant="contained"
+            >
+              Dodaj poradę
+            </ButtonLink>
+          }
         >
-          <TextField
+          <SearchField
             value={searchValue}
-            onChange={(event) => {
-              setSearchValue(event.target.value)
-              setPage(1)
+            onChange={(value) => {
+              setSearchValue(value)
+              resetPage()
             }}
             placeholder="Szukaj po tytule lub opisie..."
-            sx={{
-              width: { xs: '100%', sm: '35%' },
-              '& .MuiOutlinedInput-root': {
-                height: 48,
-                borderRadius: 3,
-                backgroundColor: 'background.paper',
-              },
-            }}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon sx={{ color: 'text.secondary' }} />
-                  </InputAdornment>
-                ),
-              },
-            }}
           />
-
-          <ButtonLink
-            to="/waterEtiquette/create"
-            variant="contained"
-            startIcon={<AddIcon />}
-            sx={{
-              height: 48,
-              px: 2.5,
-              borderRadius: 2,
-              whiteSpace: 'nowrap',
-              textTransform: 'none',
-              flexShrink: 0,
-            }}
-          >
-            Dodaj poradę
-          </ButtonLink>
-        </Box>
+        </PageToolbar>
 
         <FiltersPanel
           filters={filters}
@@ -340,240 +303,61 @@ export default function WaterEtiquetteDataTable() {
           resultCount={sortedItems.length}
         />
 
-  
-        <Paper
-          elevation={0}
-          sx={{
-            width: '100%',
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 2,
-            overflow: 'hidden',
-            backgroundColor: 'background.paper',
-          }}
+        <ListSection
+          heading='Lista porad'
+          pagination={pagination}
+          emptyTitle={
+            allItems.length === 0
+              ? 'Brak porad'
+              : 'Brak wyników'
+          }
         >
-          <Box
-            sx={{
-              px: { xs: 2, sm: 3 },
-              py: 2.5,
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 2,
-            }}
-          >
-            <Box>
-              <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                Lista porad
-              </Typography>
-
-   
-            </Box>
-
-
-          </Box>
-
-          <Divider />
-
-          {allItems.length === 0 ? (
-            <Box sx={{ py: 7, px: 2, textAlign: 'center' }}>
-              <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
-                Brak porad
-              </Typography>
-
-              <Typography variant="body2" color="text.secondary">
-                Nie dodano jeszcze żadnych porad.
-              </Typography>
-            </Box>
-          ) : sortedItems.length === 0 ? (
-            <Box sx={{ py: 7, px: 2, textAlign: 'center' }}>
-              <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
-                Brak wyników
-              </Typography>
-
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ mb: 2 }}
-              >
-                Nie znaleziono porad spełniających wybrane kryteria.
-              </Typography>
-
-              <Button
-                variant="outlined"
-                onClick={clearFilters}
-                sx={{ textTransform: 'none' }}
-              >
-                Wyczyść filtry
-              </Button>
-            </Box>
-          ) : (
-            <Box>
-              {visibleItems.map((item, index) => (
-                <Box key={`${item.id}-${item.language}`}>
-                  <Box
-                    sx={{
-                      px: { xs: 2, sm: 3 },
-                      py: 2.5,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 2,
-                      transition: 'background-color 0.2s ease',
-                      '&:hover': {
-                        backgroundColor: 'rgba(93, 135, 255, 0.045)',
-                      },
-                    }}
-                  >
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography
-                        variant="h6"
-                        sx={{
-                          fontWeight: 750,
-                          fontSize: { xs: '1rem', sm: '1.15rem' },
-                          letterSpacing: '-0.3px',
-                          mb: 1,
-                          overflowWrap: 'anywhere',
-                          lineHeight: 1.35,
-                        }}
-                      >
-                        {item.title}
-                      </Typography>
-
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{
-                          mb: 1.5,
-                          whiteSpace: 'pre-line',
-                          overflowWrap: 'anywhere',
-                          lineHeight: 1.6,
-                        }}
-                      >
-                        {normalizeDescription(item.description)}
-                      </Typography>
-
-                      <Divider sx={{ mb: 1.2 }} />
-
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          flexWrap: 'wrap',
-                          gap: 0.8,
-                        }}
-                      >
-                        <Chip
-                          size="small"
-                          label={languageLabels[item.language] ?? item.language.toUpperCase()}
-                          variant="outlined"
-                          sx={{
-                            fontWeight: 700,
-                            bgcolor: 'transparent',
-                            color: 'secondary.main',
-                            borderColor: 'secondary.main',
-                          }}
-                        />
-
-                        <Chip
-                          size="small"
-                          label={item.isPublished ? 'Opublikowana' : 'Nieopublikowana'}
-                          variant="outlined"
-                          sx={{
-                            fontWeight: 600,
-                            bgcolor: 'transparent',
-                            color: item.isPublished
-                              ? 'success.main'
-                              : 'text.secondary',
-                            borderColor: item.isPublished
-                              ? 'success.main'
-                              : 'text.secondary',
-                          }}
-                        />
-                      </Box>
-                    </Box>
-
-                    <Box
+          {visibleItems.map((item) => (
+            <ItemCard
+              key={`${item.id}-${item.language}`}
+              title={item.title}
+              description={normalizeDescription(item.description)}
+              chips={
+                <>
+                  <Chip
+                    label={languageLabels[item.language] ?? item.language.toUpperCase()}
+                    size="small"
+                    variant="outlined"
                       sx={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 0.5,
-                        flexShrink: 0,
+                        fontWeight: 700,
+                        color: 'secondary.main',
+                        borderColor: 'secondary.main',
                       }}
-                    >
-                      <Tooltip title="Zmień status publikacji">
-                        <span>
-                          <IconButton
-                            size="small"
-                            disabled={isPending}
-                            onClick={() => setToggleWaterEtiquette(item)}
-                          >
-                            <VisibilityIcon
-                              sx={{
-                                color: item.isPublished
-                                  ? 'success.main'
-                                  : 'text.secondary',
-                              }}
-                            />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
+                  />
 
-                      <Tooltip title="Edytuj">
-                        <span>
-                          <IconButton
-                            size="small"
-                            disabled={isPending}
-                            onClick={() => handleUpdate(item.id)}
-                          >
-                            <EditIcon color="primary" />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-
-                      <Tooltip title="Usuń">
-                        <span>
-                          <IconButton
-                            size="small"
-                            disabled={isPending}
-                            onClick={() => setDeleteWaterEtiquette(item)}
-                          >
-                            <DeleteIcon color="error" />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                    </Box>
-                  </Box>
-
-                  {index !== visibleItems.length - 1 && <Divider />}
-                </Box>
-              ))}
-            </Box>
-          )}
-
-          {pageCount > 1 && (
-            <>
-              <Divider />
-
-              <Box
-                sx={{
-                  py: 2,
-                  px: 3,
-                  display: 'flex',
-                  justifyContent: 'center',
-                }}
-              >
-                <Pagination
-                  count={pageCount}
-                  page={currentPage}
-                  onChange={(_, value) => setPage(value)}
-                  color="primary"
-                  shape="rounded"
+                  <StatusChip
+                    label={
+                      item.isPublished
+                        ? 'Opublikowany'
+                        : 'Nieopublikowany'
+                    }
+                    color={
+                      item.isPublished
+                        ? 'success.main'
+                        : undefined
+                    }
+                  />
+                </>
+              }
+              actions={
+                <ItemActions
+                  isPublished={item.isPublished}
+                  disabled={isPending}
+                  onTogglePublication={() =>
+                    handleOpenToggleModal(item)
+                  }
+                  onEdit={() => handleUpdate(item.id)}
+                  onDelete={() => handleOpenDeleteModal(item)}
                 />
-              </Box>
-            </>
-          )}
-        </Paper>
+              }
+            />
+          ))}
+        </ListSection>
       </Box>
 
       <WaterEtiquetteTogglePublicationStatusModal

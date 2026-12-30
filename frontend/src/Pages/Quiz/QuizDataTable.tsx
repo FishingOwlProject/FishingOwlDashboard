@@ -14,22 +14,9 @@ import {
   Box,
   Button,
   Chip,
-  Divider,
-  IconButton,
-  Pagination,
-  Paper,
-  TextField,
-  Tooltip,
-  Typography,
-  InputAdornment,
 } from '@mui/material'
 
 import AddIcon from '@mui/icons-material/Add'
-import SearchIcon from '@mui/icons-material/Search'
-import DeleteIcon from '@mui/icons-material/Delete'
-import EditIcon from '@mui/icons-material/Edit'
-import VisibilityIcon from '@mui/icons-material/Visibility'
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 
 import {
   deleteEducationQuiz,
@@ -49,13 +36,20 @@ import { useAlert } from '../../Components/Alerts/useAlert'
 import BaseModal from '../../Components/Modal/BaseModal'
 
 import MaterialTogglePublicationStatusModal from '../Material/MaterialTogglePublicationStatusModal/MaterialTogglePublicationStatusModal'
+import { ButtonLink } from '../../Components/Links/ButtonLink'
+import { primaryActionSx } from '../../Components/Page/styles'
+import ListSection from '../../Components/Page/ListSection'
+import ItemCard from '../../Components/Page/ItemCard'
+import ItemActions from '../../Components/Page/ItemActions'
+import { usePagination } from '../../Components/Page/usePagination'
+import PageToolbar from '../../Components/Page/PageToolbar'
+import SearchField from '../../Components/Page/SearchField'
+import StatusChip from '../../Components/Page/StatusChip'
 
 const levelLabels: Record<string, string> = {
   beginner: 'Początkujący',
   advanced: 'Zaawansowany',
 }
-
-const PAGE_SIZE = 5
 
 const getCleanContent = (content?: string) => {
   return (
@@ -82,7 +76,6 @@ export default function QuizDataTable() {
   const [level, setLevel] = useState<'all' | QuizLevel>('all')
   const [publication, setPublication] = useState('all')
   const [sort, setSort] = useState('az')
-  const [page, setPage] = useState(1)
 
   const quizzes = useQuery({
     queryKey: educationQuizzesQueryKey,
@@ -204,24 +197,12 @@ export default function QuizDataTable() {
     return result
   }, [rows, search, level, publication, sort])
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredRows.length / PAGE_SIZE),
-  )
-
-  const visibleRows = filteredRows.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
-  )
-
-  const resetPage = () => setPage(1)
-
   const clearFilters = () => {
     setSearch('')
     setLevel('all')
     setPublication('all')
     setSort('az')
-    setPage(1)
+    resetPage()
   }
 
   const filters: FilterSelect[] = [
@@ -273,6 +254,31 @@ export default function QuizDataTable() {
     },
   ]
 
+  const {
+    visibleItems,
+    ...pagination
+  } = usePagination(filteredRows)
+
+  const resetPage = () => pagination.setPage(1)
+
+  const handleEdit = (quiz: EducationQuiz) => {
+    navigate({
+      to: '/quiz/$id/update',
+      params: {
+        id: String(quiz.id),
+      },
+    })
+  }
+
+  const handleOpenDeleteModal = (quiz: EducationQuiz) => {
+    setSelectedQuiz(quiz)
+  }
+
+  const handleOpenToggleModal = (quiz: EducationQuiz) => {
+    setToggleQuiz(quiz)
+  }
+  
+
   if (quizzes.isError) {
     return (
       <Alert severity="error">
@@ -291,67 +297,28 @@ export default function QuizDataTable() {
           width: '100%',
         }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: { xs: 'stretch', sm: 'center' },
-            flexDirection: { xs: 'column', sm: 'row' },
-            gap: 1.5,
-          }}
+       <PageToolbar
+          action={
+            <ButtonLink
+              to="/quiz/create"
+              variant="contained"
+              size="large"
+              startIcon={<AddIcon />}
+              sx={primaryActionSx}
+            >
+              Dodaj quiz
+            </ButtonLink>
+          }
         >
-          <TextField
-            sx={{
-              width: { xs: '100%', sm: '35%' },
-              '& .MuiOutlinedInput-root': {
-                height: 48,
-                borderRadius: 2,
-                backgroundColor: '#1F2937',
-                '& fieldset': {
-                  borderColor: '#475569',
-                },
-                '&:hover fieldset': {
-                  borderColor: 'primary.main',
-                },
-                '&.Mui-focused fieldset': {
-                  borderColor: 'primary.main',
-                },
-              },
-            }}
+          <SearchField
             value={search}
-            onChange={(event) => {
-              setSearch(event.target.value)
+            placeholder="Szukaj po tytule lub opisie quizu..."
+            onChange={(value) => {
+              setSearch(value)
               resetPage()
             }}
-            placeholder="Szukaj po tytule lub opisie quizu..."
-            size="medium"
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon sx={{ color: 'text.secondary' }} />
-                  </InputAdornment>
-                ),
-              },
-            }}
           />
-
-          <Button
-            variant="contained"
-            size="large"
-            startIcon={<AddIcon />}
-            onClick={() => navigate({ to: '/quiz/create' })}
-            sx={{
-              height: 48,
-              px: 2.5,
-              borderRadius: 2,
-              textTransform: 'none',
-              fontWeight: 650,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Dodaj quiz
-          </Button>
-        </Box>
+        </PageToolbar>
 
         <FiltersPanel
           filters={filters}
@@ -359,292 +326,62 @@ export default function QuizDataTable() {
           resultCount={filteredRows.length}
         />
 
-        <Paper
-          elevation={0}
-          sx={{
-            width: '100%',
-            overflow: 'hidden',
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 2,
-            backgroundColor: 'background.paper',
-          }}
+        <ListSection
+          heading="Lista quizów"
+          emptyTitle="Nie znaleziono żadnych quizów."
+          pagination={pagination}
         >
-          <Box
-            sx={{
-              px: { xs: 2, sm: 2.5 },
-              py: 2,
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 1,
-            }}
-          >
-            <Typography
-              variant="h6"
-              sx={{ fontWeight: 700 }}
-            >
-              Lista quizów
-            </Typography>
-
-          </Box>
-
-          <Divider />
-
-          <Box
-            sx={{
-              p: { xs: 1.5, sm: 2 },
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 1.5,
-              minHeight: 150,
-            }}
-          >
-            {quizzes.isPending ? (
-              <Box sx={{ py: 5, textAlign: 'center' }}>
-                <Typography color="text.secondary">
-                  Ładowanie quizów...
-                </Typography>
-              </Box>
-            ) : visibleRows.length === 0 ? (
-              <Box sx={{ py: 5, textAlign: 'center' }}>
-                <Typography
-                  variant="body1"
-                  sx={{
-                    fontWeight: 600,
-                    color: 'text.secondary',
-                  }}
-                >
-                  Nie znaleziono żadnych quizów.
-                </Typography>
-
-                <Typography
-                  variant="body2"
-                  color="text.disabled"
-                  sx={{ mt: 0.5 }}
-                >
-                  Zmień kryteria wyszukiwania lub wyczyść filtry.
-                </Typography>
-              </Box>
-            ) : (
-              visibleRows.map((quiz) => (
-                <Paper
-                  key={quiz.id}
-                  elevation={0}
-                  sx={{
-                    p: { xs: 1.75, sm: 2.25 },
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: 2,
-                    backgroundColor: '#1F2937',
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      borderColor: 'rgba(93, 135, 255, 0.55)',
-                      backgroundColor: '#243247',
-                      transform: 'translateY(-1px)',
-                    },
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      gap: 2,
-                    }}
-                  >
-
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography
-                        variant="subtitle1"
-                        sx={{
-                          fontWeight: 750,
-                          color: 'text.primary',
-                          overflowWrap: 'anywhere',
-                          mb: 0.75,
-                        }}
-                      >
-                        {quiz.title}
-                      </Typography>
-
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: 'text.secondary',
-                          lineHeight: 1.7,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 3,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                          overflowWrap: 'anywhere',
-                        }}
-                      >
-                        {getCleanContent(quiz.description)}
-                      </Typography>
-                    </Box>
-
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                        flexShrink: 0,
-                      }}
-                    >
-                      <Tooltip
-                        title={
-                          quiz.is_published
-                            ? 'Wycofaj publikację'
-                            : 'Opublikuj quiz'
-                        }
-                      >
-                        <span>
-                          <IconButton
-                            size="medium"
-                            disabled={isPending}
-                            onClick={() => setToggleQuiz(quiz)}
-                            sx={{
-                              color: quiz.is_published
-                                ? 'success.main'
-                                : 'text.secondary',
-                            }}
-                          >
-                            {quiz.is_published ? (
-                              <VisibilityIcon fontSize="medium" />
-                            ) : (
-                              <VisibilityOffIcon fontSize="medium" />
-                            )}
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-
-                      <Tooltip title="Edytuj quiz">
-                        <span>
-                          <IconButton
-                            size="medium"
-                            disabled={isPending}
-                            onClick={() =>
-                              navigate({
-                                to: '/quiz/$id/update',
-                                params: { id: String(quiz.id) },
-                              })
-                            }
-                            sx={{ color: 'primary.main' }}
-                          >
-                            <EditIcon fontSize="medium" />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-
-                      <Tooltip title="Usuń quiz">
-                        <span>
-                          <IconButton
-                            size="medium"
-                            disabled={isPending}
-                            onClick={() => setSelectedQuiz(quiz)}
-                            sx={{ color: 'error.main' }}
-                          >
-                            <DeleteIcon fontSize="medium" />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                    </Box>
-                  </Box>
-
-                  <Divider sx={{ my: 1.5, borderColor: 'divider' }} />
-
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: 1,
-                    }}
-                  >
-                    {quiz.levels?.map((item) => (
-                      <Chip
-                        key={item}
-                        size="small"
-                        label={levelLabels[item] ?? item}
-                        variant="outlined"
-                        sx={{
-                          fontWeight: 700,
-                          bgcolor: 'transparent',
-                          color: 'secondary.main',
-                          borderColor: 'secondary.main',
-                        }}
-                      />
-                    ))}
-
+          {visibleItems.map((quiz) => (
+            <ItemCard
+              key={quiz.id}
+              title={quiz.title}
+              description={getCleanContent(quiz.description)}
+              actions={
+                <ItemActions
+                  isPublished={quiz.is_published}
+                  disabled={isPending}
+                  onTogglePublication={() =>
+                    handleOpenToggleModal(quiz)
+                  }
+                  onEdit={() => handleEdit(quiz)}
+                  onDelete={() =>
+                    handleOpenDeleteModal(quiz)
+                  }
+                />
+              }
+              chips={
+                <>
+                  {quiz.levels?.map((item) => (
                     <Chip
+                      key={item}
                       size="small"
-                      label={
-                        quiz.is_published
-                          ? 'Opublikowany'
-                          : 'Nieopublikowany'
-                      }
                       variant="outlined"
+                      label={levelLabels[item] ?? item}
                       sx={{
-                        fontWeight: 600,
-                        bgcolor: 'transparent',
-                        color: quiz.is_published
-                          ? 'success.main'
-                          : 'text.secondary',
-                        borderColor: quiz.is_published
-                          ? 'success.main'
-                          : 'text.secondary',
+                        fontWeight: 700,
+                        color: 'secondary.main',
+                        borderColor: 'secondary.main',
                       }}
                     />
-                  </Box>
-                </Paper>
-              ))
-            )}
-          </Box>
+                  ))}
 
-          {filteredRows.length > 0 && (
-            <>
-              <Divider />
-
-              <Box
-                sx={{
-                  px: 2,
-                  py: 1.75,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 1.5,
-                }}
-              >
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                >
-                  Wyświetlono{' '}
-                  {Math.min(
-                    (page - 1) * PAGE_SIZE + 1,
-                    filteredRows.length,
-                  )}
-                  –
-                  {Math.min(
-                    page * PAGE_SIZE,
-                    filteredRows.length,
-                  )}{' '}
-                  z {filteredRows.length}
-                </Typography>
-
-                <Pagination
-                  count={totalPages}
-                  page={page}
-                  onChange={(_, value) => setPage(value)}
-                  color="primary"
-                  shape="rounded"
-                  size="medium"
-                />
-              </Box>
-            </>
-          )}
-        </Paper>
+                  <StatusChip
+                    label={
+                      quiz.is_published
+                        ? 'Opublikowane'
+                        : 'Nieopublikowane'
+                    }
+                    color={
+                      quiz.is_published
+                        ? 'success.main'
+                        : undefined
+                    }
+                  />
+                </>
+              }
+            />
+          ))}
+        </ListSection>
       </Box>
 
       <MaterialTogglePublicationStatusModal
