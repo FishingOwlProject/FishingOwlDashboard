@@ -46,7 +46,6 @@ export default function ArticlePreview({
   )
  
   return (
-    // Phone-sized frame
     <Box
       sx={{
         mt: 3,
@@ -63,7 +62,6 @@ export default function ArticlePreview({
         color: colors.text.main,
       }}
     >
-      {/* Visual only, there is nowhere to go back to in a preview */}
       <Typography sx={{ color: colors.primary, fontWeight: 600 }}>
         ← {back}
       </Typography>

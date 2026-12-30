@@ -16,6 +16,7 @@ import type {
   QuizOption,
   QuizQuestion,
 } from '../types/QuizOption'
+
 type UseQuizFormProps = {
   initial?: EducationQuizDetails
 }
@@ -236,8 +237,13 @@ export function useQuizForm({
     )
   }
 
+  // Pozwala zaznaczyć i odznaczyć każdy poziom niezależnie.
   function toggleLevel(level: QuizLevel) {
-    setLevels([level])
+    setLevels((previous) =>
+      previous.includes(level)
+        ? previous.filter((item) => item !== level)
+        : [...previous, level],
+    )
   }
 
   async function handleSubmit(
@@ -259,8 +265,8 @@ export function useQuizForm({
       return
     }
 
-    if (levels.length !== 1) {
-      setError('Wybierz jeden poziom trudności.')
+    if (levels.length === 0) {
+      setError('Wybierz przynajmniej jeden poziom trudności.')
       return
     }
 

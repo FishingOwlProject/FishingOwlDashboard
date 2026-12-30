@@ -8,51 +8,28 @@ import {
   MenuItem,
   FormControlLabel,
   Switch,
-  Paper,
 } from '@mui/material'
 
 import FormBase from '../../../../../Components/Form/FormBase'
 import TiptapContentEditor from '../../../../../Components/Form/FormFields/RichTextFormField'
+
 import { useArticleCreateForm } from './useArticleCreateForm'
+
 import CustomAlert from '../../../../../Components/Alerts/CustomAlert'
+
 import type { ArticleLanguage } from '../../../../../api/article/ArticleApiTypes'
 import type { ArticleCreateFormValues } from '../../../../../api/article/ArticleSchemas'
 import type { TiptapDocument } from '../../../../../types/TipTap'
+
 import ArticleTagsField from '../ArticleTagsField'
 
-const sectionSx = {
-  p: { xs: 2.5, sm: 3, lg: 3.5 },
-  border: '1px solid',
-  borderColor: '#111827',
-  borderRadius: 3,
-  bgcolor: '#111827',
-  boxShadow: '0 3px 12px rgba(0,0,0,0.15)',
-  minWidth: 0,
-  boxSizing: 'border-box',
-}
-
-const inputSx = {
-  width: '100%',
-  '& .MuiOutlinedInput-root': {
-    borderRadius: 2,
-    bgcolor: '#1F2937',
-    '& fieldset': {
-      borderColor: '#475569',
-    },
-    '&:hover fieldset': {
-      borderColor: '#5D87FF',
-    },
-    '&.Mui-focused fieldset': {
-      borderColor: '#5D87FF',
-    },
-  },
-  '& .MuiInputLabel-root': {
-    color: '#B8C5D8',
-  },
-  '& .MuiInputBase-input': {
-    color: '#E5E7EB',
-  },
-}
+import {
+  formSectionSx,
+  formSectionHeaderSx,
+  formTitleSx,
+  formDescriptionSx,
+  formInputSx,
+} from '../../../../../formStyles'
 
 const emptyDocument: TiptapDocument = {
   type: 'doc',
@@ -99,19 +76,19 @@ export default function ArticleCreateForm() {
             pb: 2,
           }}
         >
+
           <Box>
             <Typography
               variant="h4"
-              sx={{
-                fontWeight: 800,
-                letterSpacing: '-0.8px',
-                mb: 0.75,
-              }}
+              sx={formTitleSx}
             >
               Nowy artykuł
             </Typography>
 
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              sx={formDescriptionSx}
+            >
               Uzupełnij informacje i treść artykułu.
             </Typography>
           </Box>
@@ -128,14 +105,19 @@ export default function ArticleCreateForm() {
               width: '100%',
             }}
           >
-    
-            <Paper elevation={0} sx={sectionSx}>
-              <Box sx={{ mb: 2.5 }}>
-                <Typography variant="h5" sx={{ fontWeight: 750, mb: 0.75  }}>
+            <Box sx={formSectionSx}>
+              <Box sx={formSectionHeaderSx}>
+                <Typography
+                  variant="h5"
+                  sx={{ fontWeight: 750, mb: 0.75 }}
+                >
                   Informacje o artykule
                 </Typography>
 
-                <Typography variant="body2" color="text.secondary">
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                >
                   Ustaw podstawowe informacje i publikację.
                 </Typography>
               </Box>
@@ -153,7 +135,7 @@ export default function ArticleCreateForm() {
                   value={title}
                   disabled={mutation.isPending}
                   onChange={(event) => setTitle(event.target.value)}
-                  sx={inputSx}
+                  sx={formInputSx}
                 />
 
                 <TextField
@@ -168,7 +150,7 @@ export default function ArticleCreateForm() {
                     setLanguage(value)
                     setTags([])
                   }}
-                  sx={inputSx}
+                  sx={formInputSx}
                 >
                   <MenuItem value="pl">Polski</MenuItem>
                   <MenuItem value="en">Angielski</MenuItem>
@@ -211,11 +193,17 @@ export default function ArticleCreateForm() {
                     }
                     label={
                       <Box>
-                        <Typography variant="body2" sx={{ fontWeight: 650 }}>
+                        <Typography
+                          variant="body2"
+                          sx={{ fontWeight: 650 }}
+                        >
                           Opublikuj artykuł
                         </Typography>
 
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                        >
                           Artykuł będzie dostępny dla użytkowników.
                         </Typography>
                       </Box>
@@ -223,24 +211,28 @@ export default function ArticleCreateForm() {
                   />
                 </Box>
               </Box>
-            </Paper>
+            </Box>
 
-            {/* PRAWA SEKCJA */}
-            <Paper
-              elevation={0}
+            <Box
               sx={{
-                ...sectionSx,
+                ...formSectionSx,
                 display: 'flex',
                 flexDirection: 'column',
                 alignSelf: 'start',
               }}
             >
-              <Box sx={{ mb: 2.5 }}>
-                <Typography variant="h6" sx={{ fontWeight: 750 }}>
+              <Box sx={formSectionHeaderSx}>
+                <Typography
+                  variant="h6"
+                  sx={{ fontWeight: 750 }}
+                >
                   Treść artykułu
                 </Typography>
 
-                <Typography variant="body2" color="text.secondary">
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                >
                   Przygotuj treść, którą zobaczą czytelnicy.
                 </Typography>
               </Box>
@@ -249,7 +241,7 @@ export default function ArticleCreateForm() {
                 value={content}
                 onChange={setContent}
               />
-            </Paper>
+            </Box>
           </Box>
         </Box>
       </FormBase>

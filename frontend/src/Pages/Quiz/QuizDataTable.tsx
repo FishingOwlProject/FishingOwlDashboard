@@ -291,7 +291,6 @@ export default function QuizDataTable() {
           width: '100%',
         }}
       >
-        {/* WYSZUKIWARKA I DODAWANIE */}
         <Box
           sx={{
             display: 'flex',
@@ -354,14 +353,12 @@ export default function QuizDataTable() {
           </Button>
         </Box>
 
-        {/* FILTRY */}
         <FiltersPanel
           filters={filters}
           onClear={clearFilters}
           resultCount={filteredRows.length}
         />
 
-        {/* LISTA QUIZÓW */}
         <Paper
           elevation={0}
           sx={{
@@ -390,15 +387,6 @@ export default function QuizDataTable() {
               Lista quizów
             </Typography>
 
-            <Chip
-              label={filteredRows.length}
-              size="small"
-              sx={{
-                fontWeight: 700,
-                bgcolor: 'rgba(93, 135, 255, 0.14)',
-                color: 'primary.light',
-              }}
-            />
           </Box>
 
           <Divider />
@@ -465,7 +453,7 @@ export default function QuizDataTable() {
                       gap: 2,
                     }}
                   >
-                    {/* INFORMACJE O QUIZIE */}
+
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography
                         variant="subtitle1"
@@ -495,7 +483,6 @@ export default function QuizDataTable() {
                       </Typography>
                     </Box>
 
-                    {/* IKONY AKCJI */}
                     <Box
                       sx={{
                         display: 'flex',
@@ -566,7 +553,6 @@ export default function QuizDataTable() {
 
                   <Divider sx={{ my: 1.5, borderColor: 'divider' }} />
 
-                  {/* POZIOMY I PUBLIKACJA */}
                   <Box
                     sx={{
                       display: 'flex',
@@ -661,7 +647,6 @@ export default function QuizDataTable() {
         </Paper>
       </Box>
 
-      {/* MODAL PUBLIKACJI */}
       <MaterialTogglePublicationStatusModal
         open={Boolean(toggleQuiz)}
         materialName={toggleQuiz?.title ?? ''}
@@ -678,7 +663,6 @@ export default function QuizDataTable() {
         }}
       />
 
-      {/* MODAL USUWANIA */}
       <BaseModal
         open={Boolean(selectedQuiz)}
         handleClose={() => {

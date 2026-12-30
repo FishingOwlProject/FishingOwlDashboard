@@ -414,14 +414,13 @@ export default function FishDataTable() {
           </Button>
         </Box>
 
-        {/* FILTRY */}
         <FiltersPanel
           filters={filters}
           onClear={clearFilters}
           resultCount={filteredRows.length}
         />
 
-        {/* LISTA RYB */}
+    
         <Paper
           elevation={0}
           sx={{
@@ -450,15 +449,7 @@ export default function FishDataTable() {
               Lista ryb
             </Typography>
 
-            <Chip
-              label={filteredRows.length}
-              size="small"
-              sx={{
-                fontWeight: 700,
-                bgcolor: 'rgba(93, 135, 255, 0.14)',
-                color: 'primary.light',
-              }}
-            />
+
           </Box>
 
           <Divider />

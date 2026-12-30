@@ -28,17 +28,17 @@ import FishPreviewModal from '../../Pages/Fish/components/Preview/FishPreviewMod
 const sectionSx = {
   p: { xs: 2, sm: 2.5, lg: 3 },
   border: '1px solid',
-  borderColor: 'divider',
+  borderColor: '#111827',
   borderRadius: 3,
-  bgcolor: 'background.paper',
-  boxShadow: '0 2px 12px rgba(0,0,0,0.025)',
+  bgcolor: '#111827',
+  boxShadow: '0 2px 12px rgba(197, 11, 11, 0.03)',
   minWidth: 0,
 }
 
 const inputSx = {
   '& .MuiOutlinedInput-root': {
     borderRadius: 2,
-    bgcolor: 'background.default',
+    bgcolor: 'background.paper',
   },
 }
 

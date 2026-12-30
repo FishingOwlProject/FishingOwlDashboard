@@ -1,4 +1,3 @@
-
 import {
   Box,
   Checkbox,
@@ -51,7 +50,7 @@ export default function QuizSettings({
         </Typography>
 
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          Wybierz jeden poziom trudności.
+          Możesz wybrać jeden lub oba poziomy trudności.
         </Typography>
 
         <Box
