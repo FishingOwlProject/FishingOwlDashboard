@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth import REQUIRE_AUTH
 from db import get_db
 from enums import Language, PublicationStatus
 from schemas.article.article import (
@@ -84,7 +85,7 @@ async def get_article(
 @router.post(
     "",
     response_model=ArticleResponse,
-    status_code=status.HTTP_201_CREATED,
+    dependencies=REQUIRE_AUTH
 )
 async def create_new_article(
     article_data: ArticleCreateRequest,
@@ -96,7 +97,11 @@ async def create_new_article(
     )
 
 
-@router.put("/{id}", response_model=ArticleResponse)
+@router.put(
+    "/{id}", 
+    response_model=ArticleResponse,
+    dependencies=REQUIRE_AUTH
+)
 async def update_existing_article(
     id: int,
     article_data: ArticleUpdateRequest,
@@ -120,6 +125,7 @@ async def update_existing_article(
 @router.patch(
     "/{id}/publication",
     response_model=ArticleResponse,
+    dependencies=REQUIRE_AUTH
 )
 async def update_publicationStatus(
     id: int,
@@ -142,6 +148,7 @@ async def update_publicationStatus(
 @router.delete(
     "/{id}",
     status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=REQUIRE_AUTH
 )
 async def remove_article(
     id: int,

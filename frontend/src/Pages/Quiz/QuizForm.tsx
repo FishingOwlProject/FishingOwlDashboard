@@ -56,6 +56,7 @@ export default function QuizForm({ initial }: QuizFormProps) {
       onSubmit={handleSubmit}
       loading={pending}
       buttonText={isEditing ? 'Zapisz zmiany' : 'Utwórz quiz'}
+      cancelTo={isEditing ? '/quiz' : undefined}
       useMultipartFormData={false}
     >
       <Box

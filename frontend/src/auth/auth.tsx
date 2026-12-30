@@ -17,6 +17,7 @@ import CustomAlert from '../Components/Alerts/CustomAlert'
 import { logoutUser, refreshToken, validateToken } from '../api/user/tokenApi'
 import { loginUser, type AuthUser } from '../Api/user/loginUser'
 import type { UserLogin } from '../Api/user/userSchema'
+import { onSessionExpired, renewSession, setAccessToken } from '../api/authFetch'
 
 const TOKEN_KEY = 'auth-token'
 
@@ -97,73 +98,23 @@ export function AuthProvider({
           return
         }
 
-        localStorage.removeItem(TOKEN_KEY)
-        setUser(null)
-      } catch {
-        if (isCurrentSession()) {
-          console.error(
-            'Nie udało się zweryfikować sesji.',
-          )
+    renewSession()
+      .then((session) => {
+        if (session) setUser(session.user)
+      })
+      .catch(() => console.error('Nie udało się zweryfikować sesji.'))
+      .finally(() => setIsLoading(false))
 
-          setUser(null)
-        }
-      } finally {
-        checking = false
-
-        if (isCurrentSession()) {
-          setIsLoading(false)
-        }
-      }
-    }
-
-    void checkAuthentication()
-
-    const interval = window.setInterval(() => {
-      if (localStorage.getItem(TOKEN_KEY)) {
-        void checkAuthentication()
-      }
-    }, 60_000)
-
-    const handleFocus = () => {
-      void checkAuthentication()
-    }
-
-    window.addEventListener('focus', handleFocus)
-
-    return () => {
-      active = false
-
-      window.clearInterval(interval)
-
-      window.removeEventListener(
-        'focus',
-        handleFocus,
-      )
-    }
   }, [])
 
   const login = async (credentials: UserLogin) => {
-    const version = ++sessionVersion.current
-
     const response = await loginUser(credentials)
-
-    if (version !== sessionVersion.current) {
-      return
-    }
-
-    localStorage.setItem(
-      TOKEN_KEY,
-      response.access_token,
-    )
-
+    setAccessToken(response.access_token)
     setUser(response.user)
   }
 
   const logout = () => {
-    sessionVersion.current += 1
-
-    localStorage.removeItem(TOKEN_KEY)
-
+    setAccessToken(null)
     setUser(null)
 
     setLogoutAlert(true)

@@ -1,4 +1,4 @@
-import { getApiUrl } from '../../Api/getApiUrl'
+import { authFetch } from '../../Api/authFetch'
 import { fishToFormData } from '../../Api/fish/fishToFormData'
 import { fishSchema } from '../../Api/fish/fishSchema'
 
@@ -13,7 +13,7 @@ import {
   type SavedVersions,
 } from './fishFormTypes'
 
-const url = getApiUrl() + '/api/v1/fish'
+const path = '/api/v1/fish'
 
 async function readFish(
   response: Response,
@@ -46,8 +46,8 @@ export async function fetchVersions(
 ): Promise<SavedVersions> {
   const [pl, en] = await Promise.all(
     languages.map(async (lang) => {
-      const response = await fetch(
-        `${url}/${id}?language=${lang}&publicationStatus=all`,
+      const response = await authFetch(
+        `${path}/admin/${id}?language=${lang}`,
       )
 
       if (response.status === 404) {
@@ -123,8 +123,8 @@ export async function saveVersions(
     let response: Response
 
     if (id !== undefined && !current) {
-      response = await fetch(
-        `${url}/${id}/fishTranslation`,
+      response = await authFetch(
+        `${path}/${id}/fishTranslation`,
         {
           method: 'POST',
           headers: {
@@ -149,8 +149,8 @@ export async function saveVersions(
             : values.image_file,
       }
 
-      response = await fetch(
-        current ? `${url}/${current.id}` : url,
+      response = await authFetch(
+        current ? `${path}/${current.id}` : path,
         {
           method: current ? 'PUT' : 'POST',
           body: fishToFormData(payload),

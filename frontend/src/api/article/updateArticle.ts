@@ -1,4 +1,4 @@
-import { getApiUrl } from "../../Api/getApiUrl"
+import { authFetch } from "../authFetch"
 import type { ArticleApiResponse, ArticleUpdateRequest } from "./ArticleApiTypes"
 
 export const updateArticle = async (
@@ -6,9 +6,10 @@ export const updateArticle = async (
   articleData: ArticleUpdateRequest,
 ): Promise<ArticleApiResponse> => {
 
-  const endpoint = `${getApiUrl()}/api/v1/articles/${id}`
+  const endpoint = `/api/v1/articles/${id}`
   const requestData = JSON.stringify(articleData)
-  const response = await fetch(endpoint, {
+  
+  const response = await authFetch(endpoint, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json'

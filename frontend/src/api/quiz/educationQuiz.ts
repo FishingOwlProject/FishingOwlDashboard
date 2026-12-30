@@ -1,5 +1,5 @@
-
-import { getApiUrl } from '../../Api/getApiUrl'
+import { authFetch } from '../../Api/authFetch'
+import { ensureSessionOk } from '../ensureSessionOk'
 
 export type QuizLevel = 'beginner' | 'advanced'
 
@@ -14,7 +14,7 @@ export type EducationQuiz = {
   file_url: string | null
   duration_minutes: number | null
   levels: QuizLevel[]
-  is_favorite: boolean
+  created_at: string | null
 }
 
 export type EducationQuizOption = {
@@ -64,118 +64,50 @@ export const educationQuizzesQueryKey = [
   'education-quizzes',
 ] as const
 
-const quizzesUrl =
-  `${getApiUrl()}/api/v1/education-materials`
+const quizzesPath = '/api/v1/education-materials'
 
-function getAuthHeaders() {
-  const token = localStorage.getItem('auth-token')
+const jsonRequest = (method: 'POST' | 'PUT' | 'PATCH', data: unknown): RequestInit => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(data),
+})
 
-  if (!token) {
-    throw new Error(
-      'Sesja wygasła. Zaloguj się ponownie.',
-    )
-  }
-
-  return {
-    Authorization: `Bearer ${token}`,
-  }
-}
-
-export async function fetchEducationQuizzes():
-Promise<EducationQuiz[]> {
-  const response = await fetch(
-    `${quizzesUrl}/admin/quizzes?language=pl`,
-    {
-      headers: getAuthHeaders(),
-    },
-  )
-
-  if (!response.ok) {
-    throw new Error(
-      'Nie udało się pobrać listy quizów.',
-    )
-  }
+export async function fetchEducationQuizzes(): Promise<EducationQuiz[]> {
+  const response = await authFetch(`${quizzesPath}/admin/quizzes?language=pl`)
+  await ensureSessionOk(response, 'Nie udało się pobrać listy quizów.')
 
   return response.json()
 }
 
-export async function fetchEducationQuiz(
-  id: number,
-): Promise<EducationQuizDetails> {
-  const response = await fetch(
-    `${quizzesUrl}/admin/quizzes/${id}`,
-    {
-      headers: getAuthHeaders(),
-    },
-  )
-
-  if (!response.ok) {
-    throw new Error(
-      'Nie udało się pobrać szczegółów quizu.',
-    )
-  }
+export async function fetchEducationQuiz(id: number): Promise<EducationQuizDetails> {
+  const response = await authFetch(`${quizzesPath}/admin/quizzes/${id}`)
+  await ensureSessionOk(response, 'Nie udało się pobrać szczegółów quizu.')
 
   return response.json()
+}
+
+export async function createEducationQuiz(data: EducationQuizInput): Promise<void> {
+  const response = await authFetch(`${quizzesPath}/quiz`, jsonRequest('POST', data))
+  await ensureSessionOk(response, 'Nie udało się utworzyć quizu.')
 }
 
 export async function updateEducationQuiz(
   id: number,
   data: EducationQuizInput,
 ): Promise<void> {
-  const response = await fetch(`${quizzesUrl}/${id}/quiz`, {
-    method: 'PUT',
-    headers: {
-      ...getAuthHeaders(),
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  })
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => null)
-
-    let message = 'Nie udało się zaktualizować quizu.'
-
-    if (typeof errorData?.detail === 'string') {
-      message = errorData.detail
-    } else if (Array.isArray(errorData?.detail)) {
-      message = errorData.detail
-        .map((item: { msg?: string; loc?: (string | number)[] }) =>
-          `${item.loc?.join('.') ?? 'Pole'}: ${item.msg ?? 'Nieprawidłowa wartość'}`,
-        )
-        .join('\n')
-    }
-
-    throw new Error(message)
-  }
+  const response = await authFetch(`${quizzesPath}/${id}/quiz`, jsonRequest('PUT', data))
+  await ensureSessionOk(response, 'Nie udało się zaktualizować quizu.')
 }
+
 export async function updateEducationQuizPublicationStatus(
   id: number,
   is_published: boolean,
 ): Promise<{ id: number; is_published: boolean }> {
-  const response = await fetch(
-    `${quizzesUrl}/${id}/publication`,
-    {
-      method: 'PATCH',
-      headers: {
-        ...getAuthHeaders(),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        is_published,
-      }),
-    },
+  const response = await authFetch(
+    `${quizzesPath}/${id}/publication`,
+    jsonRequest('PATCH', { is_published }),
   )
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => null)
-
-    throw new Error(
-      typeof errorData?.detail === 'string'
-        ? errorData.detail
-        : 'Nie udało się zmienić statusu publikacji quizu.',
-    )
-  }
+  await ensureSessionOk(response, 'Nie udało się zmienić statusu publikacji quizu.')
 
   return response.json()
 }
@@ -183,54 +115,8 @@ export async function updateEducationQuizPublicationStatus(
 export async function deleteEducationQuiz(
   id: number,
 ): Promise<{ id: number; file_cleanup_failed: boolean }> {
-  const response = await fetch(
-    `${quizzesUrl}/${id}`,
-    {
-      method: 'DELETE',
-      headers: getAuthHeaders(),
-    },
-  )
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => null)
-
-    throw new Error(
-      typeof errorData?.detail === 'string'
-        ? errorData.detail
-        : 'Nie udało się usunąć quizu.',
-    )
-  }
+  const response = await authFetch(`${quizzesPath}/${id}`, { method: 'DELETE' })
+  await ensureSessionOk(response, 'Nie udało się usunąć quizu.')
 
   return response.json()
-}
-
-export async function createEducationQuiz(
-  data: EducationQuizInput,
-): Promise<void> {
-  const response = await fetch(`${quizzesUrl}/quiz`, {
-    method: 'POST',
-    headers: {
-      ...getAuthHeaders(),
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  })
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => null)
-
-    let message = 'Nie udało się utworzyć quizu.'
-
-    if (typeof errorData?.detail === 'string') {
-      message = errorData.detail
-    } else if (Array.isArray(errorData?.detail)) {
-      message = errorData.detail
-        .map((item: { msg?: string; loc?: (string | number)[] }) =>
-          `${item.loc?.join('.') ?? 'Pole'}: ${item.msg ?? 'Nieprawidłowa wartość'}`,
-        )
-        .join('\n')
-    }
-
-    throw new Error(message)
-  }
 }

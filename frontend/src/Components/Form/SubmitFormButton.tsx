@@ -1,30 +1,29 @@
-import { Button } from "@mui/material"
+import { Button } from '@mui/material'
 
 type SubmitFormButtonProps = {
   loading: boolean
   text?: string
 }
 
-export default function SubmitFormButton ({
+export default function SubmitFormButton({
   loading = false,
-  text
+  text,
 }: SubmitFormButtonProps) {
   return (
     <Button
-      variant='contained'
-      type='submit'
-      size='large'
+      variant="contained"
+      type="submit"
+      size="large"
       loading={loading}
-      loadingPosition='start'
+      loadingPosition="start"
+      disabled={loading}
       sx={{
-        alignSelf: 'flex-start',
+        borderRadius: 2,
+        px: 3,
+        fontWeight: 650,
       }}
     >
-      {
-        text
-        ? text
-        : 'Zapisz'
-      }
+      {text ?? 'Zapisz'}
     </Button>
-  )     
+  )
 }

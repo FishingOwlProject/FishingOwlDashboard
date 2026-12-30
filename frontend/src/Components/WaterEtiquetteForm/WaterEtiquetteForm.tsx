@@ -37,12 +37,14 @@ export const WaterEtiquetteForm = withForm({
   props: {
     loading: false,
     buttonText: '',
+    isEditing: false,
   },
 
   render: function WaterEtiquetteFields({
     form,
     loading,
     buttonText,
+    isEditing,
   }) {
     const {
       open,
@@ -56,6 +58,7 @@ export const WaterEtiquetteForm = withForm({
           form={form}
           loading={loading}
           buttonText={buttonText}
+          cancelTo={isEditing ? '/waterEtiquette' : undefined}
           useMultipartFormData={false}
         >
           <Box
@@ -76,7 +79,7 @@ export const WaterEtiquetteForm = withForm({
                   mb: 0.75,
                 }}
               >
-                Nowa porada
+                {isEditing ? 'Edytuj poradę' : 'Nowa porada'}
               </Typography>
 
               <Typography variant="body2" color="text.secondary">

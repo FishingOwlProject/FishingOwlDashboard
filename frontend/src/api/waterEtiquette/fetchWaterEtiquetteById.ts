@@ -1,12 +1,14 @@
-import { getApiUrl } from '../getApiUrl'
+import { authFetch } from '../authFetch'
 import { waterEtiquetteSchema, type WaterEtiquette } from './waterEtiquetteSchema'
 
 export const fetchWaterEtiquetteById = async (
   waterEtiquetteId: number,
   language: WaterEtiquette['language'],
 ): Promise<WaterEtiquette | null> => {
-  const response = await fetch(
-    `${getApiUrl()}/api/v1/waterEtiquette/${waterEtiquetteId}?language=${language}&publication_status=all`
+  const endpoint = `/api/v1/waterEtiquette/admin/${waterEtiquetteId}?language=${language}`
+  
+  const response = await authFetch(
+    endpoint
   )
 
   if (response.status === 404) {

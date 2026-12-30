@@ -1,12 +1,14 @@
 import type { Language } from '../../hooks/useLanguage'
-import { getApiUrl } from '../getApiUrl'
+import { authFetch } from '../authFetch'
 import { waterEtiquetteSchema, type WaterEtiquette } from './waterEtiquetteSchema'
 
 export const fetchWaterEtiquette = async (
   language: Language,
 ): Promise<WaterEtiquette[]> => {
-  const response = await fetch(
-    `${getApiUrl()}/api/v1/waterEtiquette?language=${language}&publication_status=all`
+  const endpoint = `/api/v1/waterEtiquette/admin?language=${language}`
+  
+  const response = await authFetch(
+    endpoint
   )
 
   if (!response.ok) {
