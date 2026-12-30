@@ -119,7 +119,7 @@ export const theme = createTheme(
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
-            borderRadius: 8,
+            borderRadius: 4,
             '& .MuiOutlinedInput-notchedOutline': {
               borderColor: '#4B5563',
             },

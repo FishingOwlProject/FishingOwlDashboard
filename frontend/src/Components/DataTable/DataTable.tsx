@@ -26,7 +26,7 @@ export default function DataTable({
         overflow: 'hidden',
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: 3,
+        borderRadius: 2,
         backgroundColor: 'background.paper',
       }}
     >

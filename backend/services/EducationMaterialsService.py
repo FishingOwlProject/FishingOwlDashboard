@@ -121,6 +121,11 @@ def serialize_material(
         "id": material.id,
         "type": material.material_type,
         "is_published": material.is_published,
+        "created_at": (
+            material.created_at.isoformat()
+            if material.created_at
+            else None
+        ),
         "title": translation.title,
         "description": translation.description,
         "image_url": material.image_url,

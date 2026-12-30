@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod'
 import type { Language } from '../hooks/useLanguage'
-import { getApiUrl } from './getApiUrl'
+import { getApiUrl } from '../Api/getApiUrl'
 
 export type FishingLanguage = 'pl' | 'en'
 

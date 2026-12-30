@@ -1,4 +1,4 @@
-import { getApiUrl } from '../getApiUrl'
+import { getApiUrl } from '../../Api/getApiUrl'
 
 export type MaterialType = 'pdf' | 'video'
 
@@ -12,6 +12,7 @@ export type MaterialFile = {
   file_url: string
   levels: MaterialLevel[]
   is_published: boolean
+  created_at: string
 }
 
 export type MaterialVersions = {

@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query"
-import type { UserLogin } from "../../../api/user/userSchema"
 import type { AuthState } from "../../../auth/auth"
 import type { UseNavigateResult } from "@tanstack/react-router"
+import type { UserLogin } from "../../../Api/user/userSchema"
 
 export const useUserLoginMutation = (auth: AuthState, navigate: UseNavigateResult<"/login">) => {
   const mutation = useMutation({

@@ -1,5 +1,6 @@
 import type { Language } from "../../hooks/useLanguage"
-import { getApiUrl } from "../getApiUrl"
+import { getApiUrl } from "../../Api/getApiUrl"
+
 import type { FishResponse } from "./fishSchema"
 
 export const fetchFish = async (language: Language): Promise<FishResponse[]> => {

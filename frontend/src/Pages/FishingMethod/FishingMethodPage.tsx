@@ -1,5 +1,13 @@
-import AddIcon from '@mui/icons-material/Add'
-import { Box, Button, Typography } from '@mui/material'
+
+import { useState } from 'react'
+
+import {
+  Box,
+  Tab,
+  Tabs,
+  Typography,
+} from '@mui/material'
+
 import { useNavigate } from '@tanstack/react-router'
 
 import type { FishingEntityType } from './FishingTable/useFishingActions'
@@ -13,6 +21,8 @@ import {
 export default function FishingMethodPage() {
   const navigate = useNavigate()
 
+  const [activeTab, setActiveTab] = useState<FishingEntityType>('method')
+
   const handleEdit = (
     type: FishingEntityType,
     id: number,
@@ -25,6 +35,13 @@ export default function FishingMethodPage() {
       search: {
         type,
       },
+    })
+  }
+
+  const handleCreate = (type: FishingEntityType) => {
+    navigate({
+      to: '/fishingMethod/create',
+      search: { type },
     })
   }
 
@@ -64,139 +81,112 @@ export default function FishingMethodPage() {
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 5,
+        gap: 3,
         width: '100%',
       }}
     >
-      {/* Metody połowu */}
+      {/* NAGŁÓWEK */}
+      <Box>
+        <Typography
+          variant="h4"
+          sx={{
+            fontWeight: 800,
+            letterSpacing: '-0.7px',
+            mb: 0.5,
+          }}
+        >
+          Zarządzanie metodami połowu
+        </Typography>
+
+        <Typography variant="body2" color="text.secondary">
+          Dodawaj, edytuj i zarządzaj metodami oraz podmetodami połowu.
+        </Typography>
+      </Box>
+
+      {/* PRZEŁĄCZNIK */}
       <Box
         sx={{
           display: 'flex',
-          flexDirection: 'column',
-          gap: 3,
-          width: '100%',
+          gap: 1,
+          p: 0.75,
+          borderRadius: 2,
+          backgroundColor: '#1F2937',
+          width: 'fit-content',
+          maxWidth: '100%',
         }}
       >
         <Box
+          onClick={() => setActiveTab('method')}
           sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: { xs: 'flex-start', sm: 'center' },
-            flexDirection: { xs: 'column', sm: 'row' },
-            gap: 2,
+            px: 3,
+            py: 1.25,
+            borderRadius: 1.5,
+            cursor: 'pointer',
+            backgroundColor:
+              activeTab === 'method' ? '#5D87FF' : 'transparent',
+            color:
+              activeTab === 'method' ? '#FFFFFF' : '#9CA3AF',
+            fontWeight: 650,
+            textAlign: 'center',
+            transition: 'all 0.2s ease',
+            '&:hover': {
+              backgroundColor:
+                activeTab === 'method' ? '#5D87FF' : '#273449',
+            },
           }}
         >
-          <Box>
-            <Typography
-              variant="h4"
-              sx={{
-                fontWeight: 800,
-                letterSpacing: '-0.7px',
-                mb: 0.5,
-              }}
-            >
-              Zarządzanie metodami połowu
-            </Typography>
-
-            <Typography variant="body2" color="text.secondary">
-              Dodawaj i zarządzaj metodami połowu.
-            </Typography>
-          </Box>
-
-          <Button
-            variant="contained"
-            size="large"
-            startIcon={<AddIcon />}
-            onClick={() =>
-              navigate({
-                to: '/fishingMethod/create',
-                search: { type: 'method' },
-              })
-            }
-            sx={{
-              borderRadius: 2,
-              textTransform: 'none',
-              fontWeight: 650,
-              px: 2.5,
-              py: 1.2,
-              width: 'fit-content',
-            }}
-          >
-            Dodaj metodę połowu
-          </Button>
+          Metody połowu
         </Box>
 
+        <Box
+          onClick={() => setActiveTab('technique')}
+          sx={{
+            px: 3,
+            py: 1.25,
+            borderRadius: 1.5,
+            cursor: 'pointer',
+            backgroundColor:
+              activeTab === 'technique' ? '#5D87FF' : 'transparent',
+            color:
+              activeTab === 'technique' ? '#FFFFFF' : '#9CA3AF',
+            fontWeight: 650,
+            textAlign: 'center',
+            transition: 'all 0.2s ease',
+            '&:hover': {
+              backgroundColor:
+                activeTab === 'technique' ? '#5D87FF' : '#273449',
+            },
+          }}
+        >
+          Podmetody połowu
+        </Box>
+      </Box>
+
+      {/* LISTA METOD */}
+      <Box
+        sx={{
+          display: activeTab === 'method' ? 'block' : 'none',
+        }}
+      >
         <FishingDataTable
           type="method"
-          onEdit={(id) => handleEdit('method', id)}
           rows={methods}
           isLoading={methodsQuery.isLoading}
           isError={methodsQuery.isError}
           errorMessage="Nie udało się pobrać metod połowu."
+          onEdit={(id) => handleEdit('method', id)}
+          onCreate={() => handleCreate('method')}
         />
       </Box>
 
-      {/* Podmetody połowu */}
+      {/* LISTA PODMETOD */}
       <Box
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 3,
-          width: '100%',
+          display: activeTab === 'technique' ? 'block' : 'none',
         }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: { xs: 'flex-start', sm: 'center' },
-            flexDirection: { xs: 'column', sm: 'row' },
-            gap: 2,
-          }}
-        >
-          <Box>
-            <Typography
-              variant="h4"
-              sx={{
-                fontWeight: 800,
-                letterSpacing: '-0.7px',
-                mb: 0.5,
-              }}
-            >
-              Zarządzanie podmetodami połowu
-            </Typography>
-
-            <Typography variant="body2" color="text.secondary">
-              Dodawaj i zarządzaj podmetodami przypisanymi do metod połowu.
-            </Typography>
-          </Box>
-
-          <Button
-            variant="contained"
-            size="large"
-            startIcon={<AddIcon />}
-            onClick={() =>
-              navigate({
-                to: '/fishingMethod/create',
-                search: { type: 'technique' },
-              })
-            }
-            sx={{
-              borderRadius: 2,
-              textTransform: 'none',
-              fontWeight: 650,
-              px: 2.5,
-              py: 1.2,
-              width: 'fit-content',
-            }}
-          >
-            Dodaj podmetodę połowu
-          </Button>
-        </Box>
-
         <FishingDataTable
           type="technique"
-          onEdit={(id) => handleEdit('technique', id)}
           rows={techniqueRows}
           isLoading={
             techniquesQuery.isLoading ||
@@ -205,6 +195,8 @@ export default function FishingMethodPage() {
           isError={techniquesQuery.isError}
           errorMessage="Nie udało się pobrać podmetod połowu."
           parentColumnName="Metoda połowu"
+          onEdit={(id) => handleEdit('technique', id)}
+          onCreate={() => handleCreate('technique')}
         />
       </Box>
     </Box>
