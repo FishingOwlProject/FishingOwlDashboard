@@ -21,19 +21,36 @@ import type { TiptapDocument } from '../../../../../types/TipTap'
 import ArticleTagsField from '../ArticleTagsField'
 
 const sectionSx = {
-  p: { xs: 2, sm: 2.5, lg: 3 },
+  p: { xs: 2.5, sm: 3, lg: 3.5 },
   border: '1px solid',
-  borderColor: 'divider',
+  borderColor: '#111827',
   borderRadius: 3,
-  bgcolor: 'background.paper',
-  boxShadow: '0 2px 12px rgba(0,0,0,0.025)',
+  bgcolor: '#111827',
+  boxShadow: '0 3px 12px rgba(0,0,0,0.15)',
   minWidth: 0,
+  boxSizing: 'border-box',
 }
 
 const inputSx = {
+  width: '100%',
   '& .MuiOutlinedInput-root': {
     borderRadius: 2,
-    bgcolor: 'background.default',
+    bgcolor: '#1F2937',
+    '& fieldset': {
+      borderColor: '#475569',
+    },
+    '&:hover fieldset': {
+      borderColor: '#5D87FF',
+    },
+    '&.Mui-focused fieldset': {
+      borderColor: '#5D87FF',
+    },
+  },
+  '& .MuiInputLabel-root': {
+    color: '#B8C5D8',
+  },
+  '& .MuiInputBase-input': {
+    color: '#E5E7EB',
   },
 }
 
@@ -104,15 +121,17 @@ export default function ArticleCreateForm() {
               display: 'grid',
               gridTemplateColumns: {
                 xs: 'minmax(0, 1fr)',
-                md: 'minmax(0, 0.9fr) minmax(0, 1.5fr)',
+                md: 'minmax(0, 1.1fr) minmax(0, 1.5fr)',
               },
               gap: { xs: 2, lg: 3 },
               alignItems: 'start',
+              width: '100%',
             }}
           >
+    
             <Paper elevation={0} sx={sectionSx}>
               <Box sx={{ mb: 2.5 }}>
-                <Typography variant="h6" sx={{ fontWeight: 750 }}>
+                <Typography variant="h5" sx={{ fontWeight: 750, mb: 0.75  }}>
                   Informacje o artykule
                 </Typography>
 
@@ -125,7 +144,7 @@ export default function ArticleCreateForm() {
                 sx={{
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 2.5,
+                  gap: 3,
                 }}
               >
                 <TextField
@@ -158,7 +177,7 @@ export default function ArticleCreateForm() {
                 <Box>
                   <Typography
                     variant="subtitle2"
-                    sx={{ fontWeight: 700, mb: 1.25 }}
+                    sx={{ fontWeight: 750, mb: 1.75 }}
                   >
                     Tagi artykułu
                   </Typography>
@@ -174,9 +193,9 @@ export default function ArticleCreateForm() {
                   sx={{
                     p: 2,
                     borderRadius: 2,
-                    bgcolor: 'background.default',
+                    bgcolor: '#1F2937',
                     border: '1px solid',
-                    borderColor: 'divider',
+                    borderColor: '#475569',
                   }}
                 >
                   <FormControlLabel
@@ -206,7 +225,16 @@ export default function ArticleCreateForm() {
               </Box>
             </Paper>
 
-            <Paper elevation={0} sx={sectionSx}>
+            {/* PRAWA SEKCJA */}
+            <Paper
+              elevation={0}
+              sx={{
+                ...sectionSx,
+                display: 'flex',
+                flexDirection: 'column',
+                alignSelf: 'start',
+              }}
+            >
               <Box sx={{ mb: 2.5 }}>
                 <Typography variant="h6" sx={{ fontWeight: 750 }}>
                   Treść artykułu

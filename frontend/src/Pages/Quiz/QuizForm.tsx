@@ -44,10 +44,10 @@ export default function QuizForm({ initial }: QuizFormProps) {
   const sectionSx = {
     p: { xs: 2, sm: 2.5, lg: 3 },
     border: '1px solid',
-    borderColor: 'divider',
+    borderColor: '#111827',
     borderRadius: 3,
-    bgcolor: 'background.paper',
-    boxShadow: '0 2px 12px rgba(0,0,0,0.025)',
+    bgcolor: '#111827',
+    boxShadow: '0 3px 12px rgba(0,0,0,0.15)',
     minWidth: 0,
   }
 

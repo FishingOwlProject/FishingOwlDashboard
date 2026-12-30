@@ -30,17 +30,17 @@ export default function QuizBasicInfo({
     gap: 2,
     p: { xs: 1.5, sm: 2 },
     border: '1px solid',
-    borderColor: 'divider',
     borderRadius: 2.5,
     minWidth: 0,
-    bgcolor: 'background.default',
+    bgcolor: 'background.paper',
+    borderColor: 'background.paper',
   }
 
   const fieldSx = {
     width: '100%',
     '& .MuiOutlinedInput-root': {
       borderRadius: 2,
-      backgroundColor: 'background.paper',
+      backgroundColor: '#111827',
     },
   }
 
