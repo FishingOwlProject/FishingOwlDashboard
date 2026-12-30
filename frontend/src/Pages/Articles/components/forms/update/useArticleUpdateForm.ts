@@ -1,5 +1,5 @@
+import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { useForm } from '@tanstack/react-form'
 import { useNavigate } from '@tanstack/react-router'
 
 import type { ArticleUpdateRequest } from '../../../../../api/article/ArticleApiTypes'
@@ -7,7 +7,6 @@ import { useAlert } from '../../../../../Components/Alerts/useAlert'
 import { updateArticle } from '../../../../../api/article/updateArticle'
 import { queryClient } from '../../../../../router'
 import { articleUpdateSchema } from '../../../../../api/article/ArticleSchemas'
-
 
 type UseArticleUpdateFormProps = {
   id: number
@@ -24,6 +23,14 @@ export const useArticleUpdateForm = ({
 
   const { alert, showError } = useAlert()
 
+  const [content, setContent] = useState(() =>
+    structuredClone(defaultValues.content),
+  )
+
+  const [tags, setTags] = useState(() => [
+    ...defaultValues.tags,
+  ])
+
   const mutation = useMutation({
     mutationFn: async (values: ArticleUpdateRequest) => {
       return updateArticle(id, values)
@@ -31,19 +38,18 @@ export const useArticleUpdateForm = ({
 
     onSuccess: async () => {
       await Promise.all([
-          await queryClient.invalidateQueries({
-            queryKey: ['articles'],
-          }),
-          
-          await queryClient.invalidateQueries({
-            queryKey: ['article', id],
-          }),
-          
-          queryClient.invalidateQueries({
-            queryKey: ['articleTags'],
-          }),
-      ])
+        queryClient.invalidateQueries({
+          queryKey: ['articles'],
+        }),
 
+        queryClient.invalidateQueries({
+          queryKey: ['article', id],
+        }),
+
+        queryClient.invalidateQueries({
+          queryKey: ['articleTags'],
+        }),
+      ])
 
       await navigate({
         to: '/articles',
@@ -57,25 +63,32 @@ export const useArticleUpdateForm = ({
     },
   })
 
-  const form = useForm({
-    defaultValues: {
-      title: defaultValues.title,
-      language: defaultValues.language,
-      content: structuredClone(defaultValues.content),
-      tags: [...defaultValues.tags],
-    },
+  const handleSubmit = () => {
+    if (mutation.isPending) return
 
-    validators: {
-      onSubmit: articleUpdateSchema,
-    },
+    const result = articleUpdateSchema.safeParse({
+      ...defaultValues,
+      content,
+      tags,
+    })
 
-    onSubmit: async ({ value }) => {
-      await mutation.mutateAsync(value)
-    },
-  })
+    if (!result.success) {
+      showError(
+        result.error.issues[0]?.message ??
+          'Sprawdź dane artykułu.',
+      )
+      return
+    }
+
+    mutation.mutate(result.data)
+  }
 
   return {
-    form,
+    content,
+    setContent,
+    tags,
+    setTags,
+    handleSubmit,
     mutation,
     alert,
   }

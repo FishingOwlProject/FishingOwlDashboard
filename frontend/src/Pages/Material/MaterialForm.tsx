@@ -166,6 +166,7 @@ export default function MaterialForm({
       onSubmit={handleSubmit}
       loading={pending}
       buttonText={editing ? 'Zapisz zmiany' : 'Dodaj materiał'}
+      cancelTo={editing ? '/material' : undefined}
       useMultipartFormData
     >
       <Box

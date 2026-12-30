@@ -38,6 +38,7 @@ function LoadedWaterEtiquetteForm({
         form={form}
         loading={mutation.isPending}
         buttonText="Zapisz zmiany"
+        isEditing={true}
       />
 
       <CustomAlert {...alert} />

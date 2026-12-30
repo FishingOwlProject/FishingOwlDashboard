@@ -84,6 +84,7 @@ export function FishForm({ initial = {} }: FishFormProps) {
         useMultipartFormData
         loading={loading}
         buttonText={isEditing ? 'Zapisz zmiany' : 'Dodaj rybę'}
+        cancelTo={isEditing ? '/fish' : undefined}
       >
         <Box
           sx={{

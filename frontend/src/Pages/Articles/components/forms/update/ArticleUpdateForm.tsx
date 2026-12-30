@@ -19,7 +19,11 @@ export default function ArticleUpdateForm({
   id,
 }: ArticleFormProps) {
   const {
-    form,
+    content,
+    setContent,
+    tags,
+    setTags,
+    handleSubmit,
     mutation,
     alert,
   } = useArticleUpdateForm({
@@ -30,45 +34,30 @@ export default function ArticleUpdateForm({
   return (
     <>
       <FormBase
-        form={form}
+        onSubmit={handleSubmit}
         useMultipartFormData={false}
         buttonText="Zapisz artykuł"
+        cancelTo="/articles"
         loading={mutation.isPending}
       >
         <Stack spacing={3}>
           <Typography variant="h6">
             Treść artykułu
           </Typography>
-          
+
           <FormRow>
-            <form.Subscribe
-               selector={(state) => state.values.language}
-             >
-               {(language) => (
-                 <form.Field name="tags">
-                   {(field) => (
-                     <ArticleTagsField
-                       language={language}
-                       value={field.state.value}
-                       onChange={field.handleChange}
-                     />
-                   )}
-                 </form.Field>
-               )}
-             </form.Subscribe>
-           </FormRow>
-          
+            <ArticleTagsField
+              language={defaultValues.language}
+              value={tags}
+              onChange={setTags}
+            />
+          </FormRow>
+
           <FormRow>
-            <form.Field
-              name="content"
-            >
-              {(field) => (
-                <TiptapContentEditor
-                  value={field.state.value}
-                  onChange={field.handleChange}
-                />
-              )}
-            </form.Field>
+            <TiptapContentEditor
+              value={content}
+              onChange={setContent}
+            />
           </FormRow>
         </Stack>
       </FormBase>
