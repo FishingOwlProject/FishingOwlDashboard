@@ -351,7 +351,6 @@ export default function FishDataTable() {
           width: '100%',
         }}
       >
-        {/* WYSZUKIWARKA */}
         <Box
           sx={{
             display: 'flex',
@@ -515,7 +514,6 @@ export default function FishDataTable() {
                       gap: 2,
                     }}
                   >
-                    {/* INFORMACJE O RYBIE */}
                     <Box
                       sx={{
                         display: 'flex',
@@ -577,7 +575,6 @@ export default function FishDataTable() {
                       </Box>
                     </Box>
 
-                    {/* IKONY AKCJI */}
                     <Box
                       sx={{
                         display: 'flex',
@@ -760,7 +757,6 @@ export default function FishDataTable() {
         </Paper>
       </Box>
 
-      {/* MODAL USUWANIA */}
       <FishDeleteModal
         open={activeModal === 'delete'}
         fishName={selectedFish?.name ?? ''}
@@ -769,7 +765,6 @@ export default function FishDataTable() {
         onDelete={handleDeleteFish}
       />
 
-      {/* MODAL PUBLIKACJI */}
       <FishTogglePublicationStatusModal
         open={activeModal === 'toggle'}
         fishName={selectedFish?.name ?? ''}
