@@ -237,7 +237,6 @@ export function useQuizForm({
     )
   }
 
-  // Pozwala zaznaczyć i odznaczyć każdy poziom niezależnie.
   function toggleLevel(level: QuizLevel) {
     setLevels((previous) =>
       previous.includes(level)

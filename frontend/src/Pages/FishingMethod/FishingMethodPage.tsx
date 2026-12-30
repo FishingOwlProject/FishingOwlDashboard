@@ -1,14 +1,11 @@
-
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 import {
   Box,
-  Tab,
-  Tabs,
   Typography,
 } from '@mui/material'
 
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 
 import type { FishingEntityType } from './FishingTable/useFishingActions'
 import FishingDataTable from './FishingTable/FishingDataTable'
@@ -20,8 +17,26 @@ import {
 
 export default function FishingMethodPage() {
   const navigate = useNavigate()
+  const search = useSearch({ from: '/fishingMethod/' })
 
-  const [activeTab, setActiveTab] = useState<FishingEntityType>('method')
+  const [activeTab, setActiveTab] = useState<FishingEntityType>(
+    search.type === 'technique' ? 'technique' : 'method',
+  )
+
+  useEffect(() => {
+    setActiveTab(
+      search.type === 'technique' ? 'technique' : 'method',
+    )
+  }, [search.type])
+
+  const handleTabChange = (type: FishingEntityType) => {
+    setActiveTab(type)
+
+    navigate({
+      to: '/fishingMethod',
+      search: { type },
+    })
+  }
 
   const handleEdit = (
     type: FishingEntityType,
@@ -114,7 +129,7 @@ export default function FishingMethodPage() {
         }}
       >
         <Box
-          onClick={() => setActiveTab('method')}
+          onClick={() => handleTabChange('method')}
           sx={{
             px: 3,
             py: 1.25,
@@ -137,7 +152,7 @@ export default function FishingMethodPage() {
         </Box>
 
         <Box
-          onClick={() => setActiveTab('technique')}
+          onClick={() => handleTabChange('technique')}
           sx={{
             px: 3,
             py: 1.25,

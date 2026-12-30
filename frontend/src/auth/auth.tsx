@@ -1,10 +1,25 @@
-import { Box, CircularProgress } from '@mui/material'
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
+
+import {
+  Box,
+  CircularProgress,
+} from '@mui/material'
+
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from 'react'
+
+import CustomAlert from '../Components/Alerts/CustomAlert'
+import { logoutUser, refreshToken, validateToken } from '../api/user/tokenApi'
 import { loginUser, type AuthUser } from '../Api/user/loginUser'
-import { logoutUser } from '../Api/user/tokenApi'
 import type { UserLogin } from '../Api/user/userSchema'
 import { onSessionExpired, renewSession, setAccessToken } from '../api/authFetch'
 
+const TOKEN_KEY = 'auth-token'
 
 export interface AuthState {
   isAuthenticated: boolean
@@ -23,11 +38,65 @@ export function AuthProvider({
   children: ReactNode
 }) {
   const [user, setUser] = useState<AuthUser | null>(null)
-
   const [isLoading, setIsLoading] = useState(true)
 
+  const [logoutAlert, setLogoutAlert] = useState(false)
+
+  const sessionVersion = useRef(0)
+
   useEffect(() => {
-    onSessionExpired(() => setUser(null))
+    let active = true
+    let checking = false
+
+    const checkAuthentication = async () => {
+      if (checking) {
+        return
+      }
+
+      checking = true
+
+      const version = sessionVersion.current
+
+      const isCurrentSession = () =>
+        active && version === sessionVersion.current
+
+      try {
+        const token = localStorage.getItem(TOKEN_KEY)
+
+        if (!token) {
+          if (isCurrentSession()) {
+            setUser(null)
+          }
+
+          return
+        }
+
+        const validatedUser = await validateToken(token)
+
+        if (!isCurrentSession()) {
+          return
+        }
+
+        if (validatedUser) {
+          setUser(validatedUser)
+          return
+        }
+
+        const refreshedSession = await refreshToken()
+
+        if (!isCurrentSession()) {
+          return
+        }
+
+        if (refreshedSession) {
+          localStorage.setItem(
+            TOKEN_KEY,
+            refreshedSession.access_token,
+          )
+
+          setUser(refreshedSession.user)
+          return
+        }
 
     renewSession()
       .then((session) => {
@@ -47,9 +116,14 @@ export function AuthProvider({
   const logout = () => {
     setAccessToken(null)
     setUser(null)
-    void logoutUser().catch(() =>
-      console.error('Nie udało się usunąć ciasteczka sesji.'),
-    )
+
+    setLogoutAlert(true)
+
+    void logoutUser().catch(() => {
+      console.error(
+        'Nie udało się usunąć ciasteczka sesji.',
+      )
+    })
   }
 
   if (isLoading) {
@@ -77,6 +151,14 @@ export function AuthProvider({
       }}
     >
       {children}
+
+      <CustomAlert
+        severity="success"
+        title="Wylogowano pomyślnie!"
+        message="Twoja sesja została bezpiecznie zakończona."
+        isVisible={logoutAlert}
+        onClose={() => setLogoutAlert(false)}
+      />
     </AuthContext.Provider>
   )
 }

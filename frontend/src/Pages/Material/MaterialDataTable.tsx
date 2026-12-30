@@ -276,7 +276,6 @@ export default function MaterialDataTable() {
     setPage(1)
   }
 
-  // Wyszukiwanie i filtrowanie
   const filteredMaterials = allMaterials.filter((material) => {
     const search = searchValue.trim().toLocaleLowerCase('pl')
 
@@ -332,7 +331,6 @@ export default function MaterialDataTable() {
     }
   })
 
-  // Paginacja po filtrowaniu i sortowaniu
   const pageCount = Math.ceil(
     sortedMaterials.length / PAGE_SIZE,
   )

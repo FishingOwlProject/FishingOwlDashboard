@@ -12,6 +12,8 @@ const drawer = (
       py: 3,
       borderRight: '1px solid',
       borderColor: 'divider',
+      display: 'flex',
+      flexDirection: 'column',
     }}
   >
     <SidebarLinks />
