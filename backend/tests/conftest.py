@@ -15,6 +15,40 @@ from db import Base, DATABASE_URL, get_db
 from main import app
 from models.fish import Fish, FishTranslation
 from services import FishService
+from models import (
+    FishingMethod,
+    FishingMethodTranslation,
+    FishingTechnique,
+    FishingTechniqueTranslation,
+)
+from models.waterEtiquette.WaterEtiquette import (
+    WaterEtiquette,
+    WaterEtiquetteTranslation,
+)
+from models.article import (
+    Article,
+    ArticleTag,
+    ArticleTagArticle,
+)
+from models.educationMaterial import (
+    EducationMaterial,
+    EducationMaterialLevel,
+    EducationMaterialTranslation,
+    FavoriteEducationMaterial,
+)
+
+from models.quiz import (
+    EducationQuiz,
+    EducationQuizQuestion,
+    EducationQuizQuestionTranslation,
+    EducationQuizOption,
+    EducationQuizOptionTranslation,
+)
+
+from services import (
+    EducationMaterialsService,
+    EducationMaterialUploadService,
+)
 
 
 TEST_DATABASE_URL = make_url(DATABASE_URL).set(
@@ -50,6 +84,24 @@ async def db_connection():
                             Fish.__table__,
                             FishTranslation.__table__,
                             User.__table__,
+                            FishingMethod.__table__,
+                            FishingMethodTranslation.__table__,
+                            FishingTechnique.__table__,
+                            FishingTechniqueTranslation.__table__,
+                            WaterEtiquette.__table__,
+                            WaterEtiquetteTranslation.__table__,
+                            Article.__table__,
+                            ArticleTag.__table__,
+                            ArticleTagArticle.__table__,
+                            EducationMaterial.__table__,
+                            EducationMaterialLevel.__table__,
+                            EducationMaterialTranslation.__table__,
+                            FavoriteEducationMaterial.__table__,
+                            EducationQuiz.__table__,
+                            EducationQuizQuestion.__table__,
+                            EducationQuizQuestionTranslation.__table__,
+                            EducationQuizOption.__table__,
+                            EducationQuizOptionTranslation.__table__,
                         ],
                     )
                 )
@@ -86,6 +138,20 @@ async def client(db_connection, tmp_path, monkeypatch):
         FishService,
         "UPLOAD_DIR",
         tmp_path,
+    )
+    
+    materials_path = tmp_path / "materials"
+    materials_path.mkdir(exist_ok=True)
+    monkeypatch.setattr(
+       EducationMaterialsService,
+        "MATERIALS_ROOT",
+        materials_path,
+    )
+
+    monkeypatch.setattr(
+        EducationMaterialUploadService,
+        "MATERIALS_ROOT",
+        materials_path,
     )
 
     monkeypatch.setitem(
