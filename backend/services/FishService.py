@@ -51,7 +51,7 @@ async def _remove_image(image: str | None) -> None:
 
 async def _save_image(image: UploadFile) -> str:
     too_large = HTTPException(
-        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+        status_code=status.HTTP_413_CONTENT_TOO_LARGE,
         detail=f"Image size cannot exceed {MAX_IMAGE_SIZE_MB} MB.",
     )
     filename = str(uuid.uuid4())
