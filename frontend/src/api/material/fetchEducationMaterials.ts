@@ -1,5 +1,5 @@
 
-import { getApiUrl } from '../../Api/getApiUrl'
+import { authFetch } from '../authFetch'
 
 export type EducationMaterial = {
   id: number
@@ -19,30 +19,10 @@ export const educationMaterialsQueryKey = [
   'education-materials',
 ] as const
 
-const materialsUrl =
-  `${getApiUrl()}/api/v1/education-materials`
-
-function getAuthHeaders() {
-  const token = localStorage.getItem('auth-token')
-
-  if (!token) {
-    throw new Error(
-      'Sesja wygasła. Zaloguj się ponownie.',
-    )
-  }
-
-  return {
-    Authorization: `Bearer ${token}`,
-  }
-}
-
 export async function fetchEducationMaterials():
 Promise<EducationMaterial[]> {
-  const response = await fetch(
-    `${materialsUrl}/admin/files?language=pl`,
-    {
-      headers: getAuthHeaders(),
-    },
+  const response = await authFetch(
+  '/api/v1/education-materials/admin/materials?language=pl',
   )
 
   if (!response.ok) {

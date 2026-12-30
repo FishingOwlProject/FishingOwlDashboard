@@ -1,6 +1,7 @@
-import { getApiUrl } from '../getApiUrl'
-
+import { getApiUrl } from '../../api/getApiUrl'
 import type { AuthUser, LoginResponse } from './loginUser'
+
+
 
 const baseUrl = `${getApiUrl()}/api/v1/users`
 
