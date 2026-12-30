@@ -1,4 +1,4 @@
-import { getApiUrl } from '../../Api/getApiUrl'
+import { getApiUrl } from '../../api/getApiUrl'
 
 type FishCountResponse = {
   count: number
