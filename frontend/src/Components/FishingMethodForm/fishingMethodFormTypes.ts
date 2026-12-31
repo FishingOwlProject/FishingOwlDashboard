@@ -1,4 +1,4 @@
-import type { FishingEntityType } from '../../Pages/FishingMethod/FishingTable/useFishingActions'
+import type { FishingEntityType } from '../../Pages/FishingMethod/FishingDataList/useFishingActions'
 
 export type FishingTranslationFormValues = {
   title: string

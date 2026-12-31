@@ -5,7 +5,7 @@ import {
 
 import UpdateFishingMethodPage from '../../../Pages/FishingMethod/UpdateFishingMethodPage'
 
-import type { FishingEntityType } from '../../../Pages/FishingMethod/FishingTable/useFishingActions'
+import type { FishingEntityType } from '../../../Pages/FishingMethod/FishingDataList/useFishingActions'
 
 type FishingUpdateSearch = {
   type: FishingEntityType

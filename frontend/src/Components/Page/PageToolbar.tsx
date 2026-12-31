@@ -2,9 +2,7 @@ import type { ReactNode } from 'react'
 import { Box } from '@mui/material'
 
 type PageToolbarProps = {
-  /** Main button, e.g. "Dodaj rybę". */
   action: ReactNode
-  /** Optional content aligned to the right, e.g. <SearchField />. */
   children?: ReactNode
 }
 

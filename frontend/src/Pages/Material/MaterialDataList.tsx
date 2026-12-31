@@ -43,6 +43,8 @@ import {
 } from '../../api/material/materialFiles'
 
 import MaterialTogglePublicationStatusModal from './MaterialTogglePublicationStatusModal/MaterialTogglePublicationStatusModal'
+import { primaryActionSx } from '../../Components/Page/styles'
+import { Add } from '@mui/icons-material'
 
 const typeLabels: Record<string, string> = {
   pdf: 'PDF',
@@ -89,7 +91,7 @@ function getTimestamp(date: string | null | undefined) {
   return Number.isNaN(timestamp) ? 0 : timestamp
 }
 
-export default function MaterialDataTable() {
+export default function MaterialDataList() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
 
@@ -395,9 +397,12 @@ export default function MaterialDataTable() {
       >
         <PageToolbar
           action={
-            <ButtonLink
-              to="/material/create"
+           <ButtonLink
+              to='/articles/create'
               variant="contained"
+              size="large"
+              startIcon={<Add />}
+              sx={{ ...primaryActionSx, maxWidth: 'fit-content', alignSelf: 'center' }}
             >
               Dodaj materiał
             </ButtonLink>

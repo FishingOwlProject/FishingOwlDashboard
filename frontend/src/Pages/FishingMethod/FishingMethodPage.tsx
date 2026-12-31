@@ -4,15 +4,15 @@ import { Box } from '@mui/material'
 
 import { useNavigate, useSearch } from '@tanstack/react-router'
 
-import type { FishingEntityType } from './FishingTable/useFishingActions'
-import FishingDataTable from './FishingTable/FishingDataTable'
+import type { FishingEntityType } from './FishingDataList/useFishingActions'
+import FishingDataList from './FishingDataList/FishingDataList'
 import PageLayout from '../../Components/Page/PageLayout'
 import SegmentedTabs from '../../Components/Page/SegmentedTabs'
 
 import {
   useFetchFishingMethods,
   useFetchFishingTechniques,
-} from './FishingTable/useFetchFishingData'
+} from './FishingDataList/useFetchFishingData'
 
 export default function FishingMethodPage() {
   const navigate = useNavigate()
@@ -111,7 +111,7 @@ export default function FishingMethodPage() {
           gap: 3,
         }}
       >
-        <FishingDataTable
+        <FishingDataList
           type="method"
           rows={methods}
           isLoading={methodsQuery.isLoading}
@@ -129,7 +129,7 @@ export default function FishingMethodPage() {
           gap: 3,
         }}
       >
-        <FishingDataTable
+        <FishingDataList
           type="technique"
           rows={techniqueRows}
           isLoading={

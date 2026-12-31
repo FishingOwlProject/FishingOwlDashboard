@@ -50,7 +50,7 @@ const getCleanContent = (content: string) => {
   )
 }
 
-export default function FishingDataTable({
+export default function FishingDataList({
   type,
   rows,
   isLoading,

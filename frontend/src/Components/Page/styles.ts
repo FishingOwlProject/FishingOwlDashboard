@@ -2,7 +2,6 @@ export const primaryActionSx = {
   borderRadius: 2,
   px: 3,
   py: 1.25,
-  fontSize: '1.25rem',
   fontWeight: 600,
   textTransform: 'none',
   whiteSpace: 'nowrap',

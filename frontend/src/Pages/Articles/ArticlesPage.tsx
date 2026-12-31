@@ -86,7 +86,7 @@ export default function ArticlesPage({ articles, isLoading }: ArticlesPageProps)
           startIcon={<Add />}
           sx={{ ...primaryActionSx, maxWidth: 'fit-content', alignSelf: 'center' }}
         >
-          Utwórz artykuł
+          Dodaj artykuł
         </ButtonLink>
 
         <ArticlesFilters

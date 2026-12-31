@@ -30,6 +30,8 @@ import { useToggleWaterEtiquetteTipPublicationStatus } from './useToggleWaterEti
 
 import WaterEtiquetteDeleteModal from '../WaterEtiquetteDeleteModal/WaterEtiquetteDeleteModal'
 import WaterEtiquetteTogglePublicationStatusModal from '../WaterEtiquetteTogglePublicationStatusModal/WaterEtiquetteTogglePublicationStatusModal'
+import { primaryActionSx } from '../../../Components/Page/styles'
+import { Add } from '@mui/icons-material'
 
 const languageLabels: Record<string, string> = {
   pl: 'PL',
@@ -280,8 +282,11 @@ export default function WaterEtiquetteDataList() {
         <PageToolbar
           action={
             <ButtonLink
-              to="/waterEtiquette/create"
+              to='/articles/create'
               variant="contained"
+              size="large"
+              startIcon={<Add />}
+              sx={{ ...primaryActionSx, maxWidth: 'fit-content', alignSelf: 'center' }}
             >
               Dodaj poradę
             </ButtonLink>

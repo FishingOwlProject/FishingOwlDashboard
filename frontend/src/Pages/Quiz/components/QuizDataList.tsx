@@ -60,7 +60,7 @@ const getCleanContent = (content?: string) => {
   )
 }
 
-export default function QuizDataTable() {
+export default function QuizDataList() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
