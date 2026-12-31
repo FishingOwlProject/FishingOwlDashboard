@@ -12,7 +12,6 @@ import WaterEtiquettePreviewModal from './WaterEtiquettePreviewModal'
 import { defaultWaterEtiquetteValues } from './waterEtiquetteFormTypes'
 
 import FormSection from '../Page/FormSection'
-import LanguageChip from '../Page/LanguageChip'
 import PageLayout from '../Page/PageLayout'
 import { secondaryButtonSx } from '../Page/formStyles'
 
@@ -91,7 +90,6 @@ export const WaterEtiquetteForm = withForm({
                   key={code}
                   title={heading}
                   description={description}
-                  aside={<LanguageChip language={code} />}
                 >
                   <Box
                     sx={{

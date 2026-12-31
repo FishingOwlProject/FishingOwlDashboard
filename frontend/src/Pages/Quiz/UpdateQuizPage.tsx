@@ -1,7 +1,6 @@
 import {
   Alert,
   CircularProgress,
-  Typography,
 } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 
@@ -23,10 +22,6 @@ export default function UpdateQuizPage({ quizId }: UpdateQuizPageProps) {
 
   return (
     <>
-      <Typography variant="h1" sx={{ fontWeight: 400 }}>
-        Edytuj quiz
-      </Typography>
-
       {query.isPending && <CircularProgress />}
 
       {query.isError && (

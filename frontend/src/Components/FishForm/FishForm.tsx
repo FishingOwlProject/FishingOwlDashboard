@@ -24,7 +24,6 @@ import { useFishForm } from './useFishForm'
 
 import FishPreviewModal from '../../Pages/Fish/components/Preview/FishPreviewModal'
 import FormSection from '../Page/FormSection'
-import LanguageChip from '../Page/LanguageChip'
 import PageLayout from '../Page/PageLayout'
 import { cardSx, secondaryButtonSx } from '../Page/formStyles'
 
@@ -66,7 +65,10 @@ export function FishForm({ initial = {} }: FishFormProps) {
   const isEditing = Boolean(initial.pl || initial.en)
 
   return (
-    <>
+      <PageLayout
+        title={isEditing ? 'Edytuj rybę' : 'Nowa ryba'}
+        description="Uzupełnij informacje o gatunku w obu językach oraz dodaj zdjęcie."
+      >
       <FormBase
         onSubmit={submit}
         useMultipartFormData
@@ -74,10 +76,6 @@ export function FishForm({ initial = {} }: FishFormProps) {
         buttonText={isEditing ? 'Zapisz zmiany' : 'Dodaj rybę'}
         cancelTo={isEditing ? '/fish' : undefined}
       >
-        <PageLayout
-          title={isEditing ? 'Edytuj rybę' : 'Nowa ryba'}
-          description="Uzupełnij informacje o gatunku w obu językach oraz dodaj zdjęcie."
-        >
           {errors.form && (
             <Alert severity="error" sx={{ borderRadius: 2 }}>
               {errors.form}
@@ -86,22 +84,20 @@ export function FishForm({ initial = {} }: FishFormProps) {
 
           <Box
             sx={{
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: 'minmax(0, 1fr)',
-                md: 'minmax(0, 0.9fr) minmax(0, 1.5fr)',
-              },
-              gap: { xs: 2, lg: 3 },
-              alignItems: 'start',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 4,
               width: '100%',
             }}
           >
             <Box
               sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 2.5,
-                minWidth: 0,
+                display: 'grid',
+                gridTemplateColumns: {
+                  xs: '1fr',
+                  md: '1fr 1fr',
+                },
+                gap: 2,
               }}
             >
               {languages.map((lang) => (
@@ -113,7 +109,7 @@ export function FishForm({ initial = {} }: FishFormProps) {
                       ? 'Informacje o rybie w języku polskim.'
                       : 'Fish information in English.'
                   }
-                  aside={<LanguageChip language={lang} />}
+                  // aside={<LanguageChip language={lang} />}
                 >
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                     {fields.map((field) => {
@@ -189,7 +185,7 @@ export function FishForm({ initial = {} }: FishFormProps) {
                     <FormControlLabel
                       label={
                         <Box>
-                          <Typography sx={{ fontWeight: 650 }}>
+                          <Typography sx={{ fontWeight: 600 }}>
                             Gatunek inwazyjny
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
@@ -315,7 +311,7 @@ export function FishForm({ initial = {} }: FishFormProps) {
           </Box>
 
 
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <Box sx={{ display: 'flex' }}>
             <Button
               type="button"
               variant="outlined"
@@ -326,7 +322,6 @@ export function FishForm({ initial = {} }: FishFormProps) {
               Podgląd w aplikacji mobilnej
             </Button>
           </Box>
-        </PageLayout>
       </FormBase>
 
       <FishPreviewModal
@@ -336,6 +331,6 @@ export function FishForm({ initial = {} }: FishFormProps) {
       />
 
       <CustomAlert {...alert} />
-    </>
+    </PageLayout>
   )
 }

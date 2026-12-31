@@ -45,7 +45,7 @@ function normalizeDescription(description: string) {
   )
 }
 
-export default function WaterEtiquetteDataTable() {
+export default function WaterEtiquetteDataList() {
   const navigate = useNavigate()
 
   const { data, isLoading, isError } = useFetchWaterEtiquette()

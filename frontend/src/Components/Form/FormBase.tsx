@@ -31,7 +31,7 @@ type FormProps = {
 const actionButtonSx = {
   borderRadius: 2,
   px: 3,
-  fontWeight: 650,
+  fontWeight: 600,
 }
 
 export default function FormBase({
@@ -58,6 +58,7 @@ export default function FormBase({
           flexDirection: 'column',
           rowGap: 4,
         },
+        backgroundColor: 'inherit'
       }}
     >
       <form
