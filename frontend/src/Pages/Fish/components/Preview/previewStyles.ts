@@ -1,139 +1,196 @@
 import type { PreviewAppColors } from '../../../../types/PreviewAppColors'
 
-export const getFishPreviewStyles = (
-  colors: PreviewAppColors,
-) => ({
-  screen: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1.75,
-    backgroundColor: colors.background.app,
-    color: colors.text.main,
+export const getFishPreviewStyles = (colors: PreviewAppColors) => {
+  const text = {
+    fontFamily:
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    letterSpacing: 0,
+    lineHeight: 'normal',
     overflowWrap: 'anywhere',
-    p: 2,
-    borderRadius: 2,
-  },
+  }
 
-  heroImageContainer: {
-    position: 'relative',
-    width: '100%',
-    height: 280,
-    backgroundColor: colors.background.primarySoft,
-    borderRadius: 2,
-    overflow: 'hidden',
-    flexShrink: 0,
-  },
+  return {
+    screen: {
+      backgroundColor: colors.background.app,
+      borderRadius: '8px',
+      overflow: 'hidden',
+      pb: '32px',
+    },
 
-  heroImage: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-    objectPosition: 'left center',
-    display: 'block',
-  },
+    heroContainer: {
+      position: 'relative',
+      width: '100%',
+      height: 340,
+      overflow: 'hidden',
+      backgroundColor: colors.background.card,
+    },
 
-  imageOverlay: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: '100%',
-    backgroundImage:
-      'linear-gradient(transparent, rgba(0,0,0,.62))',
-  },
+    heroImage: {
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover',
+      objectPosition: 'left center',
+      display: 'block',
+    },
 
-  fishName: {
-    position: 'absolute',
-    bottom: 10,
-    left: 20,
-    color: colors.text.onPrimary,
-    right: 72,
-    maxHeight: '90%',
-    overflowY: 'auto',
-    fontSize: 30,
-    fontWeight: 700,
-    textShadow: '1px 2px 4px rgba(0, 0, 0, 0.35)',
-  },
+    imagePlaceholder: {
+      width: '100%',
+      height: '100%',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.background.secondarySoft,
+      color: colors.text.muted,
+    },
 
-  favoriteButton: {
-    position: 'absolute',
-    right: 16,
-    bottom: 12,
-    width: 48,
-    height: 48,
-    borderRadius: '50%',
-    backgroundColor: colors.background.overlay,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: colors.favorite,
-  },
+    imageOverlay: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      height: 95,
+      backgroundColor: 'rgba(0,0,0,0.48)',
+    },
 
-  mainCard: {
-    backgroundColor: colors.background.card,
-    borderRadius: 2,
-    p: 2.25,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1.5,
-  },
+    backButton: {
+      ...text,
+      position: 'absolute',
+      top: 70,
+      left: 16,
+      display: 'flex',
+      alignItems: 'center',
+      gap: '4px',
+      color: '#FFFFFF',
+      fontSize: 15,
+      fontWeight: 600,
+    },
 
-  infoBlock: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1,
-    mt: 1,
-  },
+    heroText: {
+      position: 'absolute',
+      bottom: 17,
+      left: 18,
+      right: 75,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '2px',
+    },
 
-  infoTitle: {
-    color: colors.text.main,
-    fontSize: 18,
-    fontWeight: 700,
-  },
+    fishName: {
+      ...text,
+      color: '#FFFFFF',
+      fontSize: 30,
+      fontWeight: 800,
+      textShadow: '1px 2px 4px rgba(0,0,0,0.35)',
+    },
 
-  description: {
-    color: colors.text.main,
-    fontSize: 16,
-    lineHeight: 1.4,
-    whiteSpace: 'pre-wrap',
-    overflowWrap: 'anywhere',
-  },
+    latinName: {
+      ...text,
+      color: '#FFFFFF',
+      fontSize: 14,
+      fontStyle: 'italic',
+      opacity: 0.95,
+    },
 
-  sectionCard: {
-    backgroundColor: colors.background.card,
-    borderRadius: 2,
-    p: 2,
-  },
+    favoriteButton: {
+      position: 'absolute',
+      bottom: 19,
+      right: 18,
+      width: 44,
+      height: 44,
+      borderRadius: '50%',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: 'rgba(0,0,0,0.45)',
+      color: colors.favorite,
+    },
 
-  sectionHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 1.75,
-  },
+    detailsContent: {
+      px: '16px',
+      pt: '14px',
+    },
 
-  sectionIconContainer: {
-    width: 42,
-    height: 42,
-    borderRadius: '50%',
-    backgroundColor: colors.background.primarySoft,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
+    card: {
+      backgroundColor: colors.background.card,
+      border: '1px solid',
+      borderColor: colors.border.card,
+      borderRadius: '18px',
+      p: '20px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '22px',
+    },
 
-  sectionTitle: {
-    color: colors.text.main,
-    flex: 1,
-    fontSize: 20,
-    fontWeight: 700,
-  },
+    statusRow: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '9px',
+    },
 
-  sectionContent: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1.25,
-    ml: '57px',
-    mt: 2,
-  },
-})
+    statusText: {
+      ...text,
+      fontSize: 15,
+      fontWeight: 700,
+    },
+
+    divider: {
+      height: '1px',
+      backgroundColor: colors.border.subtle,
+    },
+
+    section: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '10px',
+    },
+
+    sectionHeading: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '9px',
+    },
+
+    sectionTitle: {
+      ...text,
+      fontSize: 16,
+      fontWeight: 700,
+      color: colors.text.main,
+    },
+
+    description: {
+      ...text,
+      fontSize: 14,
+      lineHeight: '22px',
+      color: colors.text.muted,
+      whiteSpace: 'pre-wrap',
+    },
+
+    protectionValues: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '12px',
+    },
+
+    protectionRow: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      gap: '12px',
+    },
+
+    protectionLabel: {
+      ...text,
+      flex: 1,
+      fontSize: 14,
+      lineHeight: '21px',
+      color: colors.text.muted,
+    },
+
+    protectionValue: {
+      ...text,
+      fontSize: 15,
+      fontWeight: 700,
+      color: colors.text.main,
+    },
+  }
+}
