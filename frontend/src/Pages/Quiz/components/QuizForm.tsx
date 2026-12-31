@@ -1,13 +1,14 @@
+import { Alert, Box } from '@mui/material'
 
-import { Alert, Box, Typography } from '@mui/material'
+import type { EducationQuizDetails } from '../../../api/quiz/educationQuiz'
+import FormBase from '../../../Components/Form/FormBase'
 
-import type { EducationQuizDetails } from '../../api/quiz/educationQuiz'
-import FormBase from '../../Components/Form/FormBase'
-
-import QuizBasicInfo from './components/QuizBasicInfo'
-import QuizSettings from './components/QuizSettings'
-import QuizQuestions from './components/QuizQuestions'
-import { useQuizForm } from '../../hooks/useQuizForm'
+import QuizBasicInfo from './QuizBasicInfo'
+import QuizSettings from './QuizSettings'
+import QuizQuestions from './QuizQuestions'
+import { useQuizForm } from '../../../hooks/useQuizForm'
+import FormSection from '../../../Components/Page/FormSection'
+import PageLayout from '../../../Components/Page/PageLayout'
 
 type QuizFormProps = {
   initial?: EducationQuizDetails
@@ -41,16 +42,6 @@ export default function QuizForm({ initial }: QuizFormProps) {
     handleSubmit,
   } = useQuizForm({ initial })
 
-  const sectionSx = {
-    p: { xs: 2, sm: 2.5, lg: 3 },
-    border: '1px solid',
-    borderColor: '#111827',
-    borderRadius: 3,
-    bgcolor: '#111827',
-    boxShadow: '0 3px 12px rgba(0,0,0,0.15)',
-    minWidth: 0,
-  }
-
   return (
     <FormBase
       onSubmit={handleSubmit}
@@ -59,32 +50,10 @@ export default function QuizForm({ initial }: QuizFormProps) {
       cancelTo={isEditing ? '/quiz' : undefined}
       useMultipartFormData={false}
     >
-      <Box
-        sx={{
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 3,
-          pb: 2,
-        }}
+      <PageLayout
+        title={isEditing ? 'Edytuj quiz' : 'Nowy quiz'}
+        description="Przygotuj quiz edukacyjny, skonfiguruj jego poziom i dodaj pytania."
       >
-        <Box>
-          <Typography
-            variant="h4"
-            sx={{
-              fontWeight: 800,
-              letterSpacing: '-0.8px',
-              mb: 0.75,
-            }}
-          >
-            {isEditing ? 'Edytuj quiz' : 'Nowy quiz'}
-          </Typography>
-
-          <Typography color="text.secondary" variant="body2">
-            Przygotuj quiz edukacyjny, skonfiguruj jego poziom i dodaj pytania.
-          </Typography>
-        </Box>
-
         <Box
           sx={{
             display: 'grid',
@@ -105,16 +74,10 @@ export default function QuizForm({ initial }: QuizFormProps) {
               minWidth: 0,
             }}
           >
-            <Box sx={sectionSx}>
-              <Box sx={{ mb: 2.5 }}>
-                <Typography variant="h6" sx={{ fontWeight: 750 }}>
-                  Informacje podstawowe
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Podaj tytuł i opis quizu w obu językach.
-                </Typography>
-              </Box>
-
+            <FormSection
+              title="Informacje podstawowe"
+              description="Podaj tytuł i opis quizu w obu językach."
+            >
               <QuizBasicInfo
                 titlePl={titlePl}
                 setTitlePl={setTitlePl}
@@ -126,18 +89,12 @@ export default function QuizForm({ initial }: QuizFormProps) {
                 setDescriptionEn={setDescriptionEn}
                 disabled={pending}
               />
-            </Box>
+            </FormSection>
 
-            <Box sx={sectionSx}>
-              <Box sx={{ mb: 2.5 }}>
-                <Typography variant="h6" sx={{ fontWeight: 750 }}>
-                  Ustawienia quizu
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Wybierz poziom trudności i określ próg zaliczenia.
-                </Typography>
-              </Box>
-
+            <FormSection
+              title="Ustawienia quizu"
+              description="Wybierz poziom trudności i określ próg zaliczenia."
+            >
               <QuizSettings
                 levels={levels}
                 toggleLevel={toggleLevel}
@@ -145,19 +102,13 @@ export default function QuizForm({ initial }: QuizFormProps) {
                 setPassingScore={setPassingScore}
                 disabled={pending}
               />
-            </Box>
+            </FormSection>
           </Box>
 
-          <Box sx={sectionSx}>
-            <Box sx={{ mb: 2.5 }}>
-              <Typography variant="h6" sx={{ fontWeight: 750 }}>
-                Pytania i odpowiedzi
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Dodaj pytania i zaznacz jedną prawidłową odpowiedź dla każdego z nich.
-              </Typography>
-            </Box>
-
+          <FormSection
+            title="Pytania i odpowiedzi"
+            description="Dodaj pytania i zaznacz jedną prawidłową odpowiedź dla każdego z nich."
+          >
             <QuizQuestions
               questions={questions}
               disabled={pending}
@@ -169,7 +120,7 @@ export default function QuizForm({ initial }: QuizFormProps) {
               onAddOption={addOption}
               onRemoveOption={removeOption}
             />
-          </Box>
+          </FormSection>
         </Box>
 
         {error && (
@@ -177,7 +128,7 @@ export default function QuizForm({ initial }: QuizFormProps) {
             {error}
           </Alert>
         )}
-      </Box>
+      </PageLayout>
     </FormBase>
   )
 }

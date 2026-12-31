@@ -1,7 +1,6 @@
 import {
   Box,
   Button,
-  Typography,
 } from '@mui/material'
 
 import FormBase from '../Form/FormBase'
@@ -12,7 +11,10 @@ import { useOpenModal } from '../Modal/useOpenModal'
 import WaterEtiquettePreviewModal from './WaterEtiquettePreviewModal'
 import { defaultWaterEtiquetteValues } from './waterEtiquetteFormTypes'
 
-import { formSectionSx } from '../../formStyles'
+import FormSection from '../Page/FormSection'
+import LanguageChip from '../Page/LanguageChip'
+import PageLayout from '../Page/PageLayout'
+import { secondaryButtonSx } from '../Page/formStyles'
 
 const languages = [
   {
@@ -61,32 +63,10 @@ export const WaterEtiquetteForm = withForm({
           cancelTo={isEditing ? '/waterEtiquette' : undefined}
           useMultipartFormData={false}
         >
-          <Box
-            sx={{
-              width: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 3,
-              pb: 2,
-            }}
+          <PageLayout
+            title={isEditing ? 'Edytuj poradę' : 'Nowa porada'}
+            description="Uzupełnij treść porady w języku polskim i angielskim."
           >
-            <Box>
-              <Typography
-                variant="h4"
-                sx={{
-                  fontWeight: 800,
-                  letterSpacing: '-0.8px',
-                  mb: 0.75,
-                }}
-              >
-                {isEditing ? 'Edytuj poradę' : 'Nowa porada'}
-              </Typography>
-
-              <Typography variant="body2" color="text.secondary">
-                Uzupełnij treść porady w języku polskim i angielskim.
-              </Typography>
-            </Box>
-
             <Box
               sx={{
                 display: 'grid',
@@ -107,26 +87,12 @@ export const WaterEtiquetteForm = withForm({
                 titleLabel,
                 descriptionLabel,
               }) => (
-                <Box
+                <FormSection
                   key={code}
-                  sx={formSectionSx}
+                  title={heading}
+                  description={description}
+                  aside={<LanguageChip language={code} />}
                 >
-                  <Box sx={{ mb: 2.5 }}>
-                    <Typography
-                      variant="h6"
-                      sx={{ fontWeight: 750, mb: 0.5 }}
-                    >
-                      {heading}
-                    </Typography>
-
-                    <Typography
-                      variant="body2"
-                      color="text.secondary"
-                    >
-                      {description}
-                    </Typography>
-                  </Box>
-
                   <Box
                     sx={{
                       display: 'flex',
@@ -157,7 +123,7 @@ export const WaterEtiquetteForm = withForm({
                       </form.AppField>
                     </FormRow>
                   </Box>
-                </Box>
+                </FormSection>
               ))}
             </Box>
 
@@ -175,17 +141,12 @@ export const WaterEtiquetteForm = withForm({
                 size="large"
                 onClick={handleOpen}
                 disabled={loading}
-                sx={{
-                  borderRadius: 2,
-                  px: 3,
-                  py: 1.1,
-                  fontWeight: 650,
-                }}
+                sx={secondaryButtonSx}
               >
                 Podgląd w aplikacji mobilnej
               </Button>
             </Box>
-          </Box>
+          </PageLayout>
         </FormBase>
 
         <form.Subscribe selector={(state) => state.values}>

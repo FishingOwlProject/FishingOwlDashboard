@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 
 import {
@@ -24,34 +23,23 @@ import {
 import { useFishForm } from './useFishForm'
 
 import FishPreviewModal from '../../Pages/Fish/components/Preview/FishPreviewModal'
-
-const sectionSx = {
-  p: { xs: 2, sm: 2.5, lg: 3 },
-  border: '1px solid',
-  borderColor: '#111827',
-  borderRadius: 3,
-  bgcolor: '#111827',
-  boxShadow: '0 2px 12px rgba(197, 11, 11, 0.03)',
-  minWidth: 0,
-}
-
-const inputSx = {
-  '& .MuiOutlinedInput-root': {
-    borderRadius: 2,
-    bgcolor: 'background.paper',
-  },
-}
+import FormSection from '../Page/FormSection'
+import LanguageChip from '../Page/LanguageChip'
+import PageLayout from '../Page/PageLayout'
+import { cardSx, secondaryButtonSx } from '../Page/formStyles'
 
 const fileInputSx = {
   width: '100%',
   color: 'text.secondary',
   fontSize: '0.875rem',
   '&::file-selector-button': {
-    color: '#000',
-    backgroundColor: '#e0e0e0',
-    border: '1px solid #bdbdbd',
-    borderRadius: 1,
-    px: 1.5,
+    color: 'primary.main',
+    backgroundColor: 'transparent',
+    border: '1px solid',
+    borderColor: 'primary.main',
+    borderRadius: 2,
+    fontWeight: 600,
+    px: 2,
     py: 0.75,
     mr: 1.5,
     cursor: 'pointer',
@@ -86,32 +74,10 @@ export function FishForm({ initial = {} }: FishFormProps) {
         buttonText={isEditing ? 'Zapisz zmiany' : 'Dodaj rybę'}
         cancelTo={isEditing ? '/fish' : undefined}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 3,
-            width: '100%',
-            pb: 2,
-          }}
+        <PageLayout
+          title={isEditing ? 'Edytuj rybę' : 'Nowa ryba'}
+          description="Uzupełnij informacje o gatunku w obu językach oraz dodaj zdjęcie."
         >
-          <Box>
-            <Typography
-              variant="h4"
-              sx={{
-                fontWeight: 800,
-                letterSpacing: '-0.8px',
-                mb: 0.75,
-              }}
-            >
-              {isEditing ? 'Edytuj rybę' : 'Nowa ryba'}
-            </Typography>
-
-            <Typography variant="body2" color="text.secondary">
-              Uzupełnij informacje o gatunku w obu językach oraz dodaj zdjęcie.
-            </Typography>
-          </Box>
-
           {errors.form && (
             <Alert severity="error" sx={{ borderRadius: 2 }}>
               {errors.form}
@@ -139,19 +105,16 @@ export function FishForm({ initial = {} }: FishFormProps) {
               }}
             >
               {languages.map((lang) => (
-                <Box key={lang} sx={sectionSx}>
-                  <Box sx={{ mb: 2.5 }}>
-                    <Typography variant="h6" sx={{ fontWeight: 750 }}>
-                      {lang === 'pl' ? 'Wersja polska' : 'Wersja angielska'}
-                    </Typography>
-
-                    <Typography variant="body2" color="text.secondary">
-                      {lang === 'pl'
-                        ? 'Informacje o rybie w języku polskim.'
-                        : 'Fish information in English.'}
-                    </Typography>
-                  </Box>
-
+                <FormSection
+                  key={lang}
+                  title={lang === 'pl' ? 'Wersja polska' : 'Wersja angielska'}
+                  description={
+                    lang === 'pl'
+                      ? 'Informacje o rybie w języku polskim.'
+                      : 'Fish information in English.'
+                  }
+                  aside={<LanguageChip language={lang} />}
+                >
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                     {fields.map((field) => {
                       const error = errors[lang + '.' + field]
@@ -179,12 +142,11 @@ export function FishForm({ initial = {} }: FishFormProps) {
                               },
                             }))
                           }}
-                          sx={inputSx}
                         />
                       )
                     })}
                   </Box>
-                </Box>
+                </FormSection>
               ))}
             </Box>
 
@@ -196,17 +158,10 @@ export function FishForm({ initial = {} }: FishFormProps) {
                 minWidth: 0,
               }}
             >
-              <Box sx={sectionSx}>
-                <Box sx={{ mb: 2.5 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 750 }}>
-                    Informacje wspólne
-                  </Typography>
-
-                  <Typography variant="body2" color="text.secondary">
-                    Dane dotyczące gatunku, niezależne od wersji językowej.
-                  </Typography>
-                </Box>
-
+              <FormSection
+                title="Informacje wspólne"
+                description="Dane dotyczące gatunku, niezależne od wersji językowej."
+              >
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
                   <TextField
                     fullWidth
@@ -223,16 +178,12 @@ export function FishForm({ initial = {} }: FishFormProps) {
                         latinName,
                       }))
                     }}
-                    sx={inputSx}
                   />
 
                   <Box
                     sx={{
+                      ...cardSx,
                       p: 1.5,
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      borderRadius: 2,
-                      bgcolor: 'background.default',
                     }}
                   >
                     <FormControlLabel
@@ -311,24 +262,16 @@ export function FishForm({ initial = {} }: FishFormProps) {
                             [field]: event.target.value,
                           }))
                         }
-                        sx={inputSx}
                       />
                     ))}
                   </Box>
                 </Box>
-              </Box>
+              </FormSection>
 
-              <Box sx={sectionSx}>
-                <Box sx={{ mb: 2.5 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 750 }}>
-                    Zdjęcie ryby
-                  </Typography>
-
-                  <Typography variant="body2" color="text.secondary">
-                    Wybierz zdjęcie, które będzie prezentowane w aplikacji mobilnej.
-                  </Typography>
-                </Box>
-
+              <FormSection
+                title="Zdjęcie ryby"
+                description="Wybierz zdjęcie, które będzie prezentowane w aplikacji mobilnej."
+              >
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                   <Box
                     component="input"
@@ -367,7 +310,7 @@ export function FishForm({ initial = {} }: FishFormProps) {
                     </Alert>
                   )}
                 </Box>
-              </Box>
+              </FormSection>
             </Box>
           </Box>
 
@@ -378,17 +321,12 @@ export function FishForm({ initial = {} }: FishFormProps) {
               variant="outlined"
               disabled={loading}
               onClick={() => setOpen(true)}
-              sx={{
-                borderRadius: 2,
-                px: 2.5,
-                py: 1,
-                fontWeight: 650,
-              }}
+              sx={secondaryButtonSx}
             >
               Podgląd w aplikacji mobilnej
             </Button>
           </Box>
-        </Box>
+        </PageLayout>
       </FormBase>
 
       <FishPreviewModal

@@ -25,26 +25,26 @@ import {
   updateEducationQuizPublicationStatus,
   type EducationQuiz,
   type QuizLevel,
-} from '../../api/quiz/educationQuiz'
+} from '../../../api/quiz/educationQuiz'
 
 import FiltersPanel, {
   type FilterSelect,
-} from '../../Components/Filters/FiltersPanel'
+} from '../../../Components/Filters/FiltersPanel'
 
-import CustomAlert from '../../Components/Alerts/CustomAlert'
-import { useAlert } from '../../Components/Alerts/useAlert'
-import BaseModal from '../../Components/Modal/BaseModal'
+import CustomAlert from '../../../Components/Alerts/CustomAlert'
+import { useAlert } from '../../../Components/Alerts/useAlert'
+import BaseModal from '../../../Components/Modal/BaseModal'
 
-import MaterialTogglePublicationStatusModal from '../Material/MaterialTogglePublicationStatusModal/MaterialTogglePublicationStatusModal'
-import { ButtonLink } from '../../Components/Links/ButtonLink'
-import { primaryActionSx } from '../../Components/Page/styles'
-import ListSection from '../../Components/Page/ListSection'
-import ItemCard from '../../Components/Page/ItemCard'
-import ItemActions from '../../Components/Page/ItemActions'
-import { usePagination } from '../../Components/Page/usePagination'
-import PageToolbar from '../../Components/Page/PageToolbar'
-import SearchField from '../../Components/Page/SearchField'
-import StatusChip from '../../Components/Page/StatusChip'
+import MaterialTogglePublicationStatusModal from '../../Material/MaterialTogglePublicationStatusModal/MaterialTogglePublicationStatusModal'
+import { ButtonLink } from '../../../Components/Links/ButtonLink'
+import { primaryActionSx } from '../../../Components/Page/styles'
+import ListSection from '../../../Components/Page/ListSection'
+import ItemCard from '../../../Components/Page/ItemCard'
+import ItemActions from '../../../Components/Page/ItemActions'
+import { usePagination } from '../../../Components/Page/usePagination'
+import PageToolbar from '../../../Components/Page/PageToolbar'
+import SearchField from '../../../Components/Page/SearchField'
+import StatusChip from '../../../Components/Page/StatusChip'
 
 const levelLabels: Record<string, string> = {
   beginner: 'Początkujący',

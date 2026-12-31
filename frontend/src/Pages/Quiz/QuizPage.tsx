@@ -1,4 +1,4 @@
-import QuizDataTable from './QuizDataTable'
+import QuizDataTable from './components/QuizDataTable'
 import PageLayout from '../../Components/Page/PageLayout'
 
 export default function QuizPage() {

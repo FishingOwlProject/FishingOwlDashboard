@@ -5,8 +5,8 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-
 import type { QuizLevel } from '../../../api/quiz/educationQuiz'
+import { cardSx } from '../../../Components/Page/formStyles'
 
 type QuizSettingsProps = {
   levels: QuizLevel[]
@@ -70,12 +70,10 @@ export default function QuizSettings({
               <Box
                 key={level.value}
                 sx={{
-                  border: '1px solid',
+                  ...cardSx,
                   borderColor: selected ? 'primary.main' : 'divider',
-                  borderRadius: 2,
-                  bgcolor: selected ? 'action.selected' : 'background.default',
-                  transition: 'border-color 0.2s ease',
-                  minWidth: 0,
+                  bgcolor: selected ? 'rgba(93, 135, 255, 0.10)' : 'transparent',
+                  transition: 'border-color 0.2s ease, background-color 0.2s ease',
                 }}
               >
                 <FormControlLabel
@@ -154,13 +152,7 @@ export default function QuizSettings({
           disabled={disabled}
           required
           size="small"
-          sx={{
-            width: { xs: '100%', sm: 130 },
-            '& .MuiOutlinedInput-root': {
-              borderRadius: 2,
-              bgcolor: 'background.default',
-            },
-          }}
+          sx={{ width: { xs: '100%', sm: 130 } }}
           slotProps={{
             htmlInput: { min: 0, max: 100, step: 1 },
             input: {

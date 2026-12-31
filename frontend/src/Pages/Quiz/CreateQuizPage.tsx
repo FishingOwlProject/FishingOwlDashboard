@@ -1,7 +1,7 @@
 
 import { Typography } from '@mui/material'
 
-import QuizForm from './QuizForm'
+import QuizForm from './components/QuizForm'
 
 export default function CreateQuizPage() {
   return (
@@ -9,7 +9,6 @@ export default function CreateQuizPage() {
       <Typography variant="h1">
         Dodaj quiz
       </Typography>
-
       <QuizForm />
     </>
   )

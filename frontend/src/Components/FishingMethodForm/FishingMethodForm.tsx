@@ -5,7 +5,6 @@ import {
   Autocomplete,
   Box,
   Button,
-  Paper,
   TextField,
   Typography,
 } from '@mui/material'
@@ -19,10 +18,11 @@ import {
 import { useFishingMethodFormOptions } from './useFishingMethodFormOptions'
 import FishingMethodPreviewModal from './FishingMethodPreviewModal'
 
-import {
-  formSectionSx,
-  formInputSx,
-} from '../../formStyles'
+import FormSection from '../Page/FormSection'
+import LanguageChip from '../Page/LanguageChip'
+import PageLayout from '../Page/PageLayout'
+import { secondaryButtonSx } from '../Page/formStyles'
+import { primaryActionSx } from '../Page/styles'
 
 const languages = [
   {
@@ -150,51 +150,17 @@ export default function FishingMethodForm({
     })
   }
 
-  const outerContainerSx = {
-    p: { xs: 2, sm: 3 },
-    border: '1px solid',
-    borderColor: 'divider',
-    borderRadius: 3,
-    bgcolor: 'background.paper',
-    boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
-    width: '100%',
-    minWidth: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 3,
-  }
+  const title = isEdit
+    ? type === 'technique'
+      ? 'Edytuj technikę'
+      : 'Edytuj metodę połowu'
+    : type === 'technique'
+      ? 'Nowa technika'
+      : 'Nowa metoda połowu'
 
   return (
-    <Paper
-      component="form"
-      elevation={0}
-      onSubmit={handleSubmit}
-      sx={outerContainerSx}
-    >
-    
-      <Box>
-        <Typography
-          variant="h4"
-          sx={{
-            fontWeight: 800,
-            letterSpacing: '-0.8px',
-            mb: 0.75,
-          }}
-        >
-          {isEdit
-            ? type === 'technique'
-              ? 'Edytuj technikę'
-              : 'Edytuj metodę połowu'
-            : type === 'technique'
-              ? 'Nowa technika'
-              : 'Nowa metoda połowu'}
-        </Typography>
-
-        <Typography variant="body2" color="text.secondary">
-          Uzupełnij informacje dotyczące metody połowu.
-        </Typography>
-      </Box>
-
+    <Box component="form" onSubmit={handleSubmit} sx={{ width: '100%', minWidth: 0 }}>
+      <PageLayout title={title} description="Uzupełnij informacje dotyczące metody połowu.">
       {requiresOptions && isError && (
         <Alert severity="error" sx={{ borderRadius: 2 }}>
           Nie udało się pobrać dostępnych powiązań.
@@ -224,23 +190,12 @@ export default function FishingMethodForm({
         }}
       >
         {type === 'technique' && (
-          <Paper
-            elevation={0}
-            sx={formSectionSx}
+          <FormSection
+            title="Powiązanie techniki"
+            description="Wybierz metodę połowu, do której należy ta technika."
           >
-            <Box sx={{ mb: 2.5 }}>
-              <Typography variant="h6" sx={{ fontWeight: 750 }}>
-                Powiązanie techniki
-              </Typography>
-
-              <Typography variant="body2" color="text.secondary">
-                Wybierz metodę połowu, do której należy ta technika.
-              </Typography>
-            </Box>
-
             <Autocomplete
               fullWidth
-              sx={formInputSx}
               options={methodsForTechniques}
               loading={isLoading}
               loadingText="Ładowanie..."
@@ -272,31 +227,16 @@ export default function FishingMethodForm({
                       ? 'Wybierz metodę połowu.'
                       : 'Wybierz metodę nadrzędną dla podmetody.'
                   }
-                  sx={formInputSx}
                 />
               )}
             />
-          </Paper>
+          </FormSection>
         )}
 
-        <Paper
-          elevation={0}
-          sx={{
-            ...formSectionSx,
-            width: '100%',
-            minWidth: 0,
-          }}
+        <FormSection
+          title="Informacje podstawowe"
+          description="Podaj tytuł i treść metody połowu w obu językach."
         >
-          <Box sx={{ mb: 2.5 }}>
-            <Typography variant="h6" sx={{ fontWeight: 750 }}>
-              Informacje podstawowe
-            </Typography>
-
-            <Typography variant="body2" color="text.secondary">
-              Podaj tytuł i treść metody połowu w obu językach.
-            </Typography>
-          </Box>
-
           <Box
             sx={{
               display: 'grid',
@@ -337,20 +277,18 @@ export default function FishingMethodForm({
                     minWidth: 0,
                   }}
                 >
-                  <Box>
-                    <Typography
-                      variant="subtitle1"
-                      sx={{ fontWeight: 700 }}
-                    >
-                      {heading}
-                    </Typography>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}>
+                    <Box>
+                      <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                        {heading}
+                      </Typography>
 
-                    <Typography
-                      variant="body2"
-                      color="text.secondary"
-                    >
-                      {description}
-                    </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {description}
+                      </Typography>
+                    </Box>
+
+                    <LanguageChip language={code} />
                   </Box>
 
                   <TextField
@@ -369,7 +307,6 @@ export default function FishingMethodForm({
                         event.target.value,
                       )
                     }
-                    sx={formInputSx}
                   />
 
                   <TextField
@@ -390,13 +327,12 @@ export default function FishingMethodForm({
                         event.target.value,
                       )
                     }
-                    sx={formInputSx}
                   />
                 </Box>
               )
             })}
           </Box>
-        </Paper>
+        </FormSection>
       </Box>
       <Box
         sx={{
@@ -411,12 +347,7 @@ export default function FishingMethodForm({
           size="large"
           onClick={() => setPreviewOpen(true)}
           disabled={isPending}
-          sx={{
-            borderRadius: 2,
-            px: 3,
-            py: 1.1,
-            fontWeight: 650,
-          }}
+          sx={secondaryButtonSx}
         >
           Podgląd w aplikacji mobilnej
         </Button>
@@ -451,11 +382,7 @@ export default function FishingMethodForm({
           size="large"
           disabled={isPending}
           onClick={onCancel}
-          sx={{
-            borderRadius: 2,
-            px: 3,
-            fontWeight: 650,
-          }}
+          sx={secondaryButtonSx}
         >
           Anuluj
         </Button>
@@ -465,15 +392,12 @@ export default function FishingMethodForm({
           variant="contained"
           size="large"
           disabled={isPending || optionsUnavailable}
-          sx={{
-            borderRadius: 2,
-            px: 3,
-            fontWeight: 650,
-          }}
+          sx={primaryActionSx}
         >
           {isPending ? 'Zapisywanie...' : 'Zapisz'}
         </Button>
       </Box>
-    </Paper>
+      </PageLayout>
+    </Box>
   )
 }

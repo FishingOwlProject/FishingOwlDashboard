@@ -1,5 +1,6 @@
-
 import { Box, TextField, Typography } from '@mui/material'
+import LanguageChip from '../../../Components/Page/LanguageChip'
+import { cardSx } from '../../../Components/Page/formStyles'
 
 type QuizBasicInfoProps = {
   titlePl: string
@@ -25,42 +26,24 @@ export default function QuizBasicInfo({
   disabled,
 }: QuizBasicInfoProps) {
   const panelSx = {
+    ...cardSx,
     display: 'flex',
     flexDirection: 'column',
     gap: 2,
     p: { xs: 1.5, sm: 2 },
-    border: '1px solid',
-    borderRadius: 2.5,
-    minWidth: 0,
-    bgcolor: 'background.paper',
-    borderColor: 'background.paper',
-  }
-
-  const fieldSx = {
-    width: '100%',
-    '& .MuiOutlinedInput-root': {
-      borderRadius: 2,
-      backgroundColor: '#111827',
-    },
-  }
+  } as const
 
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        gap: 2,
-        alignItems: 'stretch',
-      }}
-    >
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Box sx={panelSx}>
-        <Box>
-          <Typography sx={{ fontWeight: 700 }}>
-            Polski
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            Podstawowa wersja językowa
-          </Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}>
+          <Box>
+            <Typography sx={{ fontWeight: 700 }}>Polski</Typography>
+            <Typography variant="caption" color="text.secondary">
+              Podstawowa wersja językowa
+            </Typography>
+          </Box>
+          <LanguageChip language="pl" />
         </Box>
 
         <TextField
@@ -70,7 +53,6 @@ export default function QuizBasicInfo({
           disabled={disabled}
           required
           fullWidth
-          sx={fieldSx}
           slotProps={{ htmlInput: { maxLength: 255 } }}
         />
 
@@ -83,18 +65,18 @@ export default function QuizBasicInfo({
           minRows={4}
           required
           fullWidth
-          sx={fieldSx}
         />
       </Box>
 
       <Box sx={panelSx}>
-        <Box>
-          <Typography sx={{ fontWeight: 700 }}>
-            English
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            English version of the quiz
-          </Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}>
+          <Box>
+            <Typography sx={{ fontWeight: 700 }}>English</Typography>
+            <Typography variant="caption" color="text.secondary">
+              English version of the quiz
+            </Typography>
+          </Box>
+          <LanguageChip language="en" />
         </Box>
 
         <TextField
@@ -104,7 +86,6 @@ export default function QuizBasicInfo({
           disabled={disabled}
           required
           fullWidth
-          sx={fieldSx}
           slotProps={{ htmlInput: { maxLength: 255 } }}
         />
 
@@ -117,7 +98,6 @@ export default function QuizBasicInfo({
           minRows={4}
           required
           fullWidth
-          sx={fieldSx}
         />
       </Box>
     </Box>
