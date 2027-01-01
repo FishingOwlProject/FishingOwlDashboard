@@ -17,9 +17,9 @@ import WaterIcon from '@mui/icons-material/WaterDropOutlined'
 import { getFishPreviewStyles } from './previewStyles'
 import { useCreateFishPreviewImageUrl } from './useCreateFishPreviewImageUrl'
 
-import type { Fish } from '../../../../Api/fish/fishSchema'
 import type { PreviewAppColors } from '../../../../types/PreviewAppColors'
 import type { Language } from '../../../../hooks/useLanguage'
+import type { Fish } from '../../../../api/fish/fishSchema'
 
 type FishPreviewContentProps = {
   fish: Fish

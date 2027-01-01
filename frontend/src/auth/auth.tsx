@@ -15,9 +15,9 @@ import {
 import CustomAlert from '../Components/Alerts/CustomAlert'
 import { logoutUser } from '../api/user/tokenApi'
 
-import type { UserLogin } from '../Api/user/userSchema'
 import { onSessionExpired, renewSession, setAccessToken } from '../api/authFetch'
 import { loginUser, type AuthUser } from '../api/user/loginUser'
+import type { UserLogin } from '../api/user/userSchema'
 
 export interface AuthState {
   isAuthenticated: boolean

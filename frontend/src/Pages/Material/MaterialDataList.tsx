@@ -31,8 +31,6 @@ import ItemActions from '../../Components/Page/ItemActions'
 import StatusChip from '../../Components/Page/StatusChip'
 import { usePagination } from '../../Components/Page/usePagination'
 
-import { getApiUrl } from '../../api/getApiUrl'
-
 import {
   deleteMaterialFile,
   fetchMaterialFiles,
@@ -332,8 +330,9 @@ export default function MaterialDataList() {
   }
 
   const openMaterialFile = (material: MaterialFile) => {
+    console.log(material)
     window.open(
-      new URL(material.file_url, getApiUrl()).href,
+      new URL(material.file_url, window.location.origin),
       '_blank',
       'noopener,noreferrer',
     )

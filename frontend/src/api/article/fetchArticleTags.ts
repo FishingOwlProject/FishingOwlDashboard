@@ -1,5 +1,3 @@
-import { getApiUrl } from '../getApiUrl'
-
 import type {
   ArticleTagApiResponse,
 } from '../article/ArticleApiTypes'
@@ -9,7 +7,7 @@ export const fetchArticleTags = async (
 ): Promise<ArticleTagApiResponse[]> => {
 
   const endpoint =
-    `${getApiUrl()}/api/v1/articleTags?language=${language}`
+    `/api/v1/articleTags?language=${language}`
 
   const response = await fetch(endpoint)
 

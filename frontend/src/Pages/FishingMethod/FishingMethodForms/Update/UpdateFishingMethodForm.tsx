@@ -55,6 +55,7 @@ export default function UpdateFishingMethodForm({
         onCancel={() => {
           navigate({
             to: '/fishingMethod',
+            search: { type: 'method' }
           })
         }}
       />

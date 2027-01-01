@@ -12,12 +12,7 @@ import {
 
 import FormBase from '../../../../../Components/Form/FormBase'
 import TiptapContentEditor from '../../../../../Components/Form/FormFields/RichTextFormField'
-
-import { useArticleCreateForm } from './useArticleCreateForm'
-
-import CustomAlert from '../../../../../Components/Alerts/CustomAlert'
-
-import type { ArticleLanguage } from '../../../../../api/article/ArticleApiTypes'
+import type { ArticleApiResponse, ArticleCreateRequest, ArticleLanguage } from '../../../../../api/article/ArticleApiTypes'
 import type { ArticleCreateFormValues } from '../../../../../api/article/ArticleSchemas'
 import type { TiptapDocument } from '../../../../../types/TipTap'
 
@@ -30,14 +25,28 @@ import {
   formDescriptionSx,
   formInputSx,
 } from '../../../../../formStyles'
+import type { UseMutationResult } from '@tanstack/react-query'
+
+type ArticelCreateFormProps = {
+  mutation: UseMutationResult<ArticleApiResponse, Error, ArticleCreateRequest, unknown>
+  submitArticle: (values: {
+    title: string;
+    language: "pl" | "en";
+    content: TiptapDocument;
+    isPublished: boolean;
+    tags: string[];
+  }) => Promise<void>
+}
 
 const emptyDocument: TiptapDocument = {
   type: 'doc',
   content: [],
 }
 
-export default function ArticleCreateForm() {
-  const { mutation, alert, submitArticle } = useArticleCreateForm()
+export default function ArticleCreateForm({
+  mutation,
+  submitArticle
+}: ArticelCreateFormProps) {
 
   const [title, setTitle] = useState('')
   const [language, setLanguage] = useState<ArticleLanguage>('pl')
@@ -56,7 +65,7 @@ export default function ArticleCreateForm() {
       isPublished,
     }
 
-    void submitArticle(values)
+    submitArticle(values)
   }
 
   return (
@@ -245,8 +254,6 @@ export default function ArticleCreateForm() {
           </Box>
         </Box>
       </FormBase>
-
-      <CustomAlert {...alert} />
     </>
   )
 }

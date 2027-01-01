@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import type { Fish } from "../../../../api/fish/fishSchema"
-import { getApiUrl } from "../../../../api/getApiUrl"
 
 export const useCreateFishPreviewImageUrl = (fish: Fish): string | undefined => {
    const [ previewUrl, setPeviewUrl ] = useState<string>()
@@ -8,7 +7,7 @@ export const useCreateFishPreviewImageUrl = (fish: Fish): string | undefined => 
     useEffect(() => {
       if(!fish.image_file) {
         setPeviewUrl(
-          fish.image ? `${getApiUrl()}${fish.image}` : undefined
+          fish.image ? `${fish.image}` : undefined
         )
   
         return

@@ -28,14 +28,14 @@ export default function FishingMethodPage() {
     )
   }, [search.type])
 
-  const handleTabChange = (type: FishingEntityType) => {
-    setActiveTab(type)
+  // const handleTabChange = (type: FishingEntityType) => {
+  //   setActiveTab(type)
 
-    navigate({
-      to: '/fishingMethod',
-      search: { type },
-    })
-  }
+  //   navigate({
+  //     to: '/fishingMethod',
+  //     search: { type },
+  //   })
+  // }
 
   const handleEdit = (
     type: FishingEntityType,
