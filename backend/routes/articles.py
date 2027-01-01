@@ -19,16 +19,23 @@ from services.ArticlesService import (
     update_article_publication,
 )
 
+
 router = APIRouter(
     prefix="/api/v1/articles",
     tags=["Articles"],
 )
 
 
-@router.get("", response_model=list[ArticleResponse])
-async def get_articles(
-    publicationStatus: PublicationStatus,
+# Admin reads: login required, drafts included.
+
+@router.get(
+    "/admin",
+    response_model=list[ArticleResponse],
+    dependencies=REQUIRE_AUTH,
+)
+async def get_admin_articles(
     language: Language,
+    publicationStatus: PublicationStatus = PublicationStatus.ALL,
     tags: list[str] | None = Query(default=None),
     db: AsyncSession = Depends(get_db),
 ):
@@ -40,11 +47,15 @@ async def get_articles(
     )
 
 
-@router.get("/search/{name}", response_model=list[ArticleResponse])
-async def search_articles(
+@router.get(
+    "/admin/search/{name}",
+    response_model=list[ArticleResponse],
+    dependencies=REQUIRE_AUTH,
+)
+async def search_admin_articles(
     name: str,
-    publicationStatus: PublicationStatus,
     language: Language,
+    publicationStatus: PublicationStatus = PublicationStatus.ALL,
     tags: list[str] | None = Query(default=None),
     db: AsyncSession = Depends(get_db),
 ):
@@ -52,16 +63,20 @@ async def search_articles(
         name=name,
         language=language,
         publication_status=publicationStatus,
-        tags=tags,
         db=db,
+        tags=tags,
     )
 
 
-@router.get("/{id}", response_model=ArticleResponse)
-async def get_article(
+@router.get(
+    "/admin/{id}",
+    response_model=ArticleResponse,
+    dependencies=REQUIRE_AUTH,
+)
+async def get_admin_article(
     id: int,
-    publicationStatus: PublicationStatus,
     language: Language,
+    publicationStatus: PublicationStatus = PublicationStatus.ALL,
     tags: list[str] | None = Query(default=None),
     db: AsyncSession = Depends(get_db),
 ):
@@ -82,10 +97,77 @@ async def get_article(
     return article
 
 
+# Public reads: published content only.
+
+@router.get(
+    "",
+    response_model=list[ArticleResponse],
+)
+async def get_articles(
+    language: Language,
+    tags: list[str] | None = Query(default=None),
+    db: AsyncSession = Depends(get_db),
+):
+    return await get_all_articles(
+        language=language,
+        publication_status=PublicationStatus.PUBLISHED,
+        db=db,
+        tags=tags,
+    )
+
+
+@router.get(
+    "/search/{name}",
+    response_model=list[ArticleResponse],
+)
+async def search_articles(
+    name: str,
+    language: Language,
+    tags: list[str] | None = Query(default=None),
+    db: AsyncSession = Depends(get_db),
+):
+    return await get_articles_by_name(
+        name=name,
+        language=language,
+        publication_status=PublicationStatus.PUBLISHED,
+        db=db,
+        tags=tags,
+    )
+
+
+@router.get(
+    "/{id}",
+    response_model=ArticleResponse,
+)
+async def get_article(
+    id: int,
+    language: Language,
+    tags: list[str] | None = Query(default=None),
+    db: AsyncSession = Depends(get_db),
+):
+    article = await get_article_by_id(
+        id=id,
+        language=language,
+        publication_status=PublicationStatus.PUBLISHED,
+        tags=tags,
+        db=db,
+    )
+
+    if article is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Article not found",
+        )
+
+    return article
+
+
+# Changes: login required.
+
 @router.post(
     "",
     response_model=ArticleResponse,
-    dependencies=REQUIRE_AUTH
+    dependencies=REQUIRE_AUTH,
 )
 async def create_new_article(
     article_data: ArticleCreateRequest,
@@ -98,9 +180,9 @@ async def create_new_article(
 
 
 @router.put(
-    "/{id}", 
+    "/{id}",
     response_model=ArticleResponse,
-    dependencies=REQUIRE_AUTH
+    dependencies=REQUIRE_AUTH,
 )
 async def update_existing_article(
     id: int,
@@ -125,7 +207,7 @@ async def update_existing_article(
 @router.patch(
     "/{id}/publication",
     response_model=ArticleResponse,
-    dependencies=REQUIRE_AUTH
+    dependencies=REQUIRE_AUTH,
 )
 async def update_publicationStatus(
     id: int,
@@ -148,13 +230,16 @@ async def update_publicationStatus(
 @router.delete(
     "/{id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=REQUIRE_AUTH
+    dependencies=REQUIRE_AUTH,
 )
 async def remove_article(
     id: int,
     db: AsyncSession = Depends(get_db),
 ):
-    deleted = await delete_article(id=id, db=db)
+    deleted = await delete_article(
+        id=id,
+        db=db,
+    )
 
     if not deleted:
         raise HTTPException(

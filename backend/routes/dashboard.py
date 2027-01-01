@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from db import get_db
+from auth import REQUIRE_AUTH
 
 from models.fish import Fish
 from models.fish import FishTranslation
@@ -27,6 +28,7 @@ from models.waterEtiquette.WaterEtiquette import WaterEtiquetteTranslation
 router = APIRouter(
     prefix="/api/v1/dashboard",
     tags=["Dashboard"],
+    dependencies=REQUIRE_AUTH,
 )
 
 

@@ -1,9 +1,10 @@
+import { authFetch } from '../authFetch'
 import type { ArticleApiResponse } from "./ArticleApiTypes"
 
 export const fetchArticles = async (): Promise<ArticleApiResponse[]> => {
-  const endpoint = `/api/v1/articles?publicationStatus=all&language=all`
+  const endpoint = '/api/v1/articles/admin?publicationStatus=all&language=all'
 
-  const response = await fetch(endpoint)
+  const response = await authFetch(endpoint)
   const json = await response.json()
 
   if(!response.ok) {

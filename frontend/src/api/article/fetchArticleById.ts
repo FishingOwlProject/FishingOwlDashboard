@@ -7,7 +7,7 @@ export type FetchArticleByIdArguments = {
 export const fetchArticleById = async ({ id }: FetchArticleByIdArguments): Promise<ArticleApiResponse> => {
   const endpoint = `/api/v1/articles/${id}?publicationStatus=all&language=all`
 
-  const response = await fetch(endpoint)
+  const response = await authFetch(endpoint)
   const json = await response.json()
 
   if(!response.ok) {
