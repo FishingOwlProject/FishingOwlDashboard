@@ -12,16 +12,16 @@ import type {
 
 import type {
   FishingLanguage,
-} from '../../../../Api/fishingApi'
+} from '../../../../api/fishingApi'
 
 import type {
   FishingEntityType,
-} from '../../FishingTable/useFishingActions'
+} from '../../FishingDataList/useFishingActions'
 
 import {
   fishingMethodsQueryKey,
   fishingTechniquesQueryKey,
-} from '../../FishingTable/useFetchFishingData'
+} from '../../FishingDataList/useFetchFishingData'
 
 const successMessages = {
   method: 'Metoda połowu została dodana.',

@@ -1,9 +1,6 @@
-import { getApiUrl } from '../../api/getApiUrl'
 import type { AuthUser, LoginResponse } from './loginUser'
 
-
-
-const baseUrl = `${getApiUrl()}/api/v1/users`
+const baseUrl = `/api/v1/users`
 
 export const validateToken = async (
   token: string,

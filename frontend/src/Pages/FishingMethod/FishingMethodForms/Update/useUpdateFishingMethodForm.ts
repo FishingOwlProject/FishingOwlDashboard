@@ -13,18 +13,16 @@ import type {
   FishingMethodFormValues,
 } from '../../../../Components/FishingMethodForm/fishingMethodFormTypes'
 
-import type {
-  FishingLanguage,
-} from '../../../../Api/fishingApi'
 
 import type {
   FishingEntityType,
-} from '../../FishingTable/useFishingActions'
+} from '../../FishingDataList/useFishingActions'
 
 import {
   fishingMethodsQueryKey,
   fishingTechniquesQueryKey,
-} from '../../FishingTable/useFetchFishingData'
+} from '../../FishingDataList/useFetchFishingData'
+import type { FishingLanguage } from '../../../../api/fishingApi'
 
 const successMessages = {
   method: 'Metoda połowu została zaktualizowana.',

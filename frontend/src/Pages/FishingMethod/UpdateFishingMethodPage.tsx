@@ -2,7 +2,7 @@ import { Typography } from '@mui/material'
 
 import UpdateFishingMethodForm from './FishingMethodForms/Update/UpdateFishingMethodForm'
 
-import type { FishingEntityType } from './FishingTable/useFishingActions'
+import type { FishingEntityType } from './FishingDataList/useFishingActions'
 
 type UpdateFishingMethodPageProps = {
   type: FishingEntityType

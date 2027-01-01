@@ -1,7 +1,6 @@
-import { authFetch } from '../../Api/authFetch'
-import { fishToFormData } from '../../Api/fish/fishToFormData'
-import { fishSchema } from '../../Api/fish/fishSchema'
-
+import { authFetch } from '../../api/authFetch'
+import { fishSchema } from '../../api/fish/fishSchema'
+import { fishToFormData } from '../../api/fish/fishToFormData'
 import {
   asFish,
   fields,

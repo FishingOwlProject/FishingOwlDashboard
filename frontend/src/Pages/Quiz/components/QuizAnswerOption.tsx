@@ -1,15 +1,10 @@
-
-import {
-  Box,
-  IconButton,
-  Radio,
-  TextField,
-  Typography,
-} from '@mui/material'
+import { Box, IconButton, Radio, TextField, Typography } from '@mui/material'
 
 import DeleteIcon from '@mui/icons-material/Delete'
-
 import type { QuizOption } from '../../../types/QuizOption'
+import { cardSx, deleteButtonSx } from '../../../Components/Page/formStyles'
+import StatusChip from '../../../Components/Page/StatusChip'
+
 
 type QuizAnswerOptionProps = {
   option: QuizOption
@@ -31,37 +26,20 @@ export default function QuizAnswerOption({
   onSetCorrect,
   onRemove,
 }: QuizAnswerOptionProps) {
-  const textFieldSx = {
-    '& .MuiOutlinedInput-root': {
-      borderRadius: 2,
-      backgroundColor: 'background.default',
-    },
-  }
-
   return (
     <Box
       sx={{
+        ...cardSx,
         p: 1.75,
-        border: option.is_correct ? '2px solid' : '1px solid',
         borderColor: option.is_correct ? 'success.main' : 'divider',
-        borderRadius: 2.5,
-        bgcolor: 'background.paper',
         display: 'flex',
         flexDirection: 'column',
         gap: 1.5,
         transition: 'border-color 0.2s ease',
-        minWidth: 0,
       }}
     >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 1,
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
           <Radio
             checked={option.is_correct}
             onChange={onSetCorrect}
@@ -69,29 +47,14 @@ export default function QuizAnswerOption({
             color="success"
             size="small"
             sx={{ p: 0.5 }}
+            slotProps={{ input: { 'aria-label': `Odpowiedź ${optionIndex + 1} jest poprawna` } }}
           />
 
-          <Typography
-            variant="body2"
-            sx={{
-              fontWeight: 700,
-              color: option.is_correct ? 'success.main' : 'text.primary',
-            }}
-          >
+          <Typography variant="body2" sx={{ fontWeight: 700 }}>
             Odpowiedź {optionIndex + 1}
           </Typography>
 
-          {option.is_correct && (
-            <Typography
-              variant="caption"
-              sx={{
-                color: 'success.main',
-                fontWeight: 700,
-              }}
-            >
-              Poprawna
-            </Typography>
-          )}
+          {option.is_correct && <StatusChip label="Poprawna" color="success.main" />}
         </Box>
 
         <IconButton
@@ -99,14 +62,7 @@ export default function QuizAnswerOption({
           onClick={onRemove}
           disabled={disabled}
           aria-label="Usuń odpowiedź"
-          sx={{
-            color: 'text.secondary',
-            borderRadius: 2,
-            '&:hover': {
-              color: 'error.main',
-              bgcolor: 'action.hover',
-            },
-          }}
+          sx={deleteButtonSx}
         >
           <DeleteIcon fontSize="small" />
         </IconButton>
@@ -115,27 +71,21 @@ export default function QuizAnswerOption({
       <TextField
         label="Treść po polsku"
         value={option.content_pl}
-        onChange={(event) =>
-          onChange('content_pl', event.target.value)
-        }
+        onChange={(event) => onChange('content_pl', event.target.value)}
         disabled={disabled}
         required
         fullWidth
         size="small"
-        sx={textFieldSx}
       />
 
       <TextField
         label="Answer in English"
         value={option.content_en}
-        onChange={(event) =>
-          onChange('content_en', event.target.value)
-        }
+        onChange={(event) => onChange('content_en', event.target.value)}
         disabled={disabled}
         required
         fullWidth
         size="small"
-        sx={textFieldSx}
       />
     </Box>
   )

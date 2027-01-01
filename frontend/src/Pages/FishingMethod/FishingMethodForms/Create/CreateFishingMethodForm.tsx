@@ -5,7 +5,7 @@ import CustomAlert from '../../../../Components/Alerts/CustomAlert'
 
 import { useCreateFishingMethodForm } from './useCreateFishingMethodForm'
 
-import type { FishingEntityType } from '../../FishingTable/useFishingActions'
+import type { FishingEntityType } from '../../FishingDataList/useFishingActions'
 
 type CreateFishingMethodFormProps = {
   type: FishingEntityType
@@ -34,6 +34,7 @@ export default function CreateFishingMethodForm({
         onCancel={() => {
           navigate({
             to: '/fishingMethod',
+            search: { type: 'method' }
           })
         }}
       />

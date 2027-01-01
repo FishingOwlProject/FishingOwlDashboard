@@ -1,4 +1,4 @@
-import MaterialDataTable from './MaterialDataTable'
+import MaterialDataList from './MaterialDataList'
 import PageLayout from '../../Components/Page/PageLayout'
 
 export default function MaterialPage() {
@@ -7,7 +7,7 @@ export default function MaterialPage() {
       title='Zarządzanie materiałami'
       description='Dodawaj i zarządzaj materiałami edukacyjnymi.'
     >
-      <MaterialDataTable />
+      <MaterialDataList />
     </PageLayout>
   )
 }

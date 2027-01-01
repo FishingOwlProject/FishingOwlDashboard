@@ -31,8 +31,6 @@ import ItemActions from '../../Components/Page/ItemActions'
 import StatusChip from '../../Components/Page/StatusChip'
 import { usePagination } from '../../Components/Page/usePagination'
 
-import { getApiUrl } from '../../api/getApiUrl'
-
 import {
   deleteMaterialFile,
   fetchMaterialFiles,
@@ -43,6 +41,8 @@ import {
 } from '../../api/material/materialFiles'
 
 import MaterialTogglePublicationStatusModal from './MaterialTogglePublicationStatusModal/MaterialTogglePublicationStatusModal'
+import { primaryActionSx } from '../../Components/Page/styles'
+import { Add } from '@mui/icons-material'
 
 const typeLabels: Record<string, string> = {
   pdf: 'PDF',
@@ -89,7 +89,7 @@ function getTimestamp(date: string | null | undefined) {
   return Number.isNaN(timestamp) ? 0 : timestamp
 }
 
-export default function MaterialDataTable() {
+export default function MaterialDataList() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
 
@@ -330,8 +330,9 @@ export default function MaterialDataTable() {
   }
 
   const openMaterialFile = (material: MaterialFile) => {
+    console.log(material)
     window.open(
-      new URL(material.file_url, getApiUrl()).href,
+      new URL(material.file_url, window.location.origin),
       '_blank',
       'noopener,noreferrer',
     )
@@ -395,9 +396,12 @@ export default function MaterialDataTable() {
       >
         <PageToolbar
           action={
-            <ButtonLink
-              to="/material/create"
+           <ButtonLink
+              to='/articles/create'
               variant="contained"
+              size="large"
+              startIcon={<Add />}
+              sx={{ ...primaryActionSx, maxWidth: 'fit-content', alignSelf: 'center' }}
             >
               Dodaj materiał
             </ButtonLink>

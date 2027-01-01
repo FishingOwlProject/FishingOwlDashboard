@@ -34,7 +34,7 @@ export default function DetailSection({
     : [children]
 
   return (
-    <Box sx={styles.sectionCard}>
+    <Box sx={styles.card}>
       <ButtonBase
         type="button"
         aria-expanded={expanded}
@@ -42,14 +42,14 @@ export default function DetailSection({
           setExpanded((value) => !value)
         }
         sx={{
-          ...styles.sectionHeader,
+          ...styles.heroText,
           width: '100%',
           textAlign: 'left',
         }}
       >
         <Box
           component="span"
-          sx={styles.sectionIconContainer}
+          sx={styles.section}
         >
           <Icon
             sx={{
@@ -72,7 +72,7 @@ export default function DetailSection({
       <Box
         hidden={!expanded}
         sx={{
-          ...styles.sectionContent,
+          ...styles.detailsContent,
           display: expanded ? 'flex' : 'none',
         }}
       >

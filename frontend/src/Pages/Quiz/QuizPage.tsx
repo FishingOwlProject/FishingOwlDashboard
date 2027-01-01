@@ -1,4 +1,4 @@
-import QuizDataTable from './QuizDataTable'
+import QuizDataList from './components/QuizDataList'
 import PageLayout from '../../Components/Page/PageLayout'
 
 export default function QuizPage() {
@@ -7,7 +7,7 @@ export default function QuizPage() {
       title='Zarządzaj quizami'
       description='Twórz, edytuj i zarządzaj quizami edukacyjnymi'
     >
-      <QuizDataTable />
+      <QuizDataList />
     </PageLayout>
   )
 }

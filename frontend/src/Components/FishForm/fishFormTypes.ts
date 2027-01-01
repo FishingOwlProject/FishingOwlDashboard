@@ -1,8 +1,4 @@
-import {
-  fishSchema,
-  type Fish,
-  type FishResponse,
-} from '../../Api/fish/fishSchema'
+import { fishSchema, type Fish, type FishResponse } from "../../api/fish/fishSchema"
 
 export const languages = ['pl', 'en'] as const
 

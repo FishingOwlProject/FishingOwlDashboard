@@ -22,12 +22,11 @@ export const Route = createFileRoute('/articles/$id/edit')({
 
 function RouteComponent() {
   const { id } = Route.useParams()
-  const { data: article, isLoading } = useQuery(fetchArticleByIdQueryOptions({ id: Number(id) }))
+  const { data: article } = useQuery(fetchArticleByIdQueryOptions({ id: Number(id) }))
   
   return (
     <ArticleEditPage 
       article={article}
-      isLoading={isLoading}
     />
   )
 }

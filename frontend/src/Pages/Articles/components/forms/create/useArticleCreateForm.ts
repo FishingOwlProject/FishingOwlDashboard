@@ -11,7 +11,7 @@ export const useArticleCreateForm = () => {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
 
-  const { alert, showError } = useAlert()
+  const { alert, showError, showSuccess } = useAlert()
 
   const mutation = useMutation({
     mutationFn: createArticle,
@@ -26,12 +26,22 @@ export const useArticleCreateForm = () => {
         }),
       ])
 
-      await navigate({
-        to: '/articles',
-      })
+      
+      showSuccess('Pomyślnie utworzono artykuł')
+      setTimeout(() => {
+        navigate({
+          to: '/articles',
+        })
+      }, 2000)
     },
 
     onError: () => {
+       setTimeout(() => {
+        navigate({
+          to: '/articles',
+        })
+      }, 2000)
+      
       showError(
         'Nie udało się utworzyć artykułu. Spróbuj ponownie.',
       )

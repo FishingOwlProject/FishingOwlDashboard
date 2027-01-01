@@ -1,12 +1,10 @@
 import {
   Autocomplete,
   Box,
-  Chip,
   Stack,
   Tab,
   Tabs,
   TextField,
-  Typography,
 } from "@mui/material"
 
 import type { LanguageFilter } from "../utils/filterArticles"
@@ -62,8 +60,10 @@ export default function ArticlesFilters({
       <Stack
         direction="row"
         spacing={2}
-        alignItems="center"
-        sx={{ width: "100%" }}
+        sx={{
+          alignItems: "center",
+          width: '100%'
+        }}
       >
         <TextField
           type="search"
