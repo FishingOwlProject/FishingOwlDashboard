@@ -15,6 +15,7 @@ export default function CreateWaterEtiquetteForm() {
         form={form}
         loading={mutation.isPending}
         buttonText="Dodaj poradę"
+        isEditing={false}
       />
 
       <CustomAlert {...alert} />

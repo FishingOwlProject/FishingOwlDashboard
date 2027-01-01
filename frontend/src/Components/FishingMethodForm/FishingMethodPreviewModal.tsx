@@ -6,7 +6,7 @@ import PreviewModal from '../PreviewModal/PreviewModal'
 import { usePrevieTheme } from '../../hooks/usePreviewTheme'
 import type { PreviewLanguage } from '../../hooks/usePreviewLanguage'
 
-import type { FishingEntityType } from '../../Pages/FishingMethod/FishingTable/useFishingActions'
+import type { FishingEntityType } from '../../Pages/FishingMethod/FishingDataList/useFishingActions'
 import type { FishingTranslationFormValues } from './fishingMethodFormTypes'
 
 type FishingPreviewModalProps = {

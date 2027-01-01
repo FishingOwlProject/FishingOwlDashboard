@@ -1,4 +1,4 @@
-import WaterEtiquetteDataTable from './WaterEtiquetteTable/WaterEtiquetteDataTable'
+import WaterEtiquetteDataList from './WaterEtiquetteList/WaterEtiquetteDataList'
 import PageLayout from '../../Components/Page/PageLayout'
 
 export default function WaterEtiquettePage() {
@@ -7,7 +7,7 @@ export default function WaterEtiquettePage() {
     title='Jak zachować się nad wodą'
     description='Dodawaj i zarządzaj poradami dotyczącymi zachowania nad wodą.'
    >
-    <WaterEtiquetteDataTable />
+    <WaterEtiquetteDataList />
    </PageLayout>
   )
 }

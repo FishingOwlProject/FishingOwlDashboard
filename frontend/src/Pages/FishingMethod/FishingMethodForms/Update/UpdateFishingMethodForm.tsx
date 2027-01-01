@@ -10,7 +10,7 @@ import CustomAlert from '../../../../Components/Alerts/CustomAlert'
 
 import { useUpdateFishingMethodForm } from './useUpdateFishingMethodForm'
 
-import type { FishingEntityType } from '../../FishingTable/useFishingActions'
+import type { FishingEntityType } from '../../FishingDataList/useFishingActions'
 
 type UpdateFishingMethodFormProps = {
   type: FishingEntityType

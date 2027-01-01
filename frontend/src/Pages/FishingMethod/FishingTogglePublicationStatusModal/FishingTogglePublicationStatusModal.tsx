@@ -2,7 +2,7 @@ import { Button, Stack } from '@mui/material'
 
 import BaseModal from '../../../Components/Modal/BaseModal'
 
-import type { FishingEntityType } from '../FishingTable/useFishingActions'
+import type { FishingEntityType } from '../FishingDataList/useFishingActions'
 
 type FishingTogglePublicationStatusModalProps = {
   open: boolean

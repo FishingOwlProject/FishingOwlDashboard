@@ -22,12 +22,12 @@ import { usePagination } from '../../../../Components/Page/usePagination'
 import type { FishResponse } from '../../../../api/fish/fishSchema'
 import type { ReturnedAlert } from '../../../../Components/Alerts/useAlert'
 import CustomAlert from '../../../../Components/Alerts/CustomAlert'
-import { useSelectedFish, type SelectedFish } from '../../../Fish/hooks/useSelectedFish'
-import { useUpdateFish } from '../../../Fish/components/FishTable/useUpdateFish'
-import { useDeleteFish } from '../../../Fish/components/FishTable/useDeleteFish'
-import { useToggleFishPublicationStatus } from '../../../Fish/components/FishTable/useToggleFishPublicationStatus'
-import FishDeleteModal from '../../../Fish/components/FishDeleteModal/FishDeleteModal'
-import FishTogglePublicationStatusModal from '../../../Fish/components/FishTogglePublicationStatusModal/FishTogglePublicationStatusModal'
+import { useSelectedFish, type SelectedFish } from '../../hooks/useSelectedFish'
+import { useUpdateFish } from './useUpdateFish'
+import { useDeleteFish } from './useDeleteFish'
+import { useToggleFishPublicationStatus } from './useToggleFishPublicationStatus'
+import FishDeleteModal from '../FishDeleteModal/FishDeleteModal'
+import FishTogglePublicationStatusModal from '../FishTogglePublicationStatusModal/FishTogglePublicationStatusModal'
 
 type ActiveModal = 'delete' | 'toggle' | null
 
@@ -40,7 +40,7 @@ const getCleanContent = (content?: string) => {
   )
 }
 
-export default function FishDataTable() {
+export default function FishDataList() {
   const navigate = useNavigate()
 
   const { data, refetch } = useFetchFish(false)

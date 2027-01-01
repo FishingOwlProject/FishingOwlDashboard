@@ -1,6 +1,6 @@
 import {
   useFetchFishingMethods,
-} from '../../Pages/FishingMethod/FishingTable/useFetchFishingData'
+} from '../../Pages/FishingMethod/FishingDataList/useFetchFishingData'
 
 type TranslatedEntry = {
   id: number

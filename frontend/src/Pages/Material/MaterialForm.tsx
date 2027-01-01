@@ -200,22 +200,11 @@ export default function MaterialForm({
           sx={{
             display: 'grid',
             gridTemplateColumns: {
-              xs: 'minmax(0, 1fr)',
-              md: 'minmax(0, 1.5fr) minmax(0, 0.9fr)',
-            },
-            gap: { xs: 2, lg: 3 },
-            alignItems: 'start',
-            width: '100%',
+              sx: '1fr',
+              md: '1fr 1fr'
+            }
           }}
         >
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 2.5,
-              minWidth: 0,
-            }}
-          >
             <Box sx={formSectionSx}>
               <Box sx={formSectionHeaderSx}>
                 <Typography
@@ -508,6 +497,10 @@ export default function MaterialForm({
                       setPreviewData(new FormData(form))
                     }
                   }}
+
+                  sx={{
+                    maxWidth: 'fit-content'
+                  }}
                 >
                   Podgląd w aplikacji mobilnej
                 </Button>
@@ -524,8 +517,6 @@ export default function MaterialForm({
             {error}
           </Alert>
         )}
-      </Box>
-
       {previewData && (
         <MaterialPreviewModal
           data={previewData}

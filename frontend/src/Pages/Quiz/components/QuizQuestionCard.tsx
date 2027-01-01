@@ -1,10 +1,8 @@
-
 import {
   Box,
   Button,
   Divider,
   IconButton,
-  Paper,
   TextField,
   Typography,
 } from '@mui/material'
@@ -14,6 +12,7 @@ import DeleteIcon from '@mui/icons-material/Delete'
 
 import QuizAnswerOption from './QuizAnswerOption'
 import type { QuizQuestion } from '../../../types/QuizOption'
+import { cardSx, dashedButtonSx, deleteButtonSx, itemHoverSx } from '../../../Components/Page/formStyles'
 
 type QuizQuestionCardProps = {
   question: QuizQuestion
@@ -45,25 +44,8 @@ export default function QuizQuestionCard({
   onRemoveOption,
   onRemoveQuestion,
 }: QuizQuestionCardProps) {
-  const textFieldSx = {
-    '& .MuiOutlinedInput-root': {
-      borderRadius: 2,
-      backgroundColor: 'background.default',
-    },
-  }
-
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        p: { xs: 2, sm: 2.5 },
-        borderRadius: 2.5,
-        boxShadow: 'none',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        minWidth: 0,
-      }}
-    >
+    <Box sx={{ ...cardSx, ...itemHoverSx, p: { xs: 1.75, sm: 2.25 } }}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
         <Box
           sx={{
@@ -87,14 +69,7 @@ export default function QuizQuestionCard({
             disabled={disabled}
             aria-label="Usuń pytanie"
             size="small"
-            sx={{
-              color: 'text.secondary',
-              borderRadius: 2,
-              '&:hover': {
-                color: 'error.main',
-                bgcolor: 'action.hover',
-              },
-            }}
+            sx={deleteButtonSx}
           >
             <DeleteIcon fontSize="small" />
           </IconButton>
@@ -136,7 +111,6 @@ export default function QuizQuestionCard({
               minRows={2}
               required
               fullWidth
-              sx={textFieldSx}
             />
 
             <TextField
@@ -150,7 +124,6 @@ export default function QuizQuestionCard({
               minRows={2}
               required
               fullWidth
-              sx={textFieldSx}
             />
           </Box>
         </Box>
@@ -199,27 +172,11 @@ export default function QuizQuestionCard({
           startIcon={<AddIcon />}
           onClick={onAddOption}
           disabled={disabled}
-          sx={{
-            alignSelf: 'flex-start',
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 650,
-            borderStyle: 'dashed',
-            borderColor: 'divider',
-            color: 'text.secondary',
-            px: 2,
-            py: 1,
-            '&:hover': {
-              borderStyle: 'dashed',
-              borderColor: 'primary.main',
-              bgcolor: 'action.hover',
-              color: 'primary.main',
-            },
-          }}
+          sx={{ ...dashedButtonSx, alignSelf: 'flex-start' }}
         >
           Dodaj odpowiedź
         </Button>
       </Box>
-    </Paper>
+    </Box>
   )
 }
