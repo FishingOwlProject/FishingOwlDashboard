@@ -6,11 +6,8 @@ import {
 
 import { useQuery } from '@tanstack/react-query'
 
-import {
-  fetchMaterialVersions,
-} from '../../Api/material/materialFiles'
-
 import MaterialForm from './MaterialForm'
+import { fetchMaterialVersions } from '../../api/material/materialFiles'
 
 type UpdateMaterialPageProps = {
   materialId: number

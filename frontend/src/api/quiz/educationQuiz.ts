@@ -1,4 +1,4 @@
-import { authFetch } from '../../Api/authFetch'
+import { authFetch } from '../authFetch'
 import { ensureSessionOk } from '../ensureSessionOk'
 
 export type QuizLevel = 'beginner' | 'advanced'

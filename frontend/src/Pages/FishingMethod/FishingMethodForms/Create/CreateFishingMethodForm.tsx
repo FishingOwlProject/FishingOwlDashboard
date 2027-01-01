@@ -34,6 +34,7 @@ export default function CreateFishingMethodForm({
         onCancel={() => {
           navigate({
             to: '/fishingMethod',
+            search: { type: 'method' }
           })
         }}
       />

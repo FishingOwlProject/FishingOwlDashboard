@@ -1,8 +1,10 @@
+import os
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, HTMLResponse
+from fastapi.responses import FileResponse, JSONResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.staticfiles import StaticFiles
 
 from services.EducationMaterialsService import MATERIALS_ROOT
@@ -24,22 +26,9 @@ app = FastAPI(docs_url=None)
 
 app.include_router(dashboard_router)
 
-app.mount(
-    "/static",
-    StaticFiles(directory="static"),
-    name="static",
-)
-
-
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://192.168.100.2:5173",
-        "https://localhost:5173",
-        "https://192.168.100.2:5173",
-    ],
+    allow_origins=['*'],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -103,12 +92,6 @@ async def http_exception_handler(
         },
     )
 
-app.mount(
-    "/fish",
-    StaticFiles(directory="../materials/fish"),
-    name="fish"
-)
-
 app.include_router(fish_router)
 app.include_router(eco_tips_router)
 app.include_router(users_router)
@@ -119,6 +102,62 @@ app.include_router(article_tags_router)
 app.include_router(articles_router)
 app.include_router(wheater_router)
 
+BASE_DIR = Path(__file__).resolve().parent.parent
 
+FISH_IMAGES_DIR = Path(
+    os.getenv(
+        "FISH_IMAGES_DIR",
+        str(BASE_DIR / "materials" / "fish")
+    )
+)
 MATERIALS_ROOT.mkdir(parents=True, exist_ok=True)
+
+FISH_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+MATERIALS_ROOT.mkdir(parents=True, exist_ok=True)
+
+
 app.mount("/materials", StaticFiles(directory=MATERIALS_ROOT), name="materials")
+
+app.mount(
+    "/media/fish",
+    StaticFiles(directory="../materials/fish"),
+    name="fish"
+)
+
+DIST_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+
+if not DIST_DIR.exists():
+    raise RuntimeError(
+        f"Frontend build directory not found: {DIST_DIR}"
+    )
+
+ASSETS_DIR = DIST_DIR / "assets"
+
+if ASSETS_DIR.exists():
+    app.mount(
+        "/assets",
+        StaticFiles(directory=ASSETS_DIR),
+        name="frontend-assets",
+    )
+
+
+@app.get("/", include_in_schema=False)
+async def serve_root():
+    return FileResponse(DIST_DIR / "index.html")
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+async def serve_frontend(full_path: str):
+
+    requested_file = (DIST_DIR / full_path).resolve()
+
+    if DIST_DIR.resolve() not in requested_file.parents:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    if requested_file.is_file():
+        return FileResponse(requested_file)
+
+    if Path(full_path).suffix:
+        raise HTTPException(status_code=404, detail="Asset not found")
+
+    return FileResponse(DIST_DIR / "index.html")

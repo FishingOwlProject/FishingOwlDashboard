@@ -12,7 +12,7 @@ import type {
 
 import type {
   FishingLanguage,
-} from '../../../../Api/fishingApi'
+} from '../../../../api/fishingApi'
 
 import type {
   FishingEntityType,

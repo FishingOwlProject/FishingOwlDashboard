@@ -21,8 +21,7 @@ export default function ArticlesGridItem({
   openDeleteModal,
   openPreviewModal
 }: ArticlesGridItemProps) {
-  // Assumes `tags: string[]`. For objects use: article.tags?.map((tag) => tag.name)
-  const tags = article.tags ?? []
+  const tags = article.articleTags.map(a => a.name) ?? []
 
   return (
     <GridCard

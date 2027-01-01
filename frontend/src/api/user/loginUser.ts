@@ -1,4 +1,3 @@
-import { getApiUrl } from '../getApiUrl'
 import type { UserLogin } from './userSchema'
 
 export type AuthUser = {
@@ -15,7 +14,7 @@ export const loginUser = async (
   userLogin: UserLogin,
 ): Promise<LoginResponse> => {
   const response = await fetch(
-    `${getApiUrl()}/api/v1/users/login`,
+    `/api/v1/users/login`,
     {
       method: 'POST',
       credentials: 'include',

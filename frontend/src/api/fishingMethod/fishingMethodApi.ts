@@ -1,5 +1,4 @@
 import { createFishingApi } from '../fishingApi'
-
 import {
   fishingMethodSchema,
   type FishingMethod,

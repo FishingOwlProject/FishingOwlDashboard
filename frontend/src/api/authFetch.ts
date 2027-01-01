@@ -1,5 +1,3 @@
-
-import { getApiUrl } from "./getApiUrl"
 import { refreshToken } from "./user/tokenApi"
 
 let accessToken: string | null = null
@@ -29,7 +27,7 @@ export const authFetch = async (path: string, init: RequestInit = {}) => {
   const send = () => {
     const headers = new Headers(init.headers)
     if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
-    return fetch(`${getApiUrl()}${path}`, { ...init, headers })
+    return fetch(`${path}`, { ...init, headers })
   }
 
   const response = await send()
