@@ -20,6 +20,7 @@ from schemas.fish import (
 from utils import get_current_time
 
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "materials" / "fish"
+IMAGE_URL_PREFIX = "/materials/fish"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 MAX_IMAGE_SIZE_MB = 8
@@ -45,7 +46,7 @@ def _validate_image_format(file_path: Path) -> str:
 
 
 async def _remove_image(image: str | None) -> None:
-    if not image or image.startswith("/fish/defaults/"):
+    if not image:
         return
     await asyncio.to_thread((UPLOAD_DIR / Path(image).name).unlink, missing_ok=True)
 
@@ -78,7 +79,7 @@ async def _save_image(image: UploadFile) -> str:
             ) from error
 
         temp_path.rename(UPLOAD_DIR / f"{filename}{extension}")
-        return f"/fish/{filename}{extension}"
+        return f"{IMAGE_URL_PREFIX}/{filename}{extension}"
     finally:
         await asyncio.to_thread(temp_path.unlink, missing_ok=True)
         await image.close()

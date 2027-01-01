@@ -21,6 +21,8 @@ from routes.weather import router as wheater_router
 from fastapi.openapi.docs import get_swagger_ui_html
 from routes.dashboard import router as dashboard_router
 
+from services.FishService import UPLOAD_DIR
+
 
 app = FastAPI(docs_url=None)
 
@@ -118,11 +120,8 @@ MATERIALS_ROOT.mkdir(parents=True, exist_ok=True)
 
 app.mount("/materials", StaticFiles(directory=MATERIALS_ROOT), name="materials")
 
-app.mount(
-    "/media/fish",
-    StaticFiles(directory="../materials/fish"),
-    name="fish"
-)
+app.mount("/materials/fish", StaticFiles(directory=UPLOAD_DIR), name="fish")
+
 
 DIST_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 

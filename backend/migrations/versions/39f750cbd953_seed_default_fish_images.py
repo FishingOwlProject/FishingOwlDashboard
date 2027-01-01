@@ -19,19 +19,19 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 FISH_IMAGES = {
-    "Esox lucius": "/media/fish/defaults//szczupak.png",
-    "Sander lucioperca": "/media/fish/defaults//sandacz.png",
-    "Silurus glanis": "/media/fish/defaults//sum.png",
-    "Leuciscus aspius": "/media/fish/defaults//bolen.png",
-    "Tinca tinca": "/media/fish/defaults//lin.png",
-    "Thymallus thymallus": "/media/fish/defaults//lipien.png",
-    "Salmo trutta m. fario": "/media/fish/defaults//pstrag_potokowy.png",
-    "Perca fluviatilis": "/media/fish/defaults//okon.png",
-    "Cyprinus carpio": "/media/fish/defaults//karp.png",
-    "Pseudorasbora parva": "/media/fish/defaults//czebaczek_amurski.png",
-    "Perccottus glenii": "/media/fish/defaults//trawianka.png",
-    "Ameiurus nebulosus": "/media/fish/defaults//sumik_karlowaty.png",
-    "Lepomis gibbosus": "/media/fish/defaults//bass_sloneczny.png",
+    "Esox lucius": "/materials/fish//szczupak.png",
+    "Sander lucioperca": "/materials/fish//sandacz.png",
+    "Silurus glanis": "/materials/fish//sum.png",
+    "Leuciscus aspius": "/materials/fish//bolen.png",
+    "Tinca tinca": "/materials/fish//lin.png",
+    "Thymallus thymallus": "/materials/fish//lipien.png",
+    "Salmo trutta m. fario": "/materials/fish//pstrag_potokowy.png",
+    "Perca fluviatilis": "/materials/fish//okon.png",
+    "Cyprinus carpio": "/materials/fish//karp.png",
+    "Pseudorasbora parva": "/materials/fish//czebaczek_amurski.png",
+    "Perccottus glenii": "/materials/fish//trawianka.png",
+    "Ameiurus nebulosus": "/materials/fish//sumik_karlowaty.png",
+    "Lepomis gibbosus": "/materials/fish//bass_sloneczny.png",
 }
 
 

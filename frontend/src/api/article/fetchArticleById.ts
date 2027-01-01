@@ -1,3 +1,4 @@
+import { authFetch } from "../authFetch"
 import type { ArticleApiResponse } from "./ArticleApiTypes"
 
 export type FetchArticleByIdArguments = {
