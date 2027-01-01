@@ -1,6 +1,5 @@
-import { Box, Button, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 
 import PreviewModal from '../../../../Components/PreviewModal/PreviewModal'
 import { usePrevieTheme } from '../../../../hooks/usePreviewTheme'
@@ -40,19 +39,6 @@ export default function FishPreviewModal({
         color: colors.text.main,
       }}
     >
-      <Button
-        type="button"
-        onClick={handleClose}
-        startIcon={<ChevronLeftIcon />}
-        sx={{
-          color: colors.primary,
-          textTransform: 'none',
-          ml: 1,
-          mt: 1,
-        }}
-      >
-        {language === 'pl' ? 'Wróć' : 'Back'}
-      </Button>
 
       {hasText(values[language]) ? (
         <FishPreviewContent

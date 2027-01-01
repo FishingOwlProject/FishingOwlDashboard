@@ -5,7 +5,6 @@ import Typography from '@mui/material/Typography'
 import type { SvgIconComponent } from '@mui/icons-material'
 
 import AccountTreeIcon from '@mui/icons-material/AccountTreeOutlined'
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ErrorIcon from '@mui/icons-material/ErrorOutlineOutlined'
 import InfoIcon from '@mui/icons-material/InfoOutlined'
 import LeafIcon from '@mui/icons-material/EnergySavingsLeafOutlined'
@@ -86,11 +85,6 @@ export default function FishPreviewContent({
         )}
 
         <Box sx={styles.imageOverlay} />
-
-        <Box sx={styles.backButton}>
-          <ChevronLeftIcon sx={{ fontSize: 22 }} />
-          {t('Back', 'Wstecz')}
-        </Box>
 
         <Box sx={styles.heroText}>
           <Typography sx={styles.fishName}>{fish.name}</Typography>
